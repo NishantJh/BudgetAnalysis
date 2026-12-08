@@ -94,7 +94,8 @@ def add_comparison(wb, parsed: dict, col: str, unit: str):
 
 
 def add_vs_prev(wb, parsed: dict, unit: str):
-    """For each year Y: BE(Y) vs BE(Y-1) and RE(Y-1), with growth % as formulas."""
+    """For each year Y: BE(Y) vs BE(Y-1) and RE(Y-1), growth % as formulas.
+    Info column: Actual of Y-2, read from Y's own file (BAG shows it)."""
     years = sorted(parsed)
     pairs = [y for y in years if y - 1 in parsed]
     if not pairs:
@@ -105,12 +106,12 @@ def add_vs_prev(wb, parsed: dict, unit: str):
     ws.cell(row=4, column=1, value="Item")
     _header(ws, 5, ["Item"])
     for i, y in enumerate(pairs):
-        c0 = 2 + i * 5
-        ws.merge_cells(start_row=4, start_column=c0, end_row=4, end_column=c0 + 4)
+        c0 = 2 + i * 6
+        ws.merge_cells(start_row=4, start_column=c0, end_row=4, end_column=c0 + 5)
         t = ws.cell(row=4, column=c0, value=f"FY{y}-{str(y + 1)[2:]} vs FY{y - 1}-{str(y)[2:]}")
         t.font, t.fill = HDR, PatternFill("solid", fgColor=MID)
         t.alignment = Alignment(horizontal="center")
-        for j, h in enumerate(["Prev BE", "Prev RE", "Current BE", "vs Prev BE %", "vs Prev RE %"]):
+        for j, h in enumerate([f"Actual FY{y - 2}-{str(y - 1)[2:]} (info)", "Prev BE", "Prev RE", "Current BE", "vs Prev BE %", "vs Prev RE %"]):
             c = ws.cell(row=5, column=c0 + j, value=h)
             c.font, c.border = HDR, BOX
             c.fill = PatternFill("solid", fgColor=NAVY)
@@ -118,15 +119,16 @@ def add_vs_prev(wb, parsed: dict, unit: str):
         for r, key in enumerate(keys, 6):
             band = r % 2 == 0
             _body(ws, r, 1, label(key), band=band)
-            _body(ws, r, c0, parsed[y - 1]["items"].get(key, {}).get("be"), NUMFMT, band=band)
-            _body(ws, r, c0 + 1, parsed[y - 1]["items"].get(key, {}).get("re"), NUMFMT, band=band)
-            _body(ws, r, c0 + 2, parsed[y]["items"].get(key, {}).get("be"), NUMFMT, band=band)
-            cur = f"{get_column_letter(c0 + 2)}{r}"
-            for j, base in ((3, c0), (4, c0 + 1)):
+            _body(ws, r, c0, parsed[y]["items"].get(key, {}).get("actual"), NUMFMT, band=band)
+            _body(ws, r, c0 + 1, parsed[y - 1]["items"].get(key, {}).get("be"), NUMFMT, band=band)
+            _body(ws, r, c0 + 2, parsed[y - 1]["items"].get(key, {}).get("re"), NUMFMT, band=band)
+            _body(ws, r, c0 + 3, parsed[y]["items"].get(key, {}).get("be"), NUMFMT, band=band)
+            cur = f"{get_column_letter(c0 + 3)}{r}"
+            for j, base in ((4, c0 + 1), (5, c0 + 2)):
                 b = f"{get_column_letter(base)}{r}"
                 _body(ws, r, c0 + j, f'=IF(OR({b}="",{b}=0,{cur}=""),"",{cur}/{b}-1)', PCT, band=band)
     ws.freeze_panes = "B6"
-    _widths(ws, n=1 + 5 * len(pairs))
+    _widths(ws, n=1 + 6 * len(pairs))
 
 
 def build_workbook(parsed: dict, col: str = "be", unit: str = "Rs crore (as published)") -> Workbook:
