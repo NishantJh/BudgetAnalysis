@@ -12,11 +12,10 @@
     "speech": "/doc/Budget_Speech.pdf",
     "mtfp": "/doc/mtfps.pdf"
   },
-  "index_pages": [
-    "/budget{fy}/index.php"
-  ],
+  "index_pages": [],
   "extra_files": [
     "/budget{fy}/doc/eb/allsbe.xls"
   ],
-  "_discover_note": "index_pages UNVERIFIED guess; extra_files = known-good manual list. Run `python -m budget.discover <year>`."
+  "_discover_note": "archive_index confirmed by user: lists each year's page, which lists all xls/pdf. Run `python -m budget.discover <year>`. Current year may not be in archive; add its page to index_pages.",
+  "archive_index": "/previous_union_budget.php"
 }

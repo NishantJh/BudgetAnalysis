@@ -27,12 +27,34 @@ def extract_links(html: str, page_url: str, exts=EXT) -> list[str]:
     return out
 
 
+ANCHOR = re.compile(r'<a\b[^>]*href\s*=\s*["\']([^"\']+)["\'][^>]*>(.*?)</a>', re.I | re.S)
+
+
+def year_pages(html: str, page_url: str, fy: str) -> list[str]:
+    """Links on the previous-budgets page whose href or text mentions the FY (e.g. 2024-25)."""
+    out = []
+    for href, text in ANCHOR.findall(html):
+        if fy in href or fy in re.sub(r"<[^>]+>|\s+", "", text):
+            u = urljoin(page_url, href.strip())
+            if u not in out and not u.lower().split("?")[0].endswith(EXT + (".pdf",)):
+                out.append(u)
+    return out
+
+
 def discover(year: int, session=None, cfg: dict | None = None, exts=EXT) -> list[str]:
     cfg = cfg or json.loads(CFG.read_text())
     s = session or requests
     links = []
-    for tmpl in cfg.get("index_pages", []):
-        page = cfg["base"] + tmpl.format(fy=fy_label(year))
+    pages = [cfg["base"] + t.format(fy=fy_label(year)) for t in cfg.get("index_pages", [])]
+    if cfg.get("archive_index"):  # two-level: archive list -> year page -> files
+        a = cfg["base"] + cfg["archive_index"]
+        try:
+            r = s.get(a, timeout=60)
+            r.raise_for_status()
+            pages += [u for u in year_pages(r.text, a, fy_label(year)) if u not in pages]
+        except Exception as e:
+            print(f"WARN archive index {a}: {e}", file=sys.stderr)
+    for page in pages:
         try:
             r = s.get(page, timeout=60)
             r.raise_for_status()
