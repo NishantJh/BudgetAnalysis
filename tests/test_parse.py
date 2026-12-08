@@ -28,8 +28,8 @@ def test_parse_lines():
 def test_urls_and_cache(tmp_path):
     assert fy_label(2023) == "2023-24"
     cfg = json.loads((ROOT / "configs/sources.json").read_text())
-    assert "ub2023-24" in urls(2023, 2025, cfg)["bag"]
-    assert "ub" not in urls(2025, 2025, cfg)["bag"]
+    assert "/budget2023-24/" in urls(2023, 2025, cfg)["bag"]
+    assert "/budget20" not in urls(2025, 2025, cfg)["bag"]
 
     class R:
         content = b"%PDF"

@@ -2,7 +2,7 @@
   "_note": "bag URL confirmed by user (current year only); others UNVERIFIED (site unreachable from dev sandbox). Fix on first real run.",
   "base": "https://www.indiabudget.gov.in",
   "current_prefix": "",
-  "archive_prefix": "/budget_archive/ub{fy}",
+  "archive_prefix": "/budget{fy}",
   "docs": {
     "bag": "/doc/Budget_at_Glance/budget_at_a_glance.pdf",
     "receipt": "/doc/rec/allrec.pdf",
