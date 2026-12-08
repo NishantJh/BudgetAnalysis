@@ -80,3 +80,25 @@ def test_xlsx_preferred_and_pdf_fallback(tmp_path):
     p = parse_year(2025, tmp_path / "raw2", tmp_path / "out")
     r = json.loads(p.read_text())
     assert r["source"] == "xlsx" and r["items"]["fiscal_deficit"]["be"] == 2
+
+
+def test_discover_links_and_download(tmp_path):
+    from budget.discover import download_all, extract_links
+    html = '<a href="doc/eb/a.xls">a</a> <a href="/budget2024-25/doc/b.xlsx?x=1">b</a> <a href="c.pdf">c</a> <a href="doc/eb/a.xls">dup</a>'
+    links = extract_links(html, "https://x.gov.in/budget2024-25/index.php")
+    assert links == ["https://x.gov.in/budget2024-25/doc/eb/a.xls",
+                     "https://x.gov.in/budget2024-25/doc/b.xlsx?x=1"]
+
+    class R:
+        text = html
+        content = b"x"
+        def raise_for_status(self): pass
+
+    class S:
+        def get(self, u, timeout):
+            return R()
+
+    cfg = {"base": "https://x.gov.in", "index_pages": ["/budget{fy}/index.php"],
+           "extra_files": ["/budget{fy}/doc/eb/allsbe.xls"]}
+    files = download_all(2024, tmp_path, S(), cfg)
+    assert sorted(f.name for f in files) == ["a.xls", "allsbe.xls", "b.xlsx"]

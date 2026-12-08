@@ -3,14 +3,20 @@
   "base": "https://www.indiabudget.gov.in",
   "current_prefix": "",
   "archive_prefix": "/budget{fy}",
-  "xlsx": {"expenditure_budget": "/doc/eb/allsbe.xls"},
+  "xlsx": {},
   "_xlsx_note": "key -> path of Excel version (published weeks after budget day). expenditure_budget .xls confirmed by user; others unknown; PDF used meanwhile.",
   "docs": {
-    "expenditure_budget": "/doc/eb/allsbe.pdf",
     "bag": "/doc/Budget_at_Glance/budget_at_a_glance.pdf",
     "receipt": "/doc/rec/allrec.pdf",
     "expenditure_profile": "/doc/eb/vol1.pdf",
     "speech": "/doc/Budget_Speech.pdf",
     "mtfp": "/doc/mtfps.pdf"
-  }
+  },
+  "index_pages": [
+    "/budget{fy}/index.php"
+  ],
+  "extra_files": [
+    "/budget{fy}/doc/eb/allsbe.xls"
+  ],
+  "_discover_note": "index_pages UNVERIFIED guess; extra_files = known-good manual list. Run `python -m budget.discover <year>`."
 }
