@@ -1,0 +1,11 @@
+{
+  "_note": "Regex per bond category, matched case-insensitively against each text line of every doc. Patterns UNVERIFIED against real docs; tune on first real run.",
+  "categories": {
+    "sovereign_green_bonds": ["sovereign green bond", "green bond"],
+    "sgb": ["sovereign gold bond", "\\bSGBs?\\b", "gold monetisation"],
+    "oil_bonds": ["oil (marketing company )?bonds?", "oil bond", "OMC bonds?"],
+    "recap_bonds": ["recapitali[sz]ation bonds?", "bank recapitali[sz]ation", "recap bonds?"],
+    "special_securities": ["special securities", "special securit", "food corporation of india.{0,40}(bond|securit)", "FCI.{0,40}(bond|securit)", "fertili[sz]er.{0,30}special"],
+    "gst_compensation": ["GST compensation", "compensation cess", "compensation to states", "back[- ]to[- ]back loan", "special window.{0,60}(borrow|loan)", "borrowing.{0,40}(in lieu of|against).{0,30}(GST|cess)", "GST shortfall", "revenue shortfall.{0,40}GST"]
+  }
+}
