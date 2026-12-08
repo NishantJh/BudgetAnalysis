@@ -3,9 +3,10 @@
   "base": "https://www.indiabudget.gov.in",
   "current_prefix": "",
   "archive_prefix": "/budget{fy}",
-  "xlsx": {},
-  "_xlsx_note": "key -> path of Excel version (published weeks after budget day). Empty until real paths known; PDF used meanwhile.",
+  "xlsx": {"expenditure_budget": "/doc/eb/allsbe.xls"},
+  "_xlsx_note": "key -> path of Excel version (published weeks after budget day). expenditure_budget .xls confirmed by user; others unknown; PDF used meanwhile.",
   "docs": {
+    "expenditure_budget": "/doc/eb/allsbe.pdf",
     "bag": "/doc/Budget_at_Glance/budget_at_a_glance.pdf",
     "receipt": "/doc/rec/allrec.pdf",
     "expenditure_profile": "/doc/eb/vol1.pdf",
