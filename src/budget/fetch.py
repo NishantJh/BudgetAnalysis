@@ -14,9 +14,13 @@ def fy_label(year: int) -> str:
     return f"{year}-{(year + 1) % 100:02d}"
 
 
+def prefix_for(year: int, current_year: int, cfg: dict) -> str:
+    return (cfg["current_prefix"] if year == current_year
+            else cfg["archive_prefix"].format(fy=fy_label(year)))
+
+
 def urls(year: int, current_year: int, cfg: dict) -> dict:
-    prefix = (cfg["current_prefix"] if year == current_year
-              else cfg["archive_prefix"].format(fy=fy_label(year)))
+    prefix = prefix_for(year, current_year, cfg)
     return {k: cfg["base"] + prefix + p for k, p in cfg["docs"].items()}
 
 
@@ -30,18 +34,27 @@ def fetch_year(year: int, current_year: int, raw_dir: Path | None = None,
     for key, url in urls(year, current_year, cfg).items():
         if only and key not in only:
             continue
-        dest = raw / f"{key}.pdf"
-        if dest.exists() and dest.stat().st_size > 0:
+        # Excel (published weeks after budget day) preferred; PDF is the fallback.
+        cands = [("xlsx", cfg["xlsx"][key])] if key in cfg.get("xlsx", {}) else []
+        cands.append(("pdf", url))
+        cached = next((raw / f"{key}.{e}" for e, _ in cands
+                       if (raw / f"{key}.{e}").exists() and (raw / f"{key}.{e}").stat().st_size > 0), None)
+        if cached:
+            out[key] = cached
+            continue
+        for ext, u in cands:
+            if not u.startswith("http"):
+                u = cfg["base"] + prefix_for(year, current_year, cfg) + u
+            try:
+                r = s.get(u, timeout=60)
+                r.raise_for_status()
+            except Exception as e:  # try next format; report if none work
+                print(f"WARN {year} {key}.{ext}: {e}", file=sys.stderr)
+                continue
+            dest = raw / f"{key}.{ext}"
+            dest.write_bytes(r.content)
             out[key] = dest
-            continue
-        try:
-            r = s.get(url, timeout=60)
-            r.raise_for_status()
-        except Exception as e:  # keep going; report missing docs
-            print(f"WARN {year} {key}: {e}", file=sys.stderr)
-            continue
-        dest.write_bytes(r.content)
-        out[key] = dest
+            break
     return out
 
 

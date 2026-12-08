@@ -47,16 +47,29 @@ def pdf_lines(path: Path):
             yield from (page.extract_text() or "").splitlines()
 
 
+def xlsx_lines(path: Path):
+    """Flatten Excel rows to text lines so the same row matcher is used."""
+    import pandas as pd
+    for df in pd.read_excel(path, sheet_name=None, header=None).values():
+        for row in df.itertuples(index=False):
+            cells = [str(c).strip() for c in row if str(c) not in ("nan", "")]
+            if cells:
+                yield " ".join(cells)
+
+
 def parse_bag(path: Path, cfg_path: Path | None = None) -> dict:
     items = json.loads((cfg_path or ROOT / "configs" / "bag_items.json").read_text())["items"]
-    data = parse_lines(pdf_lines(path), items)
+    lines = xlsx_lines(path) if path.suffix in (".xlsx", ".xls") else pdf_lines(path)
+    data = parse_lines(lines, items)
     missing = sorted(set(items) - set(data))
     return {"items": data, "missing": missing}
 
 
 def parse_year(year: int, raw_dir: Path | None = None, out_dir: Path | None = None) -> Path:
-    raw = (raw_dir or ROOT / "data" / "raw") / str(year) / "bag.pdf"
+    d = (raw_dir or ROOT / "data" / "raw") / str(year)
+    raw = next((d / f"bag.{e}" for e in ("xlsx", "pdf") if (d / f"bag.{e}").exists()), d / "bag.pdf")
     res = parse_bag(raw)
+    res["source"] = raw.suffix.lstrip(".")
     res["year"] = year
     out = (out_dir or ROOT / "data" / "parsed")
     out.mkdir(parents=True, exist_ok=True)

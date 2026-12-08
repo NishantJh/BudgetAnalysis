@@ -44,3 +44,39 @@ def test_urls_and_cache(tmp_path):
     fetch_year(2025, 2025, tmp_path, only=["bag"], session=S())
     fetch_year(2025, 2025, tmp_path, only=["bag"], session=S())
     assert S.n == 1
+
+
+def test_fy_label_2025():
+    assert fy_label(2025) == "2025-26"  # budget of 1 Feb 2025 -> FY2025-26
+
+
+def test_xlsx_preferred_and_pdf_fallback(tmp_path):
+    import pandas as pd
+    from budget.parse import parse_year
+    cfg = json.loads((ROOT / "configs/sources.json").read_text())
+
+    class R:
+        content = b"%PDF"
+        def raise_for_status(self): pass
+
+    class S:
+        def get(self, u, timeout):
+            if u.endswith(".xlsx"):
+                raise RuntimeError("404")
+            return R()
+
+    import budget.fetch as f
+    orig = f.CFG
+    cfg["xlsx"] = {"bag": "/doc/bag.xlsx"}
+    c = tmp_path / "s.json"; c.write_text(json.dumps(cfg)); f.CFG = c
+    try:
+        out = f.fetch_year(2025, 2025, tmp_path / "raw", only=["bag"], session=S())
+    finally:
+        f.CFG = orig
+    assert out["bag"].suffix == ".pdf"  # xlsx missing -> PDF fallback
+
+    d = tmp_path / "raw2" / "2025"; d.mkdir(parents=True)
+    pd.DataFrame([["Fiscal Deficit", 1, 2, 3, 4]]).to_excel(d / "bag.xlsx", header=False, index=False)
+    p = parse_year(2025, tmp_path / "raw2", tmp_path / "out")
+    r = json.loads(p.read_text())
+    assert r["source"] == "xlsx" and r["items"]["fiscal_deficit"]["be"] == 2
