@@ -10,7 +10,7 @@ CFG = ROOT / "configs" / "sources.json"
 
 
 def fy_label(year: int) -> str:
-    """Budget year 2025 -> FY label '2025-26'."""
+    """Year = FY start year (Apr-Mar). Budget of 1 Feb 2025 -> FY 2025-26."""
     return f"{year}-{(year + 1) % 100:02d}"
 
 
