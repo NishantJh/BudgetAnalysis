@@ -1,0 +1,13 @@
+{
+  "_note": "URL templates UNVERIFIED (site unreachable from dev sandbox). Fix on first real run.",
+  "base": "https://www.indiabudget.gov.in",
+  "current_prefix": "",
+  "archive_prefix": "/budget_archive/ub{fy}",
+  "docs": {
+    "bag": "/doc/Budget_at_Glance/bag1.pdf",
+    "receipt": "/doc/rec/allrec.pdf",
+    "expenditure_profile": "/doc/eb/vol1.pdf",
+    "speech": "/doc/Budget_Speech.pdf",
+    "mtfp": "/doc/mtfps.pdf"
+  }
+}
