@@ -3,3 +3,4 @@ pandas
 requests
 pytest
 openpyxl
+xlrd

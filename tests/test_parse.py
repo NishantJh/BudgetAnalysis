@@ -81,6 +81,46 @@ def test_xlsx_preferred_and_pdf_fallback(tmp_path):
     r = json.loads(p.read_text())
     assert r["source"] == "xlsx" and r["items"]["fiscal_deficit"]["be"] == 2
 
+
+def test_discover_links_and_download(tmp_path):
+    from budget.discover import download_all, extract_links
+    html = '<a href="doc/eb/a.xls">a</a> <a href="/budget2024-25/doc/b.xlsx?x=1">b</a> <a href="c.pdf">c</a> <a href="doc/eb/a.xls">dup</a>'
+    links = extract_links(html, "https://x.gov.in/budget2024-25/index.php")
+    assert links == ["https://x.gov.in/budget2024-25/doc/eb/a.xls",
+                     "https://x.gov.in/budget2024-25/doc/b.xlsx?x=1"]
+
+    class R:
+        text = html
+        content = b"x"
+        def raise_for_status(self): pass
+
+    class S:
+        def get(self, u, timeout):
+            return R()
+
+    cfg = {"base": "https://x.gov.in", "index_pages": ["/budget{fy}/index.php"],
+           "extra_files": ["/budget{fy}/doc/eb/allsbe.xls"]}
+    files = download_all(2024, tmp_path, S(), cfg)
+    assert sorted(f.name for f in files) == ["a.xls", "allsbe.xls", "b.xlsx"]
+
+
+def test_two_level_discovery(tmp_path):
+    from budget.discover import discover
+    archive = '<a href="budget2024-25/index.php">Budget 2024-25</a> <a href="budget2023-24/index.php">2023-24</a>'
+    page = '<a href="doc/eb/a.xls">a</a>'
+
+    class R:
+        def __init__(s, t): s.text = t
+        def raise_for_status(s): pass
+
+    class S:
+        def get(self, u, timeout):
+            return R(archive if u.endswith("previous_union_budget.php") else page)
+
+    cfg = {"base": "https://x.gov.in", "archive_index": "/previous_union_budget.php"}
+    assert discover(2024, S(), cfg) == ["https://x.gov.in/budget2024-25/doc/eb/a.xls"]
+
+
 def test_bilingual_wrapped_rows():
     lines = [
         "1. \u0930\u093e\u091c\u0938\u094d\u0935 1. Revenue Receipts 3036619 3420409 3342323 3533150",
