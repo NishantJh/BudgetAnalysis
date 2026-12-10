@@ -1,0 +1,26 @@
+Estimates Estimates Estimates
+1. V | {i 1. Revenue Receipts 1014724 1189763 1126294 1141575
+2. B E V (B E xp B E 2. Tax Revenue
+x ) (net to centre) 815854 977258 908463 919842
+3. B E - xx V 3. Non-Tax Revenue 198870 212505 217831 221733
+5. j @h B E 5. Recoveries of Loans 12497 10527 10886 10753
+6. + x | {i 6. Other Receipts 29368 63425 31350 69500
+7. =v + + x 7. Borrowings and other
+n i A * liabilities* 502858 531177 512628 555649
+8. B E | {i (1 4)$ 8. Total Receipts (1+4)$ 1559447 1794892 1681158 1777477
+10. V J i { 10.On Revenue Account 1019040 1114609 1121897 1206027
+V of which,
+11. V M i x 11.Interest Payments 374254 427011 411354 456145
+14. V J i { 14.On Revenue Account 352732 453503 366883 330020
+15.{ V J i { 15.On Capital Account 100595 121497 101051 135257
+16.B E B (9 13) 16. Total Expenditure (9+13) 1559447 1794892 1681158 1777477
+17. V B 17.Revenue Expenditure
+{ { k B E creation of Capital
+V x c i + x n x Assets 129418 168104 131898 110551
+19.{ V B 19.Capital Expenditure
+21.| V P ] 21. Effective Revenue 227630 210244 230588 283921
+(20-18) Deficit (20-18) (2.0) (1.6) (1.8) (2.0)
+22. V B E K P ] 22. Fiscal Deficit 502858 531177 512628 555649
+B E V ] + x x P = B E ` 14108945 B E c x B E { x x c *
+2. < n i V { l B E-{ l B E n { h B Ex B E B E h i & V x J A *
+Notes: 1. GDP for BE 2015-2016 has been projected at `14108945 crore assuming 11.5% growth over the Advance Estimates
