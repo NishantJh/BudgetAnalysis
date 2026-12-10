@@ -6,6 +6,12 @@
       "re": 2078936.0,
       "be_next": 2204422.0
     },
+    "tax_revenue_net": {
+      "actual": 1426287.0,
+      "be": 1545396.0,
+      "re": 1765145.0,
+      "be_next": 1934771.0
+    },
     "non_tax_revenue": {
       "actual": 207633.0,
       "be": 243028.0,
@@ -80,9 +86,12 @@
     }
   },
   "missing": [
-    "borrowings_other_liabilities",
-    "tax_revenue_net"
+    "borrowings_other_liabilities"
   ],
+  "gdp": {
+    "2022": 25800000.0,
+    "2021": 23214703.0
+  },
   "source": "pdf",
   "year": 2022
 }

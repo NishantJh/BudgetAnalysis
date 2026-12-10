@@ -63,6 +63,9 @@
     "non_tax_revenue",
     "total_receipts"
   ],
+  "gdp": {
+    "2016": 15065010.0
+  },
   "source": "xlsx",
   "year": 2016
 }
