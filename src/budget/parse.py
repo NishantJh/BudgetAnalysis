@@ -26,6 +26,12 @@ def _clean(line: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^\x00-\x7f]", " ", line)).strip()
 
 
+def _tail(label: str) -> str:
+    """Bilingual rows leave ASCII junk before the English label: keep text after the last 'N.' marker."""
+    parts = re.split(r"(?:^|\s)\d{1,2}\.\s*(?=[A-Za-z])", label)
+    return parts[-1].strip() if len(parts) > 1 else label
+
+
 ROW = re.compile(r"^(?:[\d.]+\s+)*(.*?)((?:\s+\(?-?[\d,]+(?:\.\d+)?\)?){2,})$")
 _TOK = re.compile(r"^\(?-?[\d,]+(?:\.\d+)?\)?$")
 
@@ -62,7 +68,7 @@ def parse_lines(lines, items: dict) -> dict:
         if NUMONLY.match(text):
             nums = [to_num(t) for t in NUM.findall(text)]
             for prev in reversed(recent[-3:]):
-                label = re.sub(r"^(?:[\d.]+\s+)+", "", prev)
+                label = _tail(re.sub(r"^(?:[\d.]+\s+)+", "", prev))
                 hit = next((k for k, pat in pats.items() if k not in out and pat.search(label)), None)
                 if hit:
                     take(hit, nums)
@@ -70,7 +76,7 @@ def parse_lines(lines, items: dict) -> dict:
         else:
             m = ROW.match(text)
             if m:
-                label = re.sub(r"^(?:\([^)]*\)\s*|[\d.]+\s+)+", "", m.group(1).strip())
+                label = _tail(re.sub(r"^(?:\([^)]*\)\s*|[\d.]+\s+)+", "", m.group(1).strip()))
                 nums = [to_num(t) for t in NUM.findall(m.group(2))]
                 for key, pat in pats.items():
                     if key not in out and pat.search(label):
