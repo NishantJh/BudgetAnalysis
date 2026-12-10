@@ -35,7 +35,7 @@ def fetch_year(year: int, current_year: int, raw_dir: Path | None = None,
         if only and key not in only:
             continue
         # Excel (published weeks after budget day) preferred; PDF is the fallback.
-        cands = [("xlsx", cfg["xlsx"][key])] if key in cfg.get("xlsx", {}) else []
+        cands = [(cfg["xlsx"][key].rsplit(".", 1)[1], cfg["xlsx"][key])] if key in cfg.get("xlsx", {}) else []
         cands.append(("pdf", url))
         cached = next((raw / f"{key}.{e}" for e, _ in cands
                        if (raw / f"{key}.{e}").exists() and (raw / f"{key}.{e}").stat().st_size > 0), None)
