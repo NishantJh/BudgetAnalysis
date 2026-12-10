@@ -19,6 +19,7 @@ TITLES = [
     ("spending", "Spending"), ("income_tax", "Personal income tax changes"),
     ("schemes", "Major schemes and announcements"), ("sector_impact", "Sector impact (Nifty)"),
     ("market_view", "Market view"),
+    ("faq", "Questions readers ask"), ("what_to_watch", "What to watch next"),
 ]
 TABLE_FOR = {"fiscal_math": "fiscal", "borrowing": "borrowing", "receipts": "receipts", "spending": "spending"}
 
@@ -127,13 +128,13 @@ def add_history_table(doc, by_year, keys=HIST_KEYS, last=12):
     r.italic = True; r.font.size = Pt(9)
 
 
-def add_highlights(doc, hl):
+def add_highlights(doc, hl, seen=frozenset()):
     if not hl:
         return
     doc.add_heading("Budget highlights (from the Budget Speech)", 1)
     for key, title in (("announcements", "Key announcements and schemes"), ("fiscal", "Fiscal and borrowing statements"),
                        ("direct_tax", "Direct tax proposals"), ("indirect_tax", "Indirect tax (customs, GST, excise) proposals")):
-        items = hl.get(key) or []
+        items = [i for i in hl.get(key) or [] if key not in ("direct_tax", "indirect_tax") or i["para"] not in seen]
         if not items:
             continue
         doc.add_heading(title, 2)
@@ -167,7 +168,8 @@ def GDP_RATIOS(by_year):
 
 def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None,
           market: dict | None = None, warnings: list | None = None, highlights: dict | None = None,
-          detail: dict | None = None, bonds: dict | None = None) -> Document:
+          detail: dict | None = None, bonds: dict | None = None, extras: dict | None = None,
+          sectors_: list | None = None) -> Document:
     by_year = by_year or {year: parsed}
     doc = Document()
     for s in doc.sections:
@@ -185,9 +187,12 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
         for k, v in market.items():
             c = t.add_row().cells; c[0].text, c[1].text = str(k), str(v)
     secs = commentary.get("sections", {})
+    rd.at_a_glance(doc, year, parsed, detail or {}, extras)
     for key, title in TITLES:
         if key == "fiscal_math":
-            add_highlights(doc, highlights)
+            seen = {i["para"] for k in ("capital_markets", "personal_tax", "cheaper", "costlier") for i in (extras or {}).get(k, [])}
+            add_highlights(doc, highlights, seen)
+            rd.reader_sections(doc, extras, sectors_)
         doc.add_heading(title, 1)
         if key in TABLE_FOR:
             add_table(doc, parsed, year, SECTIONS[TABLE_FOR[key]])
@@ -198,6 +203,8 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             doc.add_paragraph("Key numbers computed from the data. Claude commentary was not generated for this run.").runs[0].italic = True
         else:
             add_text(doc, secs.get(key) or "Commentary not generated for this run (needs an API key).")
+        if key == "market_view":
+            rd.market_reaction(doc, year, market)
         if key == "fiscal_math":
             add_image(doc, charts.long_series(by_year, HIST_KEYS[:4], "Deficits over time", GDP_RATIOS(by_year)))
         if key == "receipts":

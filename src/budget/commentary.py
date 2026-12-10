@@ -6,7 +6,7 @@ from .metrics import as_prompt_table, fy, ratios
 
 DEFAULT_MODEL = "claude-fable-5-2"
 SECTION_KEYS = ["executive_summary", "fiscal_math", "borrowing", "receipts", "spending",
-                "income_tax", "schemes", "sector_impact", "market_view"]
+                "income_tax", "schemes", "sector_impact", "market_view", "faq", "what_to_watch"]
 SPEECH_CAP = 150_000
 
 SYSTEM = """You are a senior India macro and markets strategist writing a Union Budget report for \
@@ -23,6 +23,8 @@ SPEC = {
     "income_tax": "Personal income tax changes announced (slabs, rebates, regime, deductions) from the speech, with who gains and consumption impact. If none found, say so.",
     "schemes": "Major schemes and announcements from the speech: 6-10 '- ' lines, each with what/why it matters.",
     "sector_impact": "Map to Nifty sectors: winners, losers, neutral, one line of reasoning each.",
+    "faq": "5-6 plain-language Q&A pairs readers ask on budget day (format 'Q: ...' then 'A: ...' lines): e.g. is it good for markets, who gains from tax changes, what happens to bond yields and the rupee, is the deficit target credible, what is cheaper or costlier.",
+    "what_to_watch": "5-6 '- ' lines: next triggers after the Budget (borrowing calendar, GST collections, RBI policy, Finance Bill changes, disinvestment progress, tax buoyancy data), each with why it matters.",
     "market_view": "Rates, INR and equities view. If user market levels are given, reference them; do not invent levels.",
 }
 
