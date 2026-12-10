@@ -1,0 +1,114 @@
+= J c i c * insights on sources of deficit financing and composition
+of important budgetary variables.
+2. V B E P ] B E V B E | {i V M -j @h 2. Fiscal Deficit is the difference between the Revenue
+| {i (Ax b + ) + B E J S B E S cx + i B E Receipts plus Non-Debt Capital Receipts (NDCR) and
+{ n J V i c * < V P ] B E B E B EV B E B E the total expenditure. FD is reflective of the total
+V i B E n M c i c * V P ] i i{ V borrowing requirement of Government. Revenue Deficit
+B E | {i B E + { F V B E J S B E + v B E c x c * | refers to the excess of revenue expenditure over
+A nA V x + x n x B E S B E + i B E B Ec V i c * difference between Revenue Deficit and Grants for
+| l B E P ] B E V B E P ] (-) V B E M i x B E { Creation of Capital Assets. Primary Deficit is measured
+{ V i c * as Fiscal Deficit less interest payments.
+x B E B E + { x + l l B E f x B E | i B E B E Government to boost economic growth by investing in
+o x S | B E] c i c * < B E { V M i V ] + x x infrastructure development. This is substantiated by
+2020-21 B E 34.5 | i i (1,42,151 B E { ) k increase in capital expenditure by 34.5% (`1,42,151
+B E B E { ] B E M c * crore) over BE 2020-21.
+4. v i + x x 2020-21 B E 34,50,305 B E 4. In RE 2020-21, the total expenditure has been
+Estimates Estimates Estimates
+1. V | {i 1. Revenue Receipts 1684059 2020926 1555153 1788424
+2. B E V 2. Tax Revenue
+(B Ep B E x ) (Net to Centre) 1356902 1635909 1344501 1545396
+3. B E - xx V 3. Non Tax Revenue 327157 385017 210652 243028
+5. j @h B E 5. Recovery of Loans 18316 14967 14497 13000
+6. + x | {i 6. Other Receipts 50304 210000 32000 175000
+7. =v + + x 7. Borrowings and Other
+n i A 1 Liabilities1 933651 796337 1848655 1506812
+8. B E | {i (1 4) 8. Total Receipts (1+4) 2686330 3042230 3450305 3483236
+9. B E (10 13) 9. Total Expenditure (10+13) 2686330 3042230 3450305 3483236
+10. V J i { 10.On Revenue Account 2350604 2630145 3011142 2929000
+V of which
+11. V M i x 11.Interest Payments 612070 708203 692900 809701
+15. | V P ] 15. Effective Revenue Deficit 480904 402719 1225613 921464
+(14-12) (14-12) (2.4) (1.8) (6.3) (4.1)
+16. V B E K P ] 16. Fiscal Deficit 933651 796337 1848655 1506812
+1 Includes drawdown of cash Balance.
+Notes:
+(i) GDP for BE 2021-2022 has been projected at `22287379 crore assuming 14.4% growth over the estimated GDP
+of `19481975 crore for 2020-2021 (RE).
+(ii) Individual items in this document may not sum up to the totals due to rounding off
+(iii) Figures in parenthesis are as a percentage of GDP
+7 { .p. 4 { .p.
+=v + + x n i A
+Borrowings & Other Liabilities
+B E - xx V
+Income-Tax
+Non-Tax Revenue
+n M c
+2. + B E B E { h B Ei B E M c *
+Notes:-1. Total receipts are inclusive of States' share of taxes and duties which have been
+V + n M
+16 { . p.
+Interest
+]{{ h :-B E B B E + B E V B E c c , V xc { K~ 1 { h | {i P ] n
+M c *
+Note:- Total expenditure is inclusive of the States' share of taxes and duties which have been
+Actuals Budget Revised Budget
+Estimates Estimates Estimates
+1. V B E K P ] 1. Fiscal Deficit 933651 796337 1848655 1506812
+4. | l B E P ] 4. Primary Deficit 321581 88134 1155755 697111
+(1.6) (0.4) (5.9) (3.1)
+V B E K P ] k { K h B E i Sources of Financing Fiscal Deficit
+Estimates Estimates Estimates
+1. j @h | {i ( x ) 1. Debt Receipts (Net)
+2. V =v 2. Market Borrowings
+P ] B E | k
+DEFICIT TRENDS
+(%of GDP)
+Estimates Estimates Estimates
+V | {i REVENUE RECEIPTS
+1. B E V 1. Tax Revenue
+B E B E - V Gross Tax Revenue 2010059 2423020 1900280 2217059
++ i i Ax b
+P ] <A- V B E c Less - State s share 650678 784181 549959 665563
+1B E B Ep B E x B E 1a Centre s Net Tax
+V Revenue 1356902 1635909 1344501 1545397
+2. B E - xx V 2. Non-Tax Revenue 327157 385017 210653 243028
+V | {i Interest receipts 12349 11042 14005 11541
++ Dividends and Profits 186132 155396 96544 103538
+n + x n x External Grants 373 812 1422 747
++ x B E - xx V Other Non Tax Revenue 126540 215465 96602 124671
+4. x B En K B E B E 4. Draw-Down of
++ c h Cash Balance 4970 -53003 -17358 71383
+V | {i (1B E 2 3) Total Receipts (1a+2+3) 2681360 3095233 3467663 3411853
+B E | {i Z x
+TREND IN TAX RECEIPTS
+(% of GDP)
+2011-12 2012-13 2013-14 2014-15 2015-16 2016-17 2017-18 2018-19 2019-20 RE 20-21 BE 21-22
+Gross Tax Receipt Direct Tax Indirect Tax
+Note : GDP is as per the latest estimates published by CSO.
++ x Expenditure
+V of which 727025 887574 826536 1011887
+V M i x interest payment 612070 708203 692900 809701
+B E V
+Grand Total 2686330 3042230 3450305 3483236
+B E B E { V M i Capital Expenditure of the Government
+2016-17 2017-18 2018-19 2019-20 RE 20-21 BE 21-22
+{ V M i B E | k
+TREND OF CAPITAL EXPENDITURE
+l Health 63425 67484 82445 74602
+M c Home Affairs 119850 114387 98106 113521
+V Interest 612070 708203 692900 809701
+Transport
+Subsidy
+Interest
+| v x B E i ci V x A 275(1) of the Constitution 2661 718 1119
+8. { V B E A V B E j @h 8. Special Assistance as Loan to
+B E { c i States for Capital Expenditure ... 12000 10000
+l x V x (A + <A -{ A A ) Price Support Scheme (MIS-PSS) 2005 2000 996 1501
+37{ E V x 37 Crop Insurance Scheme 12639 15695 15307 16000
+38 B E x B E + { v j @h B E 38 Interest Subsidy for Short Term
+52A < b { { k v B E 52 Air India Asset Holding Limited
+] b (A { ) (SPV) 2568 2205 2216 2269
+53 V B E h B E 53 Interest Equalisation Scheme 2890 2300 1600 1900
+B E (Ax < A + < b A ) Development Scheme (NESIDS) 563 674 443 675
+70 i l x 70 World Class Institutions 224 500 1101 1710
+71M ] x v B E A V c i 71 Interest Subsidy and contribution for

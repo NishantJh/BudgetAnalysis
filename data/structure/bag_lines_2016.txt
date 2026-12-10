@@ -1,0 +1,23 @@
+Estimates Estimates
+1 1.0 Revenue Receipts 1101472 1141575 1206084 1377022
+2 ( ) 2 Tax Revenue (net to centre) 903615 919842 947508 1054101
+3 - 3 Non-Tax Revenue 197857 221733 258576 322921
+5 5 Recoveries of Loans 13738 10753 18905 10634
+6 6 Other Receipts 37737 69500 25312 56500
+7 * 7 Borrowings and other liabilities * 510725 555649 535090 533904
+8 (1+4)$ 8.0 Total Receipts (1+4)$ 1663673 1777477 1785391 1978060
+10 10 On Revenue Account 1109394 1206027 1212669 1327408
+of which,
+11 11 Interest Payments 402444 456145 442620 492670
+14 14 On Revenue Account 357597 330020 335004 403628
+15 15 On Capital Account 105047 135257 142193 146382
+16 (9+13) 16.0 Total Expenditure (9+13) 1663673 1777477 1785391 1978060
+17 (10+14) 17 Revenue Expenditure (10+14) 1466992 1536047 1547673 1731037
+18 , 18 Of Which, Grants for creation of Capital Assets 130760 132472 132004 166840
+19 (12+15) 19 Capital Expenditure (12+15) 196681 241430 237718 247023
+21 (20-18)# 21.0 Effective Revenue Deficit (20-18)# 234759 268000 209585 187175
+-1.9 -2 -1.5 -1.2
+22 {16-(1+5+6)} 22.0 Fiscal Deficit {16-(1+5+6)} 510725 555649 535090 533904
+$ Excluding receipts under Market Stablisation Scheme
+* Includes draw-down of Cash Balance.
+Notes: 1 GDP for BE 2016-2017 has been projected at Rs. 15065010 crore assuming 11% growth over the Advance Estimates

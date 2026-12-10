@@ -1,0 +1,141 @@
+n M c i c B E <xc + x Z V aggregates of the Budget for easy understanding.
+B E* < n i V i B E B E | {i + This document shows receipts and expenditure as
+B E l - l V B E P ] (A{ Eb ), V well as the Fiscal Deficit (FD), Revenue Deficit
+P ] B E k l B E i <i n v i and schemes, sources of deficit financing, etc.
+c i c *
+2. V B E P ] (A{ Eb ), V | {i ( c 2. Fiscal Deficit is the difference between total
++ x n x B E S B E + i c * | l B E P ] , V B E Deficit and Grant-in-Aid for Creation of Capital
+P ] V + n M B E P ] B E x B E V i Assets. Primary Deficit is measured as Fiscal
+c * | { V M i (A{ E-B E{ B D ) B E + l , { V M i Deficit less interest payments. Effective Capital
++ { V M i { { k B E V x c i c i Expenditure (Eff-Capex) refers to the sum of
++ x n x B E V c * Capital Expenditure and Grants-in-Aid for Creation
+n c B Ei c *
+5. v i + x x (+ < ) 2023-24 B E 5. In Revised Estimates (RE) 2023-24, the
+`44,90,486 B E c x B E + x x M total expenditure was estimated at `44,90,486
+M * < B E i x k 2023-24 B E + x i crore. Against this, total expenditure in the
+i B E ({ A) B E `44,42,542 B E l * Provisional Actuals (PA) for FY 2023-24 was
+v i + x x 2023-24 B E { V M i B E `44,42,542 crore. The total capital expenditure of
+`9,50,246 B E c x B E + x x l * k `9,50,246 crore was estimated in RE 2023-24. In
+2023-24 B E { A B E { V M i `9,48,506 PA of FY 2023-24, the total capital expenditure
+B E l * was at `9,48,506 crore.
+6. V ] + x x ( < ) 2024-25 B E , 6. The total expenditure in Budget Estimates
+`48,20,512 c x B E + x x M c V (BE) 2024-25 is estimated at `48,20,512 crore of
+B E { V M i `11,11,111 B E c * v i which total capital expenditure is `11,11,111 crore.
++ x x 2023-24 B E i x V ] + x x 2024- Compared to RE 2023-24, the capital expenditure
+25 { V M i 16.9 B E r n i c * V ] in BE 2024-25 reflects an increase of 16.9 per cent.
++ x x 2024-25 `15,01,889 B E B E | Effective capital expenditure, at `15,01,889 crore
+Estimates Estimates Actuals Estimates
+1. 1. Revenue Receipts 2383206 2632281 2699713 2728412 3129200
+2. ( 2. Tax Revenue (Net to 2097786 2330631 2323918 2326524 2583499
+) Centre)
+3. 3. Non Tax Revenue 285421 301650 375795 401888 545701
+5. 5. Recovery of Loans 26161 23000 26000 27338 28000
+6. 6. Other Receipts 46035 61000 30000 33122 50000
+7. 3 7. Borrowings and Other 1737755 1786816 1734773 1653670 1613312
+Liabilities3
+8. (1+4) 8. Total Receipts (1+4) 4193157 4503097 4490486 4442542 4820512
+9. (10+13) 9. Total Expenditure 4193157 4503097 4490486 4442542 4820512
+10. 10.On Revenue Account 3453132 3502136 3540239 3494036 3709401
+of which
+11. 11. Interest Payments 928517 1079971 1055427 1063871 1162940
+16. 16. Effective Revenue 763662 499867 519337 461837 189423
+(15-12) Deficit (15-12) (2.8) (1.7) (1.8) (1.6) (0.6)
+17. 17. Fiscal Deficit 1737755 1786816 1734773 1653670 1613312
+3 3 Includes drawdown of Cash Balance.
+: Notes:
+(i) 2024-25 ( ) `3,26,36,912 (i) The GDP for Budget FY 2024-25 (Regular) is estimated at
+(ii) - (ii) Individual items in this document may not sum up to the
+totals due to rounding off.
+(iii) (iii) Figures in parentheses are as a percentage of GDP.
+:- 1. , 1
+2.
+Notes :- 1. Total receipts are inclusive of States' share of taxes and duties which have been netted in the table on page 1.
+[ . p.]
+Interest Payments, 19
+:- 1. , 1
+2.
+Notes :- 1. Total expenditure is inclusive of States' share of taxes and duties which have been netted against receipts in the table on page 1.
+Actuals Budget Revised Provisional Budget
+Estimates Estimates Actuals Estimates
+1. 1. Fiscal Deficit 1737755 1786816 1734773 1653670 1613312
+1 2023-24
+1 Provisional Actuals for FY 2023-24 are unaudited and subject to change.
+Sources of Financing Fiscal Deficit
+Estimates Estimates Actuals Estimates
+1. ( ) 1. Debt Receipts (Net) 1739378 1798604 1761424 1825842 1472915
+2. ( 2. Market Borrowings 1105836 1180911 1180456 1177754 1163182
+Balance
+Grand Total 1737755 1786816 1734773 1653670 1613312
+( ) (Fiscal Deficit)
+DEFICIT TRENDS
+(% of GDP)
+9.5 9.2
+9.0
+Fiscal Deficit
+1 Provisional Actuals for FY 2023-24 are unaudited and subject to change.
+: ,
+Note : GDP is as per the latest estimates published by CSO.
+(` crore)
+700000 1300000
+Securities against small savings Short Term Borrowings (T-Bills etc.)
+Estimates Estimates Actual Estimates
+REVENUE RECEIPTS
+1. 1. Tax Revenue
+Gross Tax Revenue 3054192 3360858 3437211 3464792 3840170
+1 1a Centre's Net Tax Revenue 2097786 2330631 2323918 2326524 2583499
+2. - 2. Non-Tax Revenue 285421 301650 375795 401887 545701
+Interest receipts 27852 24820 31778 38297 38224
+Dividends and Profits 99913 91000 154407 170444 289134
+External Grants 1887 2135 1442 1013 1044
+- Other Non Tax Revenue 153577 181382 185642 192134 214389
+4. 4. Draw-Down of Cash -1622 -11787 -26652 -172172 140397
+Balance
+Total Receipts (1a+2+3) 4194780 4514884 4517137 4614714 4680115
+TREND IN TAX RECEIPTS
+(% of GDP)
+Direct Tax Indirect Tax Gross Tax Receipt
+: ,
+Note : GDP is as per the latest estimates published by CSO.
+35.0
+Non Debt Capital Receipt 0.8
+30.0 Non Tax Revenue
+0.6 0.6 5.5
+0.8
+Net-Centre s Tax Revenue
+III III Other Central Sector 1104590 1301542 1329304 1490586
+Expenditure
+of which Interest Payments 928517 1079971 1055427 1162940
+Grand Total 4193157 4503097 4490486 4820512
+Effective Capital Expenditure of Government
+Actuals
+Estimates Estimates Estimates
+Capital Expenditure 740025 1000961 950246 948506 1111111
+2019-20 2020-21 2021-22 2022-23 BE 2023-24 RE 2023-24 BE 2024-25
+TREND IN CAPITAL EXPENDITURE
+16.0 15.0
+Grant in Aid for creation of capital assets
+14.0 Capital Expenditure
+12.7 12.5
+3.9
+Effective Capital Expenditure
+Health 73551 88956 79221 89287
+Home Affairs 120932 134917 133360 150983
+Interest 928517 1079971 1055427 1162940
+( - ) Samman Nidhi
+(PM-Kisan)
+45. 45. Modified Interest 17998 23000 18500 22600
+(Department of
+Pharmaceutical)
+55. 55. Interest Equalisation 3118 2932 3700 1700
+on UTs 48.21
+5.24
+0.09 Net Tax
+Expenditure
+3.92
+Non Tax
+38.40 and other Others
+Expenditure 3.79
+Interest
+10.20
+Others
+Corporation Transfer to State Interest
