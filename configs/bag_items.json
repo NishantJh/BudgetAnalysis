@@ -2,7 +2,7 @@
   "_note": "Budget at a Glance line items: key -> regex on row label. Columns assumed: Actuals, BE, RE, next-year BE (Rs crore).",
   "items": {
     "revenue_receipts": "^revenue receipts",
-    "tax_revenue_net": "^tax revenue \\(net",
+    "tax_revenue_net": "^tax revenue \\(net|net to centre|^tax revenue$",
     "non_tax_revenue": "^non[- ]tax revenue",
     "capital_receipts": "^capital receipts",
     "disinvestment": "^(disinvestment|miscellaneous capital receipts|other receipts)",

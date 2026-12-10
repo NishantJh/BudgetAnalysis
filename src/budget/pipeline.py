@@ -3,7 +3,7 @@ import io
 import json
 from pathlib import Path
 
-from . import bonds, commentary, excel, fetch, highlights, parse, report
+from . import bonds, commentary, excel, fetch, highlights, parse, quality, report
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -32,6 +32,9 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
         uploads: dict | None = None, client=None) -> dict:
     data = data or ROOT / "data"
     by_year = {y: ensure_year(y, year, data, uploads if y == year else None) for y in sorted({year, *compare_years})}
+    cleaned = {y: quality.clean(p) for y, p in by_year.items()}
+    by_year = {y: c for y, (c, _) in cleaned.items()}
+    notes = [n for _, ns in cleaned.values() for n in ns]
     parsed = by_year[year]
     sp = speech_path(year, data)
     speech = commentary.speech_text(sp) if sp else None
@@ -45,4 +48,4 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl)
     wb = excel.build_workbook(by_year)
     xb = io.BytesIO(); wb.save(xb)
-    return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed}
+    return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed, "quality_notes": notes}

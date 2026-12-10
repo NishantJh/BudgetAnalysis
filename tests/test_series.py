@@ -16,3 +16,12 @@ def test_ratio_cagr():
     by = {2024: P(10, 20, 21, 30), 2025: P(11, 31, 32, 40)}
     assert round(series.cagr(series.build(by, "x"), 3), 3) == round((40 / 10) ** (1 / 3) - 1, 3)
     assert series.ratio(by, "x", "x")[2025] == (1.0, "BE")
+
+
+def test_quality_drops_inconsistent():
+    from budget import quality
+    p = {"year": 2017, "items": {"revenue_expenditure": {"be": 5.0}, "capital_expenditure": {"be": 2.0},
+                                 "total_expenditure": {"be": 20.0}, "revenue_receipts": {"be": 10.0}}}
+    c, notes = quality.clean(p)
+    assert "be" not in c["items"]["revenue_expenditure"] and notes
+    assert "be" in p["items"]["revenue_expenditure"]  # original untouched

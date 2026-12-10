@@ -79,7 +79,7 @@ def parse_lines(lines, items: dict) -> dict:
                 label = _tail(re.sub(r"^(?:\([^)]*\)\s*|[\d.]+\s+)+", "", m.group(1).strip()))
                 nums = [to_num(t) for t in NUM.findall(m.group(2))]
                 for key, pat in pats.items():
-                    if key not in out and pat.search(label):
+                    if key not in out and (pat.search(label) or pat.search(m.group(1))):
                         take(key, nums)
                         break
         recent.append(text)
@@ -105,9 +105,12 @@ def xlsx_lines(path: Path):
 def parse_bag(path: Path, cfg_path: Path | None = None) -> dict:
     items = json.loads((cfg_path or ROOT / "configs" / "bag_items.json").read_text())["items"]
     lines = xlsx_lines(path) if path.suffix in (".xlsx", ".xls") else pdf_lines(path)
+    lines = list(lines)
     data = parse_lines(lines, items)
+    from . import gdp as _gdp
+    gd = _gdp.extract(lines)
     missing = sorted(set(items) - set(data))
-    return {"items": data, "missing": missing}
+    return {"items": data, "missing": missing, "gdp": {str(k): v for k, v in gd.items()}}
 
 
 def parse_year(year: int, raw_dir: Path | None = None, out_dir: Path | None = None) -> Path:
