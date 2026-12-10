@@ -1,0 +1,6 @@
+pdfplumber
+pandas
+requests
+pytest
+openpyxl
+xlrd

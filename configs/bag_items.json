@@ -1,0 +1,20 @@
+{
+  "_note": "Budget at a Glance line items: key -> regex on row label. Columns assumed: Actuals, BE, RE, next-year BE (Rs crore).",
+  "items": {
+    "revenue_receipts": "^revenue receipts",
+    "tax_revenue_net": "^tax revenue \\(net",
+    "non_tax_revenue": "^non[- ]tax revenue",
+    "capital_receipts": "^capital receipts",
+    "disinvestment": "^(disinvestment|miscellaneous capital receipts|other receipts)",
+    "borrowings_other_liabilities": "^borrowings and other",
+    "total_receipts": "^total receipts",
+    "revenue_expenditure": "^(on )?revenue (expenditure|account)?$|^on revenue|^revenue expenditure",
+    "interest_payments": "^interest payments",
+    "capital_expenditure": "^(on )?capital (expenditure|account)",
+    "total_expenditure": "^total expenditure",
+    "revenue_deficit": "^revenue deficit",
+    "effective_revenue_deficit": "^effective revenue deficit",
+    "fiscal_deficit": "^fiscal deficit",
+    "primary_deficit": "^primary deficit"
+  }
+}
