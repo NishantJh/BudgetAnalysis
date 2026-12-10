@@ -21,23 +21,62 @@ def to_num(tok: str):
     return -v if neg else v
 
 
+def _clean(line: str) -> str:
+    """Drop non-ASCII (bilingual PDF Hindi text) and collapse whitespace."""
+    return re.sub(r"\s+", " ", re.sub(r"[^\x00-\x7f]", " ", line)).strip()
+
+
+ROW = re.compile(r"^(?:[\d.]+\s+)*(.*?)((?:\s+\(?-?[\d,]+(?:\.\d+)?\)?){2,})$")
+_TOK = re.compile(r"^\(?-?[\d,]+(?:\.\d+)?\)?$")
+
+
+class _NumOnly:
+    """Line made only of 3+ numeric tokens (linear scan, no regex backtracking)."""
+    @staticmethod
+    def match(text):
+        toks = text.split()
+        return len(toks) >= 3 and all(_TOK.match(t) for t in toks)
+
+
+NUMONLY = _NumOnly
+
+
 def parse_lines(lines, items: dict) -> dict:
-    """Match row labels to items; take the trailing numeric columns."""
+    """Match row labels to items; take the trailing numeric columns.
+
+    Handles bilingual PDFs (non-ASCII stripped) and rows whose label wraps onto
+    a line above the numbers (numeric-only line -> look back at prior labels).
+    """
     pats = {k: re.compile(p, re.I) for k, p in items.items()}
     out = {}
-    for line in lines:
-        text = line.strip()
-        # split label (leading non-numeric words) from numbers
-        m = re.match(r"^(?:[\d.]+\s+)?(.*?)((?:\s+\(?-?[\d,]+(?:\.\d+)?\)?){2,})$", text)
-        if not m:
+    recent = []  # previous cleaned lines, nearest last
+
+    def take(key, nums):
+        vals = nums[-len(COLS):]
+        out[key] = dict(zip(COLS[-len(vals):], vals))
+
+    for raw in lines:
+        text = _clean(raw)
+        if not text:
             continue
-        label = m.group(1).strip()
-        nums = [to_num(t) for t in NUM.findall(m.group(2))]
-        for key, pat in pats.items():
-            if key not in out and pat.search(label):
-                vals = nums[-len(COLS):]
-                out[key] = dict(zip(COLS[-len(vals):], vals))
-                break
+        if NUMONLY.match(text):
+            nums = [to_num(t) for t in NUM.findall(text)]
+            for prev in reversed(recent[-3:]):
+                label = re.sub(r"^(?:[\d.]+\s+)+", "", prev)
+                hit = next((k for k, pat in pats.items() if k not in out and pat.search(label)), None)
+                if hit:
+                    take(hit, nums)
+                    break
+        else:
+            m = ROW.match(text)
+            if m:
+                label = re.sub(r"^(?:\([^)]*\)\s*|[\d.]+\s+)+", "", m.group(1).strip())
+                nums = [to_num(t) for t in NUM.findall(m.group(2))]
+                for key, pat in pats.items():
+                    if key not in out and pat.search(label):
+                        take(key, nums)
+                        break
+        recent.append(text)
     return out
 
 

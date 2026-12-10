@@ -80,3 +80,20 @@ def test_xlsx_preferred_and_pdf_fallback(tmp_path):
     p = parse_year(2025, tmp_path / "raw2", tmp_path / "out")
     r = json.loads(p.read_text())
     assert r["source"] == "xlsx" and r["items"]["fiscal_deficit"]["be"] == 2
+
+def test_bilingual_wrapped_rows():
+    lines = [
+        "1. \u0930\u093e\u091c\u0938\u094d\u0935 1. Revenue Receipts 3036619 3420409 3342323 3533150",
+        "2. Tax Revenue (Net to",
+        "1 Centre) 1",
+        "2500039 2837409 2674661 2866922",
+        "7. 7. Borrowings and Other 1574431 1568936 1558492 1695768",
+        "Liabilities 2",
+        "10. 10. On Revenue 3600914 3944255 3869087 4125494",
+        "Account",
+    ]
+    out = parse_lines(lines, ITEMS)
+    assert out["revenue_receipts"]["be"] == 3420409
+    assert out["tax_revenue_net"]["actual"] == 2500039
+    assert out["borrowings_other_liabilities"]["be_next"] == 1695768
+    assert out["revenue_expenditure"]["be"] == 3944255
