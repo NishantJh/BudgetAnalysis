@@ -1,0 +1,17 @@
+{
+  "_note": "Nifty sector -> keywords scanned in the Budget Speech. Signals are keyword-based, not a view.",
+  "sectors": {
+    "Capital goods / Infrastructure": {"index": "Nifty Infrastructure / Capital Goods", "kw": ["capital expenditure", "infrastructure", "highway", "port", "shipbuilding", "capital goods", "urban", "metro", "airport", "waterway", "logistics"]},
+    "Railways / Defence / PSU": {"index": "Nifty India Defence / CPSE", "kw": ["railway", "defence", "disinvestment", "CPSE", "asset monetisation", "aircraft"]},
+    "Banks / Financials": {"index": "Nifty Bank / Financial Services", "kw": ["bank", "NBFC", "insurance", "credit guarantee", "capital market", "bond market", "mutual fund", "securities", "STT", "microfinance"]},
+    "FMCG / Consumption": {"index": "Nifty FMCG / Consumption", "kw": ["income tax", "rebate", "middle class", "consumption", "rural", "tobacco", "cigarette", "food processing", "MGNREGA"]},
+    "Auto": {"index": "Nifty Auto", "kw": ["electric vehicle", "EV", "automobile", "vehicle", "battery", "lithium"]},
+    "IT / Services": {"index": "Nifty IT", "kw": ["artificial intelligence", "AI ", "digital", "data centre", "GCC", "startups", "software", "services"]},
+    "Pharma / Healthcare": {"index": "Nifty Pharma / Healthcare", "kw": ["pharma", "health", "medicine", "hospital", "drug", "medical"]},
+    "Energy / Power / Renewables": {"index": "Nifty Energy / Power", "kw": ["nuclear", "power", "solar", "renewable", "green hydrogen", "coal", "petroleum", "ethanol", "oil"]},
+    "Metals / Materials": {"index": "Nifty Metal", "kw": ["steel", "aluminium", "copper", "critical minerals", "mining", "cement", "duty on", "rare earth"]},
+    "Textiles / Exporters": {"index": "Nifty Textile proxies / exporters", "kw": ["textile", "export", "leather", "footwear", "apparel", "MSME", "tariff"]},
+    "Real estate / Housing": {"index": "Nifty Realty", "kw": ["housing", "real estate", "REIT", "urban development", "PMAY", "affordable"]},
+    "Agri / Rural": {"index": "Nifty Rural / Agri proxies", "kw": ["farmer", "agriculture", "fertili", "crop", "fisheries", "dairy", "Kisan"]}
+  }
+}

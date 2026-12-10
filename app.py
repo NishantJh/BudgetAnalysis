@@ -20,7 +20,15 @@ c1, c2, c3 = st.columns(3)
 g10 = c1.text_input("10Y G-sec yield %")
 usd = c2.text_input("USD/INR")
 nifty = c3.text_input("Nifty 50")
-market = {k: v for k, v in {"10Y G-sec yield %": g10, "USD/INR": usd, "Nifty 50": nifty}.items() if v.strip()}
+st.caption("Budget-day reaction (optional)")
+d1, d2, d3, d4 = st.columns(4)
+sx = d1.text_input("Sensex change %")
+nf = d2.text_input("Nifty change %")
+yb = d3.text_input("10Y yield change bps")
+fx = d4.text_input("USD/INR change %")
+market = {k: v for k, v in {"10Y G-sec yield %": g10, "USD/INR": usd, "Nifty 50": nifty,
+                            "Budget-day change: Sensex %": sx, "Budget-day change: Nifty %": nf,
+                            "Budget-day change: 10Y yield bps": yb, "Budget-day change: USD/INR %": fx}.items() if v.strip()}
 
 with st.expander("Settings"):
     try:

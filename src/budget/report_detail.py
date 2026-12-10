@@ -195,3 +195,85 @@ def bonds_section(doc, bonds):
             r.bold = True
             p.add_run(h["line"][:300])
     note(doc, "Keyword scan of the Budget documents; lines shown as published.")
+
+
+def at_a_glance(doc, year, parsed, detail, extras):
+    """First-page key numbers readers look for."""
+    it = parsed["items"]
+    g = it.get("gdp", {})
+    def v(k, c="be_next"):
+        return it.get(k, {}).get(c)
+    rows_ = []
+    gdp = g.get("be_next")
+    for k, lab in (("fiscal_deficit", "Fiscal deficit"), ("revenue_deficit", "Revenue deficit"), ("primary_deficit", "Primary deficit")):
+        cur, prev = v(k), v(k, "re")
+        if cur is None:
+            continue
+        pg = f"{cur / gdp * 100:.1f}%" if gdp else "n/a"
+        pp = f"{prev / g['re'] * 100:.1f}%" if prev and g.get("re") else "n/a"
+        rows_.append([lab, _n(cur), pg, _n(prev), pp])
+    ex = (extras or {}).get("fiscal_pct") or {}
+    tr = (detail.get("trends") or {}).get("rows") or {}
+    if tr.get("gross_market_borrowings"):
+        rows_.append(["Gross market borrowings", _n(tr["gross_market_borrowings"][-1]), "", _n(tr["gross_market_borrowings"][-2]), ""])
+        rows_.append(["Net market borrowings", _n(tr["net_market_borrowings"][-1]), "", _n(tr["net_market_borrowings"][-2]), ""])
+    for k, lab in (("capital_expenditure", "Capital expenditure"), ("interest_payments", "Interest payments"),
+                   ("tax_revenue_net", "Net tax revenue"), ("total_expenditure", "Total expenditure")):
+        cur, prev = v(k), v(k, "re")
+        if cur is None:
+            continue
+        pg = f"{cur / gdp * 100:.1f}%" if gdp else "n/a"
+        pp = f"{prev / g['re'] * 100:.1f}%" if prev and g.get("re") else "n/a"
+        rows_.append([lab, _n(cur), pg, _n(prev), pp])
+    if not rows_:
+        return
+    doc.add_heading("Budget at a glance", 1)
+    table(doc, ["Rs crore", f"BE {fy(year)}", "% of GDP", f"RE {fy(year-1)}", "% of GDP"], rows_)
+    notes = []
+    if ex.get("debt_gdp_pct"):
+        notes.append(f"Debt-to-GDP stated in the Speech: {ex['debt_gdp_pct']}%.")
+    if gdp:
+        notes.append(f"GDP used: Rs {gdp:,.0f} crore (nominal, as in the Budget at a Glance).")
+    note(doc, " ".join(notes))
+
+
+def _bullets(doc, title, items, level=2):
+    if not items:
+        return
+    doc.add_heading(title, level)
+    for it in items:
+        p = doc.add_paragraph(style="List Bullet")
+        r = p.add_run(f"Para {it['para']}: ")
+        r.bold, r.font.color.rgb = True, RGBColor(0x2E, 0x75, 0xB6)
+        p.add_run(it["text"])
+
+
+def reader_sections(doc, extras, sectors_):
+    """Markets-tax, personal tax, cheaper/costlier, sector mentions."""
+    if extras:
+        doc.add_heading("What changes for investors and taxpayers", 1)
+        _bullets(doc, "Capital-market and investor taxes (STT, buyback, capital gains, TDS/TCS, FPI/FDI)", extras.get("capital_markets"))
+        _bullets(doc, "Personal income tax and compliance", extras.get("personal_tax"))
+        doc.add_heading("What gets cheaper and what costs more (customs, excise, GST)", 2)
+        _bullets(doc, "Relief and exemptions", extras.get("cheaper"), 3)
+        _bullets(doc, "Duty or rate increases", extras.get("costlier"), 3)
+        note(doc, "Picked from the Speech by keyword rules. Read the Finance Bill for exact rates and dates.")
+    if sectors_:
+        doc.add_heading("Sector mentions in the Speech", 1)
+        table(doc, ["Sector", "Nifty index", "Mentions", "Supportive", "Adverse"],
+              [[s["sector"], s["index"], s["mentions"], s["pos"], s["neg"]] for s in sectors_], size=9)
+        note(doc, "Counts of Speech paragraphs per sector keyword, split by supportive or adverse wording. A lead for the analyst, not a rating.")
+        for s in sectors_[:6]:
+            for t in s["top"][:1]:
+                p = doc.add_paragraph(style="List Bullet")
+                r = p.add_run(f"{s['sector']}: ")
+                r.bold = True
+                p.add_run(f"{t['text']} (Para {t['para']})")
+
+
+def market_reaction(doc, year, market):
+    reaction = {k: v for k, v in (market or {}).items() if "budget-day" in k.lower() or "change" in k.lower()}
+    if not reaction:
+        return
+    doc.add_heading("Budget-day market reaction (user-entered)", 2)
+    table(doc, ["Measure", "Value"], [[k, v] for k, v in reaction.items()])
