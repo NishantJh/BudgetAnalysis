@@ -1,0 +1,48 @@
+name: Repo cleanup
+on:
+  schedule:
+    - cron: "0 3 * * 0" # weekly, Sunday 03:00 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "List only, delete nothing"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: write
+  pull-requests: read
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  DRY: ${{ inputs.dry_run == true }}
+  RUN_KEEP_DAYS: 30
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete merged/closed PR branches
+        run: |
+          default=$(gh api repos/$REPO --jq .default_branch)
+          # Open-PR heads are protected
+          gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[].head.ref' | sort -u > open.txt
+          # Branches of closed PRs from this repo, only if branch tip still equals PR head (no new commits)
+          gh api --paginate "repos/$REPO/pulls?state=closed&per_page=100" \
+            --jq '.[] | select(.head.repo.full_name==env.REPO) | [.head.ref,.head.sha] | @tsv' | sort -u > closed.tsv
+          while IFS=$'\t' read -r ref sha; do
+            [ "$ref" = "$default" ] && continue
+            [ "$ref" = "main" ] && continue
+            grep -qxF "$ref" open.txt && continue
+            tip=$(gh api "repos/$REPO/branches/$ref" --jq .commit.sha 2>/dev/null) || continue
+            [ "$tip" = "$sha" ] || continue
+            echo "delete branch $ref"
+            [ "$DRY" = "true" ] || gh api -X DELETE "repos/$REPO/git/refs/heads/$ref"
+          done < closed.tsv
+      - name: Prune old workflow runs
+        run: |
+          cutoff=$(date -u -d "-$RUN_KEEP_DAYS days" +%Y-%m-%dT%H:%M:%SZ)
+          gh api --paginate "repos/$REPO/actions/runs?per_page=100&created=<$cutoff" \
+            --jq '.workflow_runs[] | select(.status=="completed") | .id' | while read -r id; do
+            echo "delete run $id"
+            [ "$DRY" = "true" ] || gh api -X DELETE "repos/$REPO/actions/runs/$id"
+          done
