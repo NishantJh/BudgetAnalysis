@@ -109,3 +109,59 @@ def long_series(by_year: dict, keys: list, title: str, ratio_pairs=None) -> byte
     fig.savefig(buf, format="png", dpi=160)
     plt.close(fig)
     return buf.getvalue()
+
+
+def _fmt_lc(v):
+    return f"{v/1e5:.1f}"
+
+
+def stacked(cols: list, series: dict, title: str, ylabel="Rs lakh crore") -> bytes | None:
+    """cols: column labels; series: {name: [values per col]}."""
+    series = {k: v for k, v in series.items() if v and any(x for x in v)}
+    if not series:
+        return None
+    shades = [NAVY, MID, LIGHT, "#5B9BD5", "#BDD7EE", "#7F9FBF", "#A9C4E4"]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    bottom = [0.0] * len(cols)
+    for i, (name, vals) in enumerate(series.items()):
+        v = [x / 1e5 for x in vals]
+        ax.bar(cols, v, bottom=bottom, label=name, color=shades[i % len(shades)], width=0.6)
+        bottom = [b + x for b, x in zip(bottom, v)]
+    ax.set_ylabel(ylabel)
+    ax.set_title(title, color=NAVY, fontweight="bold")
+    ax.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.tick_params(axis="x", labelsize=9)
+    return _png(fig)
+
+
+def hbar(items: list, title: str, xlabel="Rs lakh crore", n=12) -> bytes | None:
+    """items: [(label, value)] sorted desc taken top n."""
+    items = [(l, v) for l, v in items if v][:n]
+    if not items:
+        return None
+    fig, ax = plt.subplots(figsize=(8, 0.38 * len(items) + 1.2))
+    ax.barh([l[:48] for l, _ in items][::-1], [v / 1e5 for _, v in items][::-1], color=MID)
+    for i, (_, v) in enumerate(items[::-1]):
+        ax.text(v / 1e5, i, f" {v/1e5:.2f}", va="center", fontsize=8, color=NAVY)
+    ax.set_xlabel(xlabel)
+    ax.set_title(title, color=NAVY, fontweight="bold")
+    ax.tick_params(axis="y", labelsize=8)
+    return _png(fig)
+
+
+def lines(years: list, series: dict, title: str, kinds: list | None = None, ylabel="Rs lakh crore") -> bytes | None:
+    series = {k: v for k, v in series.items() if v and any(x for x in v)}
+    if not series:
+        return None
+    shades = [NAVY, MID, LIGHT, "#5B9BD5", "#7F9FBF"]
+    fig, ax = plt.subplots(figsize=(8, 4))
+    xs = [fy(y) for y in years]
+    for i, (name, vals) in enumerate(series.items()):
+        ax.plot(xs, [x / 1e5 for x in vals], marker="o", ms=4, lw=2, label=name, color=shades[i % len(shades)])
+    if kinds and kinds[-1] == "BE":
+        ax.axvspan(len(xs) - 1.5, len(xs) - 0.5, color=PALE, alpha=0.6)
+    ax.set_ylabel(ylabel)
+    ax.set_title(title, color=NAVY, fontweight="bold")
+    ax.legend(frameon=False, fontsize=8)
+    ax.tick_params(axis="x", rotation=45, labelsize=8)
+    return _png(fig)

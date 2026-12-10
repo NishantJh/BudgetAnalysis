@@ -36,3 +36,26 @@ def test_ministries_and_schemes():
 def test_subsidies():
     s = E.parse_subsidies(L("stmt7_subsidies_2026.txt"))
     assert s["majors"]["Food"]["be_next"] == 227629.0 and s["majors"]["Fertiliser"]["be"] == 167887.2
+
+
+def test_report_with_detail(tmp_path):
+    import io
+    from docx import Document
+    from budget import report
+    from test_report import PARSED
+    detail = {
+        "trends": R.parse_trends(L("rcpt_trends_2026.txt")),
+        "abstract": R.parse_abstract(L("rcpt_abstract_2026.txt")),
+        "ministries": E.parse_demands(L("stmt3_2026_part1.txt")),
+        "css": E.parse_schemes(L("stmt4a_2026.txt")), "cs_schemes": E.parse_schemes(L("stmt4b_2026.txt")),
+        "subsidies": E.parse_subsidies(L("stmt7_subsidies_2026.txt")),
+        "summary": E.parse_lines(L("stmt3_2026_part1.txt")),
+    }
+    bonds = {"summary": {"oil_bonds": {"hits": 1, "docs": ["speech"]}},
+             "hits": [{"categories": ["oil_bonds"], "line": "Oil bonds Rs 100 crore", "doc": "speech"}]}
+    doc = report.build(2026, PARSED, {"sections": {}}, {2025: PARSED, 2026: PARSED}, None, None, None, detail, bonds)
+    d = Document(io.BytesIO(report.to_bytes(doc)))
+    heads = [p.text for p in d.paragraphs if p.style.name == "Heading 2"]
+    for h in ("Borrowing programme, 10-year view", "Where the tax rupee comes from", "Allocations by ministry and department",
+              "Largest centrally sponsored schemes", "Subsidies", "Special bonds and securities"):
+        assert h in heads, h

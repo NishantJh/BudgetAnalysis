@@ -156,8 +156,18 @@ def section_chart(key, parsed, year, by_year):
     return []
 
 
+GDP_PAIRS = [("Fiscal deficit (% of GDP)", "fiscal_deficit", "gdp"), ("Revenue deficit (% of GDP)", "revenue_deficit", "gdp"),
+             ("Primary deficit (% of GDP)", "primary_deficit", "gdp"), ("Net tax revenue (% of GDP)", "tax_revenue_net", "gdp"),
+             ("Capital expenditure (% of GDP)", "capital_expenditure", "gdp"), ("Interest payments (% of GDP)", "interest_payments", "gdp")]
+
+
+def GDP_RATIOS(by_year):
+    return GDP_PAIRS if any("gdp" in p["items"] for p in by_year.values()) else []
+
+
 def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None,
-          market: dict | None = None, warnings: list | None = None, highlights: dict | None = None) -> Document:
+          market: dict | None = None, warnings: list | None = None, highlights: dict | None = None,
+          detail: dict | None = None, bonds: dict | None = None) -> Document:
     by_year = by_year or {year: parsed}
     doc = Document()
     for s in doc.sections:
@@ -189,15 +199,25 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
         else:
             add_text(doc, secs.get(key) or "Commentary not generated for this run (needs an API key).")
         if key == "fiscal_math":
-            add_image(doc, charts.long_series(by_year, HIST_KEYS[:4], "Deficits over time"))
+            add_image(doc, charts.long_series(by_year, HIST_KEYS[:4], "Deficits over time", GDP_RATIOS(by_year)))
         if key == "receipts":
             add_image(doc, charts.long_series(by_year, ["tax_revenue_net", "non_tax_revenue", "revenue_receipts", "total_receipts"], "Receipts over time"))
         if key == "spending":
             add_image(doc, charts.long_series(by_year, ["revenue_expenditure", "capital_expenditure", "interest_payments", "total_expenditure"],
-                                              "Spending over time", [r_ for r_ in RATIOS[:2]]))
+                                              "Spending over time", RATIOS[:2]))
+            add_image(doc, charts.long_series(by_year, [], "Fiscal metrics as % of GDP", GDP_PAIRS if GDP_RATIOS(by_year) else []))
             add_history_table(doc, by_year)
         if key == "receipts":
             add_image(doc, charts.long_series(by_year, [], "Structure ratios", RATIOS[2:]))
+            rd.tax_mix(doc, year, detail or {})
+        if key == "borrowing":
+            rd.borrowing(doc, year, detail or {})
+            rd.bonds_section(doc, bonds)
+        if key == "spending":
+            rd.spending_mix(doc, year, detail or {})
+            rd.ministries(doc, year, detail or {})
+            rd.schemes(doc, year, detail or {})
+            rd.subsidies(doc, year, detail or {})
     doc.add_heading("Notes", 1)
     if parsed.get("missing"):
         doc.add_paragraph("Not found in source: " + ", ".join(parsed["missing"]))
@@ -205,6 +225,9 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     for w in warnings or []:
         doc.add_paragraph(f"Check number: {w}", style="List Bullet")
     return doc
+
+
+from . import report_detail as rd  # noqa: E402  (late import: report_detail imports helpers above)
 
 
 def to_bytes(doc) -> bytes:

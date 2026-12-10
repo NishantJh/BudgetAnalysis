@@ -3,7 +3,7 @@ import io
 import json
 from pathlib import Path
 
-from . import bonds, commentary, excel, fetch, highlights, parse, quality, report
+from . import bonds, commentary, detail, excel, fetch, highlights, parse, quality, report
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -35,6 +35,14 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     cleaned = {y: quality.clean(p) for y, p in by_year.items()}
     by_year = {y: c for y, (c, _) in cleaned.items()}
     notes = [n for _, ns in cleaned.values() for n in ns]
+    gt = detail.gdp_table()
+    for y, p in by_year.items():
+        g = {int(k): v for k, v in p.get("gdp", {}).items()}
+        g = {**g, **gt}  # config (latest vintage) wins
+        cols = {"actual": y - 2, "be": y - 1, "re": y - 1, "be_next": y}
+        d = {c: g[f] for c, f in cols.items() if f in g}
+        if d:
+            p["items"]["gdp"] = d
     parsed = by_year[year]
     sp = speech_path(year, data)
     speech = commentary.speech_text(sp) if sp else None
@@ -45,7 +53,21 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     if api_key or client:
         com = commentary.generate(year, parsed, api_key, bd, speech, market, model, client)
     hl = highlights.extract(speech) if speech else None
-    doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl)
+    det = detail.load(year, data)
+    doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl, det, bd)
     wb = excel.build_workbook(by_year)
     xb = io.BytesIO(); wb.save(xb)
     return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed, "quality_notes": notes}
+
+
+if __name__ == "__main__":
+    import os
+    import sys
+    yr = int(sys.argv[1])
+    older = [int(a) for a in sys.argv[2:]] or list(range(yr - 12, yr))
+    res = run(yr, older, os.environ.get("ANTHROPIC_API_KEY"))
+    out = ROOT / "data" / "out"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"budget_{yr}.docx").write_bytes(res["docx"])
+    (out / f"budget_{yr}.xlsx").write_bytes(res["xlsx"])
+    print("wrote", out, "quality notes:", len(res["quality_notes"]), "warnings:", res["commentary"]["warnings"][:5])
