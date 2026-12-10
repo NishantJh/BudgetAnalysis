@@ -6,15 +6,19 @@ def P(a, be, re, nxt):
 
 
 def test_build_priority():
-    by = {2024: P(10, 20, 21, 30), 2025: P(11, 31, 32, 40)}
+    by = {2024: P(100, 110, 112, 120), 2025: P(115, 125, 127, 140)}
     s = series.build(by, "x")
-    # FY2022 A from 2024; FY2023: file2025 actual=11 beats re 21; FY2024: re 32 beats be 31/30
-    assert s[2022] == (10, "A") and s[2023] == (11, "A") and s[2024] == (32, "RE") and s[2025] == (40, "BE")
+    assert s[2022] == (100, "A") and s[2023] == (115, "A") and s[2024] == (127, "RE") and s[2025] == (140, "BE")
+
+
+def test_outlier_dropped():
+    by = {2024: P(100, 110, 112, 120), 2025: P(50, 125, 127, 140)}  # actual 50 is a parse slip
+    assert series.build(by, "x")[2023] == (112, "RE")
 
 
 def test_ratio_cagr():
-    by = {2024: P(10, 20, 21, 30), 2025: P(11, 31, 32, 40)}
-    assert round(series.cagr(series.build(by, "x"), 3), 3) == round((40 / 10) ** (1 / 3) - 1, 3)
+    by = {2024: P(100, 110, 112, 120), 2025: P(115, 125, 127, 140)}
+    assert round(series.cagr(series.build(by, "x"), 3), 4) == round((140 / 100) ** (1 / 3) - 1, 4)
     assert series.ratio(by, "x", "x")[2025] == (1.0, "BE")
 
 
