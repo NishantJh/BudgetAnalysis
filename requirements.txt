@@ -4,3 +4,7 @@ requests
 pytest
 openpyxl
 xlrd
+python-docx
+matplotlib
+anthropic
+streamlit
