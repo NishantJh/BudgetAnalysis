@@ -8,7 +8,11 @@ import matplotlib.pyplot as plt
 from .metrics import fy, label, trend
 
 NAVY, MID, LIGHT, PALE = "#1F3864", "#2E75B6", "#9DC3E6", "#DDEBF7"
-plt.rcParams.update({"font.family": ["Calibri", "Carlito", "DejaVu Sans"], "font.size": 11,
+import logging
+from matplotlib import font_manager as _fm
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
+_have = {f.name for f in _fm.fontManager.ttflist}
+plt.rcParams.update({"font.family": [f for f in ("Calibri", "Carlito", "DejaVu Sans") if f in _have] or ["sans-serif"], "font.size": 11,
                      "axes.spines.top": False, "axes.spines.right": False})
 
 
@@ -63,3 +67,45 @@ def mix_bar(parsed: dict, year: int, keys: list, title: str) -> bytes | None:
     ax.set_xlabel(f"Rs lakh crore, BE {fy(year)}")
     ax.set_title(title, color=NAVY, fontweight="bold")
     return _png(fig)
+
+
+def _plot_series(ax, s: dict, scale=1e5, color=MID, pct=False):
+    ys = sorted(s)
+    f = (lambda v: v * 100) if pct else (lambda v: v / scale)
+    act = [y for y in ys if s[y][1] in ("A", "RE")]
+    be = [y for y in ys if s[y][1] == "BE"]
+    if act:
+        ax.plot([fy(y) for y in act], [f(s[y][0]) for y in act], marker="o", color=color, lw=2, ms=4)
+    if be:
+        join = ([act[-1]] if act else []) + be
+        ax.plot([fy(y) for y in join], [f(s[y][0]) for y in join], marker="o", color=color, lw=2, ms=4, ls="--")
+    ax.tick_params(axis="x", rotation=60, labelsize=8)
+    if len(ys) > 12:
+        for i, lab in enumerate(ax.get_xticklabels()):
+            lab.set_visible(i % 2 == 0)
+
+
+def long_series(by_year: dict, keys: list, title: str, ratio_pairs=None) -> bytes | None:
+    """Small multiples over all years available. Solid = actual/RE, dashed = BE."""
+    from . import series as S
+    panels = [(label(k), S.build(by_year, k), False) for k in keys]
+    for name, num, den in (ratio_pairs or []):
+        panels.append((name, S.ratio(by_year, num, den), True))
+    panels = [(n, s, p) for n, s, p in panels if len(s) >= 3]
+    if not panels:
+        return None
+    cols = 2
+    rows_ = (len(panels) + 1) // 2
+    fig, axs = plt.subplots(rows_, cols, figsize=(9, 2.9 * rows_), squeeze=False)
+    for ax in axs.flat[len(panels):]:
+        ax.axis("off")
+    for ax, (n, s, p) in zip(axs.flat, panels):
+        _plot_series(ax, s, pct=p)
+        ax.set_title(n + (" (%)" if p else " (Rs lakh cr)"), color=NAVY, fontsize=10, fontweight="bold")
+        ax.grid(axis="y", color=PALE)
+    fig.suptitle(title + "  (solid: actual/RE, dashed: BE)", color=NAVY, fontweight="bold", fontsize=11)
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=160)
+    plt.close(fig)
+    return buf.getvalue()

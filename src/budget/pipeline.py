@@ -3,7 +3,7 @@ import io
 import json
 from pathlib import Path
 
-from . import bonds, commentary, excel, fetch, parse, report
+from . import bonds, commentary, excel, fetch, highlights, parse, report
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -41,7 +41,8 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     com = {"sections": {}, "warnings": []}
     if api_key or client:
         com = commentary.generate(year, parsed, api_key, bd, speech, market, model, client)
-    doc = report.build(year, parsed, com, by_year, market, com["warnings"])
+    hl = highlights.extract(speech) if speech else None
+    doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl)
     wb = excel.build_workbook(by_year)
     xb = io.BytesIO(); wb.save(xb)
     return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed}

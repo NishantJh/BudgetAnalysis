@@ -9,7 +9,8 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
 from . import charts
-from .metrics import SECTIONS, fy, rows
+from . import series as S
+from .metrics import SECTIONS, auto_summary, fy, label, rows
 
 NAVY, MID = RGBColor(0x1F, 0x38, 0x64), RGBColor(0x2E, 0x75, 0xB6)
 TITLES = [
@@ -92,11 +93,62 @@ def add_image(doc, png):
         doc.paragraphs[-1].alignment = WD_ALIGN_PARAGRAPH.CENTER
 
 
+HIST_KEYS = ["fiscal_deficit", "revenue_deficit", "primary_deficit", "tax_revenue_net", "total_expenditure", "capital_expenditure", "interest_payments"]
+RATIOS = [("Capex share of expenditure", "capital_expenditure", "total_expenditure"),
+          ("Interest share of revenue receipts", "interest_payments", "revenue_receipts"),
+          ("Tax share of total receipts", "tax_revenue_net", "total_receipts"),
+          ("Fiscal deficit share of expenditure", "fiscal_deficit", "total_expenditure")]
+
+
+def add_history_table(doc, by_year, keys=HIST_KEYS, last=12):
+    ser = {k: S.build(by_year, k) for k in keys}
+    yrs = sorted({y for s_ in ser.values() for y in s_})[-last:]
+    if len(yrs) < 3:
+        return
+    t = doc.add_table(rows=1, cols=len(yrs) + 1)
+    t.style = "Table Grid"
+    for i, h in enumerate(["Rs lakh crore"] + [fy(y)[2:] for y in yrs]):
+        c = t.rows[0].cells[i]; c.text = ""
+        r = c.paragraphs[0].add_run(h); r.bold = True; r.font.size = Pt(8); r.font.color.rgb = RGBColor(255, 255, 255)
+        _shade(c, "1F3864")
+    for n, k in enumerate(keys):
+        cells = t.add_row().cells
+        cells[0].text = ""
+        cells[0].paragraphs[0].add_run(label(k)).font.size = Pt(8)
+        for i, y in enumerate(yrs, 1):
+            v = ser[k].get(y)
+            cells[i].text = ""
+            txt = "" if v is None else f"{v[0]/1e5:,.2f}" + ("" if v[1] == "A" else f" {v[1]}")
+            run = cells[i].paragraphs[0].add_run(txt); run.font.size = Pt(8)
+            cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            if n % 2:
+                _shade(cells[i], "DDEBF7")
+    p = doc.add_paragraph(); r = p.add_run("Blank = not in downloaded years. No suffix = actual; RE = revised estimate; BE = budget estimate.")
+    r.italic = True; r.font.size = Pt(9)
+
+
+def add_highlights(doc, hl):
+    if not hl:
+        return
+    doc.add_heading("Budget highlights (from the Budget Speech)", 1)
+    for key, title in (("announcements", "Key announcements and schemes"), ("fiscal", "Fiscal and borrowing statements"),
+                       ("direct_tax", "Direct tax proposals"), ("indirect_tax", "Indirect tax (customs, GST, excise) proposals")):
+        items = hl.get(key) or []
+        if not items:
+            continue
+        doc.add_heading(title, 2)
+        for it in items:
+            p = doc.add_paragraph(style="List Bullet")
+            r = p.add_run(f"Para {it['para']}: "); r.bold = True; r.font.color.rgb = MID
+            p.add_run(it["text"])
+    doc.add_paragraph("Extracted from the Speech text by keyword rules, not interpreted. Paragraph numbers refer to the Speech.")
+
+
 def section_chart(key, parsed, year, by_year):
     if key == "fiscal_math":
         return [charts.compare_bars(parsed, year, SECTIONS["fiscal"], "Deficits")]
     if key == "borrowing":
-        return [charts.trend_line(by_year, "fiscal_deficit", "Fiscal deficit, BE trend")]
+        return [charts.long_series(by_year, ["fiscal_deficit", "borrowings_other_liabilities"], "Deficit and borrowing")]
     if key == "receipts":
         return [charts.mix_bar(parsed, year, ["tax_revenue_net", "non_tax_revenue", "capital_receipts", "disinvestment"], "Receipts mix")]
     if key == "spending":
@@ -105,7 +157,7 @@ def section_chart(key, parsed, year, by_year):
 
 
 def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None,
-          market: dict | None = None, warnings: list | None = None) -> Document:
+          market: dict | None = None, warnings: list | None = None, highlights: dict | None = None) -> Document:
     by_year = by_year or {year: parsed}
     doc = Document()
     for s in doc.sections:
@@ -124,12 +176,28 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             c = t.add_row().cells; c[0].text, c[1].text = str(k), str(v)
     secs = commentary.get("sections", {})
     for key, title in TITLES:
+        if key == "fiscal_math":
+            add_highlights(doc, highlights)
         doc.add_heading(title, 1)
         if key in TABLE_FOR:
             add_table(doc, parsed, year, SECTIONS[TABLE_FOR[key]])
         for png in section_chart(key, parsed, year, by_year):
             add_image(doc, png)
-        add_text(doc, secs.get(key) or "Commentary not available for this section.")
+        if key == "executive_summary" and not secs.get(key):
+            add_text(doc, auto_summary(parsed, year))
+            doc.add_paragraph("Key numbers computed from the data. Claude commentary was not generated for this run.").runs[0].italic = True
+        else:
+            add_text(doc, secs.get(key) or "Commentary not generated for this run (needs an API key).")
+        if key == "fiscal_math":
+            add_image(doc, charts.long_series(by_year, HIST_KEYS[:4], "Deficits over time"))
+        if key == "receipts":
+            add_image(doc, charts.long_series(by_year, ["tax_revenue_net", "non_tax_revenue", "revenue_receipts", "total_receipts"], "Receipts over time"))
+        if key == "spending":
+            add_image(doc, charts.long_series(by_year, ["revenue_expenditure", "capital_expenditure", "interest_payments", "total_expenditure"],
+                                              "Spending over time", [r_ for r_ in RATIOS[:2]]))
+            add_history_table(doc, by_year)
+        if key == "receipts":
+            add_image(doc, charts.long_series(by_year, [], "Structure ratios", RATIOS[2:]))
     doc.add_heading("Notes", 1)
     if parsed.get("missing"):
         doc.add_paragraph("Not found in source: " + ", ".join(parsed["missing"]))
