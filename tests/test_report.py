@@ -59,5 +59,5 @@ def test_pipeline_no_key(tmp_path):
 
 def test_app_loads():
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file("app.py").run(timeout=30)
+    at = AppTest.from_file(str(__import__("pathlib").Path(__file__).parents[1] / "app.py")).run(timeout=30)
     assert not at.exception
