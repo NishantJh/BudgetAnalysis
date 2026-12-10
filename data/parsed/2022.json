@@ -1,0 +1,88 @@
+{
+  "items": {
+    "revenue_receipts": {
+      "actual": 1633920.0,
+      "be": 1788424.0,
+      "re": 2078936.0,
+      "be_next": 2204422.0
+    },
+    "non_tax_revenue": {
+      "actual": 207633.0,
+      "be": 243028.0,
+      "re": 313791.0,
+      "be_next": 269651.0
+    },
+    "capital_receipts": {
+      "actual": 1875916.0,
+      "be": 1694812.0,
+      "re": 1691064.0,
+      "be_next": 1740487.0
+    },
+    "disinvestment": {
+      "actual": 37897.0,
+      "be": 175000.0,
+      "re": 78000.0,
+      "be_next": 65000.0
+    },
+    "total_receipts": {
+      "actual": 3509836.0,
+      "be": 3483236.0,
+      "re": 3770000.0,
+      "be_next": 3944909.0
+    },
+    "total_expenditure": {
+      "actual": 3509836.0,
+      "be": 3483236.0,
+      "re": 3770000.0,
+      "be_next": 3944909.0
+    },
+    "revenue_expenditure": {
+      "actual": 3083519.0,
+      "be": 2929000.0,
+      "re": 3167289.0,
+      "be_next": 3194663.0
+    },
+    "interest_payments": {
+      "actual": 679869.0,
+      "be": 809701.0,
+      "re": 813791.0,
+      "be_next": 940651.0
+    },
+    "capital_expenditure": {
+      "actual": 426317.0,
+      "be": 554236.0,
+      "re": 602711.0,
+      "be_next": 750246.0
+    },
+    "revenue_deficit": {
+      "actual": 1449599.0,
+      "be": 1140576.0,
+      "re": 1088352.0,
+      "be_next": 990241.0
+    },
+    "effective_revenue_deficit": {
+      "actual": 1218734.0,
+      "be": 921464.0,
+      "re": 850667.0,
+      "be_next": 672598.0
+    },
+    "fiscal_deficit": {
+      "actual": 1818291.0,
+      "be": 1506812.0,
+      "re": 1591089.0,
+      "be_next": 1661196.0
+    },
+    "primary_deficit": {
+      "actual": 1138422.0,
+      "be": 697111.0,
+      "re": 777298.0,
+      "be_next": 720545.0
+    }
+  },
+  "missing": [
+    "borrowings_other_liabilities",
+    "tax_revenue_net"
+  ],
+  "source": "pdf",
+  "year": 2022
+}
