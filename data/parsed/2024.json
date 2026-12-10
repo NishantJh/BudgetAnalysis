@@ -6,6 +6,12 @@
       "re": 2728412.0,
       "be_next": 3129200.0
     },
+    "tax_revenue_net": {
+      "actual": 2330631.0,
+      "be": 2323918.0,
+      "re": 2326524.0,
+      "be_next": 2583499.0
+    },
     "non_tax_revenue": {
       "actual": 301650.0,
       "be": 375795.0,
@@ -42,6 +48,12 @@
       "re": 4442542.0,
       "be_next": 4820512.0
     },
+    "revenue_expenditure": {
+      "actual": 3502136.0,
+      "be": 3540239.0,
+      "re": 3494036.0,
+      "be_next": 3709401.0
+    },
     "interest_payments": {
       "actual": 1079971.0,
       "be": 1055427.0,
@@ -74,10 +86,12 @@
     }
   },
   "missing": [
-    "effective_revenue_deficit",
-    "revenue_expenditure",
-    "tax_revenue_net"
+    "effective_revenue_deficit"
   ],
+  "gdp": {
+    "2024": 32636912.0,
+    "2023": 29535667.0
+  },
   "source": "pdf",
   "year": 2024
 }

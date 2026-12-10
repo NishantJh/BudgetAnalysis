@@ -6,6 +6,12 @@
       "re": 1029252.0,
       "be_next": 1189763.0
     },
+    "tax_revenue_net": {
+      "actual": 741877.0,
+      "be": 884078.0,
+      "re": 836026.0,
+      "be_next": 977258.0
+    },
     "non_tax_revenue": {
       "actual": 137355.0,
       "be": 172252.0,
@@ -75,9 +81,11 @@
   },
   "missing": [
     "borrowings_other_liabilities",
-    "effective_revenue_deficit",
-    "tax_revenue_net"
+    "effective_revenue_deficit"
   ],
+  "gdp": {
+    "2014": 12876653.0
+  },
   "source": "pdf",
   "year": 2014
 }

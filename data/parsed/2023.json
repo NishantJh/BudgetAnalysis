@@ -6,6 +6,12 @@
       "re": 2348413.0,
       "be_next": 2632281.0
     },
+    "tax_revenue_net": {
+      "actual": 1804793.0,
+      "be": 1934771.0,
+      "re": 2086662.0,
+      "be_next": 2330631.0
+    },
     "non_tax_revenue": {
       "actual": 365112.0,
       "be": 269651.0,
@@ -85,9 +91,11 @@
       "be_next": 706845.0
     }
   },
-  "missing": [
-    "tax_revenue_net"
-  ],
+  "missing": [],
+  "gdp": {
+    "2022": 27307751.0,
+    "2023": 30175065.0
+  },
   "source": "pdf",
   "year": 2023
 }
