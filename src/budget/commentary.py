@@ -1,0 +1,85 @@
+"""Claude-written commentary. All numbers come from parsed data passed in the prompt."""
+import json
+import re
+
+from .metrics import as_prompt_table, fy, ratios
+
+DEFAULT_MODEL = "claude-fable-5-2"
+SECTION_KEYS = ["executive_summary", "fiscal_math", "borrowing", "receipts", "spending",
+                "income_tax", "schemes", "sector_impact", "market_view"]
+SPEECH_CAP = 150_000
+
+SYSTEM = """You are a senior India macro and markets strategist writing a Union Budget report for \
+clients and top management. Be precise, plain and concise. Use ONLY numbers given in the data or \
+speech text; never invent figures. If data is missing, say so briefly. Rs crore unless stated. \
+Return one JSON object only, no markdown fences."""
+
+SPEC = {
+    "executive_summary": "5-7 bullet-style sentences (use '- ' lines): headline takeaways and market read-through.",
+    "fiscal_math": "Deficits vs previous BE and RE; consolidation path; quality of adjustment.",
+    "borrowing": "Borrowing needs and read-through to G-sec yields, supply by tenor if data allows; mention special bonds/securities if present in data.",
+    "receipts": "Tax vs non-tax, disinvestment, buoyancy-type observations.",
+    "spending": "Capex vs revenue spending, interest burden, notable cuts or rises.",
+    "income_tax": "Personal income tax changes announced (slabs, rebates, regime, deductions) from the speech, with who gains and consumption impact. If none found, say so.",
+    "schemes": "Major schemes and announcements from the speech: 6-10 '- ' lines, each with what/why it matters.",
+    "sector_impact": "Map to Nifty sectors: winners, losers, neutral, one line of reasoning each.",
+    "market_view": "Rates, INR and equities view. If user market levels are given, reference them; do not invent levels.",
+}
+
+
+def speech_text(path) -> str:
+    import pdfplumber
+    with pdfplumber.open(path) as pdf:
+        t = "\n".join((p.extract_text() or "") for p in pdf.pages)
+    return re.sub(r"[^\x00-\x7f]", " ", t)[:SPEECH_CAP]
+
+
+def build_prompt(year: int, parsed: dict, bonds: dict | None, speech: str | None, market: dict | None) -> str:
+    parts = [f"Budget year: {fy(year)}.", "## Budget at a Glance (parsed)", as_prompt_table(parsed, year),
+             "## Ratios", json.dumps({k: (None if v is None else round(v, 4)) for k, v in ratios(parsed).items()})]
+    if parsed.get("missing"):
+        parts.append("Items not found in source: " + ", ".join(parsed["missing"]))
+    if bonds:
+        s = {c: v["hits"] for c, v in bonds.get("summary", {}).items() if v["hits"]}
+        ex = [h["line"] for h in bonds.get("hits", [])[:15]]
+        parts += ["## Special bond mentions (hit counts, sample lines)", json.dumps(s), "\n".join(ex)]
+    parts.append("## User market levels\n" + (json.dumps(market) if market else "none given"))
+    parts.append("## Budget speech text\n" + (speech or "not available"))
+    parts.append("## Task\nReturn JSON with keys and guidance:\n" + json.dumps(SPEC, indent=1))
+    return "\n\n".join(parts)
+
+
+def parse_json(text: str) -> dict:
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.M).strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        m = re.search(r"\{.*\}", text, re.S)
+        return json.loads(m.group(0)) if m else {}
+
+
+def check_numbers(sections: dict, prompt: str) -> list[str]:
+    """Flag numbers in commentary absent from the prompt (possible invention)."""
+    src = set(re.findall(r"\d[\d,]*(?:\.\d+)?", prompt.replace(",", "")))
+    src |= {s.replace(",", "") for s in re.findall(r"\d[\d,]*(?:\.\d+)?", prompt)}
+    warn = []
+    for k, txt in sections.items():
+        for n in re.findall(r"\d[\d,]*(?:\.\d+)?", str(txt)):
+            n2 = n.replace(",", "")
+            if len(n2) >= 3 and n2 not in src and not re.fullmatch(r"(19|20)\d\d", n2):
+                warn.append(f"{k}: {n}")
+    return warn
+
+
+def generate(year, parsed, api_key, bonds=None, speech=None, market=None,
+             model=DEFAULT_MODEL, client=None) -> dict:
+    prompt = build_prompt(year, parsed, bonds, speech, market)
+    if client is None:
+        import anthropic
+        client = anthropic.Anthropic(api_key=api_key)
+    msg = client.messages.create(model=model, max_tokens=8000, system=SYSTEM,
+                                 messages=[{"role": "user", "content": prompt}])
+    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+    sections = {k: str(v) for k, v in parse_json(text).items() if k in SECTION_KEYS}
+    return {"sections": sections, "warnings": check_numbers(sections, prompt)}

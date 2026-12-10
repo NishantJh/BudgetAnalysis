@@ -94,18 +94,14 @@ def add_comparison(wb, parsed: dict, col: str, unit: str):
 
 
 def add_vs_prev(wb, parsed: dict, unit: str):
-    """For each year Y: BE(Y) vs BE(Y-1) and RE(Y-1), growth % as formulas.
-    Info column: Actual of Y-2, read from Y's own file (BAG shows it)."""
+    """For each year Y's file: Current BE (be_next) vs Prev BE (be) and Prev RE (re).
+    Info column: Actual of Y-2 (actual). One BAG file holds all four columns."""
     years = sorted(parsed)
-    pairs = [y for y in years if y - 1 in parsed]
-    if not pairs:
-        return
     ws = wb.create_sheet("BE vs Prev BE-RE", 2)
     _title(ws, "Current BE vs previous year's BE and RE", unit)
     keys = list(dict.fromkeys(k for y in years for k in parsed[y]["items"]))
-    ws.cell(row=4, column=1, value="Item")
     _header(ws, 5, ["Item"])
-    for i, y in enumerate(pairs):
+    for i, y in enumerate(years):
         c0 = 2 + i * 6
         ws.merge_cells(start_row=4, start_column=c0, end_row=4, end_column=c0 + 5)
         t = ws.cell(row=4, column=c0, value=f"FY{y}-{str(y + 1)[2:]} vs FY{y - 1}-{str(y)[2:]}")
@@ -118,20 +114,19 @@ def add_vs_prev(wb, parsed: dict, unit: str):
             c.alignment = Alignment(horizontal="center", wrap_text=True)
         for r, key in enumerate(keys, 6):
             band = r % 2 == 0
+            v = parsed[y]["items"].get(key, {})
             _body(ws, r, 1, label(key), band=band)
-            _body(ws, r, c0, parsed[y]["items"].get(key, {}).get("actual"), NUMFMT, band=band)
-            _body(ws, r, c0 + 1, parsed[y - 1]["items"].get(key, {}).get("be"), NUMFMT, band=band)
-            _body(ws, r, c0 + 2, parsed[y - 1]["items"].get(key, {}).get("re"), NUMFMT, band=band)
-            _body(ws, r, c0 + 3, parsed[y]["items"].get(key, {}).get("be"), NUMFMT, band=band)
+            for j, k in enumerate(("actual", "be", "re", "be_next")):
+                _body(ws, r, c0 + j, v.get(k), NUMFMT, band=band)
             cur = f"{get_column_letter(c0 + 3)}{r}"
             for j, base in ((4, c0 + 1), (5, c0 + 2)):
                 b = f"{get_column_letter(base)}{r}"
                 _body(ws, r, c0 + j, f'=IF(OR({b}="",{b}=0,{cur}=""),"",{cur}/{b}-1)', PCT, band=band)
     ws.freeze_panes = "B6"
-    _widths(ws, n=1 + 6 * len(pairs))
+    _widths(ws, n=1 + 6 * len(years))
 
 
-def build_workbook(parsed: dict, col: str = "be", unit: str = "Rs crore (as published)") -> Workbook:
+def build_workbook(parsed: dict, col: str = "be_next", unit: str = "Rs crore (as published)") -> Workbook:
     """parsed: {year: {"items": {...}, "missing": [...]}}"""
     wb = Workbook()
     ws = wb.active
@@ -154,7 +149,7 @@ def build_workbook(parsed: dict, col: str = "be", unit: str = "Rs crore (as publ
     return wb
 
 
-def export(years: list[int], out: Path | None = None, parsed_dir: Path | None = None, col: str = "be") -> Path:
+def export(years: list[int], out: Path | None = None, parsed_dir: Path | None = None, col: str = "be_next") -> Path:
     d = parsed_dir or ROOT / "data" / "parsed"
     parsed = {y: json.loads((d / f"{y}.json").read_text()) for y in years}
     out = out or ROOT / "data" / "out" / f"budget_{min(years)}-{max(years)}.xlsx"
