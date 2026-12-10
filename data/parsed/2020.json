@@ -1,0 +1,97 @@
+{
+  "items": {
+    "revenue_receipts": {
+      "actual": 1552916.0,
+      "be": 1962761.0,
+      "re": 1850101.0,
+      "be_next": 2020926.0
+    },
+    "tax_revenue_net": {
+      "actual": 1317211.0,
+      "be": 1649582.0,
+      "re": 1504587.0,
+      "be_next": 1635909.0
+    },
+    "non_tax_revenue": {
+      "actual": 235705.0,
+      "be": 313179.0,
+      "re": 345514.0,
+      "be_next": 385017.0
+    },
+    "capital_receipts": {
+      "actual": 762197.0,
+      "be": 823588.0,
+      "re": 848451.0,
+      "be_next": 1021304.0
+    },
+    "disinvestment": {
+      "actual": 94727.0,
+      "be": 105000.0,
+      "re": 65000.0,
+      "be_next": 210000.0
+    },
+    "total_receipts": {
+      "actual": 2315113.0,
+      "be": 2786349.0,
+      "re": 2698552.0,
+      "be_next": 3042230.0
+    },
+    "total_expenditure": {
+      "actual": 2315113.0,
+      "be": 2786349.0,
+      "re": 2698552.0,
+      "be_next": 3042230.0
+    },
+    "revenue_expenditure": {
+      "actual": 2007399.0,
+      "be": 2447780.0,
+      "re": 2349645.0,
+      "be_next": 2630145.0
+    },
+    "interest_payments": {
+      "actual": 582648.0,
+      "be": 660471.0,
+      "re": 625105.0,
+      "be_next": 708203.0
+    },
+    "capital_expenditure": {
+      "actual": 307714.0,
+      "be": 338569.0,
+      "re": 348907.0,
+      "be_next": 412085.0
+    },
+    "revenue_deficit": {
+      "actual": 454483.0,
+      "be": 485019.0,
+      "re": 499544.0,
+      "be_next": 609219.0
+    },
+    "effective_revenue_deficit": {
+      "actual": 262702.0,
+      "be": 277686.0,
+      "re": 307807.0,
+      "be_next": 402719.0
+    },
+    "fiscal_deficit": {
+      "actual": 649418.0,
+      "be": 703760.0,
+      "re": 766846.0,
+      "be_next": 796337.0
+    },
+    "primary_deficit": {
+      "actual": 66770.0,
+      "be": 43289.0,
+      "re": 141741.0,
+      "be_next": 88134.0
+    }
+  },
+  "missing": [
+    "borrowings_other_liabilities"
+  ],
+  "gdp": {
+    "2020": 22489420.0,
+    "2019": 20442233.0
+  },
+  "source": "pdf",
+  "year": 2020
+}

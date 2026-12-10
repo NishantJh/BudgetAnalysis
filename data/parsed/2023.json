@@ -1,0 +1,101 @@
+{
+  "items": {
+    "revenue_receipts": {
+      "actual": 2169905.0,
+      "be": 2204422.0,
+      "re": 2348413.0,
+      "be_next": 2632281.0
+    },
+    "tax_revenue_net": {
+      "actual": 1804793.0,
+      "be": 1934771.0,
+      "re": 2086662.0,
+      "be_next": 2330631.0
+    },
+    "non_tax_revenue": {
+      "actual": 365112.0,
+      "be": 269651.0,
+      "re": 261751.0,
+      "be_next": 301650.0
+    },
+    "capital_receipts": {
+      "actual": 1623896.0,
+      "be": 1740487.0,
+      "re": 1838819.0,
+      "be_next": 1870816.0
+    },
+    "disinvestment": {
+      "actual": 14638.0,
+      "be": 65000.0,
+      "re": 60000.0,
+      "be_next": 61000.0
+    },
+    "borrowings_other_liabilities": {
+      "actual": 1584521.0,
+      "be": 1661196.0,
+      "re": 1755319.0,
+      "be_next": 1786816.0
+    },
+    "total_receipts": {
+      "actual": 3793801.0,
+      "be": 3944909.0,
+      "re": 4187232.0,
+      "be_next": 4503097.0
+    },
+    "total_expenditure": {
+      "actual": 3793801.0,
+      "be": 3944909.0,
+      "re": 4187232.0,
+      "be_next": 4503097.0
+    },
+    "revenue_expenditure": {
+      "actual": 3200926.0,
+      "be": 3194663.0,
+      "re": 3458959.0,
+      "be_next": 3502136.0
+    },
+    "interest_payments": {
+      "actual": 805499.0,
+      "be": 940651.0,
+      "re": 940651.0,
+      "be_next": 1079971.0
+    },
+    "capital_expenditure": {
+      "actual": 592874.0,
+      "be": 750246.0,
+      "re": 728274.0,
+      "be_next": 1000961.0
+    },
+    "revenue_deficit": {
+      "actual": 1031021.0,
+      "be": 990241.0,
+      "re": 1110546.0,
+      "be_next": 869855.0
+    },
+    "effective_revenue_deficit": {
+      "actual": 788375.0,
+      "be": 672598.0,
+      "re": 784958.0,
+      "be_next": 499867.0
+    },
+    "fiscal_deficit": {
+      "actual": 1584521.0,
+      "be": 1661196.0,
+      "re": 1755319.0,
+      "be_next": 1786816.0
+    },
+    "primary_deficit": {
+      "actual": 779022.0,
+      "be": 720545.0,
+      "re": 814668.0,
+      "be_next": 706845.0
+    }
+  },
+  "missing": [],
+  "gdp": {
+    "2022": 27307751.0,
+    "2023": 30175065.0
+  },
+  "source": "pdf",
+  "year": 2023
+}

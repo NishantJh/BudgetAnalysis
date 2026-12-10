@@ -69,3 +69,30 @@ def as_prompt_table(parsed: dict, year: int) -> str:
     for r in rows(parsed):
         lines.append(f"{r['label']}: {f(r['actual'])} | {f(r['prev_be'])} | {f(r['prev_re'])} | {f(r['cur_be'])} | {p(r['vs_be'])} | {p(r['vs_re'])}")
     return "\n".join(lines)
+
+
+def auto_summary(parsed: dict, year: int) -> str:
+    """Key-number bullets from data only (no AI)."""
+    def r(key):
+        return next((x for x in rows(parsed, [key])), None)
+    def money(v):
+        return "n/a" if v is None else f"Rs {v/1e5:,.2f} lakh crore"
+    def chg(v):
+        return "" if v is None else f" ({'up' if v >= 0 else 'down'} {abs(v)*100:.1f}%)"
+    out = []
+    for key, name in (("fiscal_deficit", "Fiscal deficit"), ("revenue_deficit", "Revenue deficit"),
+                      ("primary_deficit", "Primary deficit"), ("tax_revenue_net", "Net tax revenue"),
+                      ("capital_expenditure", "Capital expenditure"), ("interest_payments", "Interest payments"),
+                      ("total_expenditure", "Total expenditure"), ("disinvestment", "Disinvestment / misc. capital receipts")):
+        x = r(key)
+        if x and x["cur_be"] is not None:
+            g = lambda v: "n/a" if v is None else f"{'up' if v >= 0 else 'down'} {abs(v)*100:.1f}%"
+            out.append(f"- {name}, {fy(year)} BE: {money(x['cur_be'])}. Vs {fy(year-1)} RE ({money(x['prev_re'])}): {g(x['vs_re'])}. Vs previous BE: {g(x['vs_be'])}.")
+    rt = ratios(parsed)
+    c, p = rt.get("capex_share_of_expenditure_cur_be"), rt.get("capex_share_of_expenditure_prev_re")
+    if c is not None and p is not None:
+        out.append(f"- Capex is {c*100:.1f}% of total expenditure (RE {fy(year-1)}: {p*100:.1f}%).")
+    c, p = rt.get("interest_share_of_revenue_receipts_cur_be"), rt.get("interest_share_of_revenue_receipts_prev_re")
+    if c is not None and p is not None:
+        out.append(f"- Interest takes {c*100:.1f}% of revenue receipts (RE {fy(year-1)}: {p*100:.1f}%).")
+    return "\n".join(out)

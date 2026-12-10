@@ -1,0 +1,132 @@
+Estimates Estimates Estimates
+1. V | {i 1. Revenue Receipts 1633920 1788424 2078936 2204422
+2. B E V 2. Tax Revenue
+(B Ep B E x ) (Net to Centre) 1426287 1545396 1765145 1934771
+3. B E - xx V 3. Non Tax Revenue 207633 243028 313791 269651
+5. j @h B E 5. Recovery of Loans 19729 13000 21975 14291
+6. + x | {i 6. Other Receipts 37897 175000 78000 65000
+7. =v + + x 7. Borrowings and Other
+n i A 2 Liabilities1 1818291 1506812 1591089 1661196
+8. B E | {i (1 4) 8. Total Receipts (1+4) 3509836 3483236 3770000 3944909
+9. B E (10 13) 9. Total Expenditure (10+13) 3509836 3483236 3770000 3944909
+10. V J i { 10.On Revenue Account 3083519 2929000 3167289 3194663
+V of which
+11. V M i x 11.Interest Payments 679869 809701 813791 940651
+c i c i + x n x of capital assests
+13.{ V J i { 3 13.On Capital Account2 426317 554236 602711 750246
+14. 14. Effective Capital Expenditure
+16. | V P ] 16. Effective Revenue Deficit 1218734 921464 850667 672598
+(15-12) (15-12) (6.2) (4.1) (3.7) (2.6)
+17. V B E K P ] 17.Fiscal Deficit 1818291 1506812 1591089 1661196
+(???) B E ~B E nA M A + B E V b { B E | i i B E { c *
+1 Includes drawdown of cash Balance
+2 RE 2021-22 for Capital Expenditure includes capital infusion/loans to AIAHL/AI for settlement of past guaranteed and sundry liabilities, not
+backed by assets amounting to `51971 crore. Excluding this, capital expenditure in RE is estimated `550740 crore.
+vary based on demand.
+Notes:
+(i) GDP for BE 2022-2023 has been projected at `25800000 crore assuming 11.1% growth over the estimated GDP of `23214703 crore
+for 2021-2022 (RE).
+(ii) Individual items in this document may not sum up to the totals due to rounding off
+(iii)Figures in parenthesis are as a percentage of GDP.
+=v + + x n i A
+15 { . p.
+Borrowings & Other Liabilities
+B E - xx V Union Excise Duties
+7 { . p.
+Non-Tax Revenue
+n M c
+2. + B E B E { h B Ei B E M c *
+Notes:-1. Total receipts are inclusive of States' share of taxes and duties which have been
+4 { . p.
+V + n M
+Interest
+2. + B E B E { h B Ei B E M c *
+Note:-
+1. Total expenditure is inclusive of the States' share of taxes and duties which have been netted
+Actuals Budget Revised Budget
+Estimates Estimates Estimates
+1. V B E K P ] 1. Fiscal Deficit 1818291 1506812 1591089 1661196
+4. | l B E P ] 4. Primary Deficit 1138422 697111 777298 720545
+(5.8) (3.1) (3.3) (2.8)
+V B E K P ] k { K h B E i Sources of Financing Fiscal Deficit
+Estimates Estimates Estimates
+1. j @h | {i ( x ) 1. Debt Receipts (Net) 1825479 1435428 1416902 1660444
+2. V =v 2. Market Borrowings
+P ] B E | k
+DEFICIT TRENDS
+(%of GDP)
+0 0.7 0.4 0.4
+0.4
+Fiscal Deficit Revenue Deficit Effective Revenue Deficit Primary Deficit
+Securities against small savings State Provident Fund
+Other Receipts (Internal Debt and Public Account External Debt
+Draw Down of Cash Balance Market Borrowings
+Estimates Estimates Estimates
+V | {i REVENUE RECEIPTS
+1. B E V 1. Tax Revenue
+B E B E - V Gross Tax Revenue 2027104 2217059 2516059 2757820
++ i i Ax b
+P ] <A- V B E c Less - State s share 594997 665563 744785 816649
+1B E B Ep B E x B E 1a Centre s Net Tax 1426287 1545397 1765145 1934771
+V Revenue
+2. B E - xx V 2. Non-Tax Revenue 207633 243028 313791 269651
+V | {i Interest receipts 17113 11541 20894 18000
++ Dividends and Profits 96877 103538 147353 113948
+n + x n x External Grants 1752 747 1345 620
++ x B E - xx V Other Non Tax Revenue 90292 124671 141668 134276
+4. x B En K B E B E 4. Draw-Down of Cash
++ c h Balance -7188 71383 174187 752
+V | {i (1B E 2 3) Total Receipts (1a+2+3) 3517025 3411853 3595813 3944157
+B E | {i Z x
+TREND IN TAX RECEIPTS
+(% of GDP)
+2013-14 2014-15 2015-16 2016-17 2017-18 2018-19 19-20 20-21 BE 21-22 RE 21-22 BE 22-23
+Gross Tax Receipt Direct Tax Indirect Tax
+Note : GDP is as per the latest estimates published by CSO.
+0
+2013-14 2014-15 2015-16 2016-17 2017-18 2018-19 19-20 20-21 BE 21-22 RE 21-22 BE 22-23
+Net-Centre s Tax Revenue Non Tax Revenue Non Debt Capital Receipt
++ x Expenditure
+V of which 798274 1011887 1021631 1132813
+V M i x Interest Payments 679869 809701 813791 940651
+B E V Grand Total 3509836 3483236 3770000 3944909
+B E B E | { V M i
+Effective Capital Expenditure of the Government
+Actuals Budget Revised Budget
+Estimates Estimates Estimates
+{ V M i 1 Capital Expenditure1 426317 554236 602711 750246
+2 { V M i + i B E V x c i + x n x B E | v x M S x /cB En + v i V x A V A + < V A B E + i M i + ]x c V + i i
+M + v i c i c *
+1 RE 2021-22 for Capital Expenditure includes capital infusion/loans to AIAHL/AI for settlement of past guaranteed and
+sundry liabilities, not backed by assets amounting to `51971 crore. Excluding this, capital expenditure in RE is estimated
+Centrally sponsored scheme Finance Commission Grants Other Grants/Loans
+{ V M i B E | k
+TREND OF CAPITAL EXPENDITURE
+l Health 80026 74602 85915 86606
+M c Home Affairs 96652 113521 115550 127020
+V Interest 679869 809701 813791 940651
+t
+O
+Interest
+| v x B E i ci V x A Article 275(1) of the Constitution 800 750 1070
+8. { V B E A V B E j @h 8. Special Assistance as Loan to
+B E { c i States for Capital Expenditure 11830 15000 100000
+Customs Sponsored Core
+Schemes Scheme
+2.13 Net Tax 4.43 3.44
+Excise Transfers
+Duties to States 1.92
+Non-Tax Transfers, 4.96
+3.35 Interest Revenue
+Expenditure
+Corporation 11.33
+Tax State Interest
+Estimates Estimates Estimates
+44{ E V x 44 Crop Insurance Scheme 14161 16000 15989 15500
+45 v i V c i V x 45 Modified Interest Subvention
+50=i{ n r | i cx V x 50 Production Linked Incentive Schemes ... ... 182 1629
+51F j V B Ei B E 51 Regional Connectivity Scheme 700 600 994 601
+52 V B E h B E 52 Interest Equalisation Scheme 1667 1900 3151 2622
+B E B E (Ax < A + < b A ) Development Scheme (NESIDS) 446 675 674 1419
+65b { c M x (b + A ) 65 Deep Ocean Mission (DOM) ... ... 150 650
+66M ] x v B E A V c i 66 Interest Subsidy and contribution

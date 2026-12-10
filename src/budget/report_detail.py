@@ -1,0 +1,197 @@
+"""Detail sections for the Word report, built from receipts / expenditure profile tables."""
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.shared import Pt, RGBColor
+
+from . import charts
+from .metrics import fy
+from .report import _shade, add_image
+
+
+def _hdr(t, heads, size=9):
+    for i, h in enumerate(heads):
+        c = t.rows[0].cells[i]
+        c.text = ""
+        r = c.paragraphs[0].add_run(h)
+        r.bold, r.font.size, r.font.color.rgb = True, Pt(size), RGBColor(255, 255, 255)
+        c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+        _shade(c, "1F3864")
+
+
+def table(doc, heads, rows_, size=9, widths=None):
+    t = doc.add_table(rows=1, cols=len(heads))
+    t.style, t.alignment = "Table Grid", WD_TABLE_ALIGNMENT.CENTER
+    _hdr(t, heads, size)
+    for n, row in enumerate(rows_):
+        cells = t.add_row().cells
+        for i, v in enumerate(row):
+            cells[i].text = ""
+            run = cells[i].paragraphs[0].add_run(str(v))
+            run.font.size = Pt(size)
+            if i:
+                cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
+            if n % 2:
+                _shade(cells[i], "DDEBF7")
+    return t
+
+
+def _n(v):
+    return "n/a" if v is None else f"{v:,.0f}" if v >= 0 else f"({-v:,.0f})"
+
+
+def _g(cur, base):
+    return "n/a" if not base or cur is None else f"{(cur / base - 1) * 100:+.1f}%"
+
+
+def _cols(year):
+    return [f"Actual {fy(year-2)}", f"BE {fy(year-1)}", f"RE {fy(year-1)}", f"BE {fy(year)}"]
+
+
+def note(doc, text):
+    r = doc.add_paragraph().add_run(text)
+    r.italic, r.font.size = True, Pt(9)
+
+
+def borrowing(doc, year, detail):
+    tr = detail.get("trends") or {}
+    rows_ = tr.get("rows") or {}
+    if not rows_:
+        return
+    yrs, kinds = tr["years"], tr.get("kinds")
+    doc.add_heading("Borrowing programme, 10-year view", 2)
+    add_image(doc, charts.lines(yrs, {"Gross market borrowings": rows_.get("gross_market_borrowings", []),
+                                      "Net market borrowings": rows_.get("net_market_borrowings", []),
+                                      "Fiscal deficit": rows_.get("fiscal_deficit", [])},
+                                "Market borrowing vs fiscal deficit", kinds))
+    add_image(doc, charts.stacked([fy(y)[2:] for y in yrs],
+                                  {"Net market borrowings": rows_.get("net_market_borrowings", []),
+                                   "Small savings (net)": rows_.get("small_savings_net", []),
+                                   "Short-term (T-bills)": [max(x, 0) for x in rows_.get("short_term_borrowings", [])]},
+                                  "Financing mix (positive items)"))
+    keys = [("gross_market_borrowings", "Gross market borrowings"), ("fresh_borrowings", "  of which fresh"),
+            ("switching", "  of which switching"), ("repayments", "Less repayments"),
+            ("net_market_borrowings", "Net market borrowings"), ("short_term_borrowings", "Short-term borrowings (T-bills)"),
+            ("small_savings_net", "Small savings (net)"), ("fiscal_deficit", "Fiscal deficit")]
+    heads = ["Rs crore"] + [fy(y)[2:] + (" " + k if k and k != "Actual" else "") for y, k in zip(yrs, kinds or [""] * len(yrs))]
+    table(doc, heads, [[lab] + [_n(v) for v in rows_[k]] for k, lab in keys if k in rows_], size=7)
+    note(doc, "Source: Receipt Budget, Annex 1. RE = revised estimate, BE = budget estimate.")
+
+
+def tax_mix(doc, year, detail):
+    ab = detail.get("abstract") or {}
+    keys = [("corporation_tax", "Corporation tax"), ("income_tax", "Income tax"), ("gst", "GST (incl. cess)"),
+            ("union_excise", "Union excise duties"), ("customs", "Customs")]
+    if not all(k in ab for k, _ in keys[:3]):
+        return
+    doc.add_heading("Where the tax rupee comes from", 2)
+    add_image(doc, charts.stacked(_cols(year), {l: ab[k] for k, l in keys if k in ab}, "Gross tax revenue by source"))
+    rows_ = []
+    for k, lab in keys + [("gross_tax_revenue", "Gross tax revenue"), ("states_share", "Less: states' share"),
+                          ("net_tax_revenue", "Centre's net tax revenue")]:
+        if k in ab:
+            v = ab[k]
+            rows_.append([lab] + [_n(x) for x in v] + [_g(v[3], v[2])])
+    table(doc, ["Rs crore"] + _cols(year) + ["BE vs RE"], rows_)
+    nt = [(k, lab) for k, lab in (("dividends_profits", "Dividends and profits"), ("interest_receipts", "Interest receipts"),
+                                  ("disinvestment_misc_capital", "Disinvestment / misc. capital receipts")) if k in ab]
+    if nt:
+        doc.add_paragraph()
+        table(doc, ["Non-tax and capital items"] + _cols(year) + ["BE vs RE"],
+              [[lab] + [_n(x) for x in ab[k]] + [_g(ab[k][3], ab[k][2])] for k, lab in nt])
+    note(doc, "Source: Receipt Budget, Abstract of Receipts.")
+
+
+def spending_mix(doc, year, detail):
+    s = detail.get("summary") or {}
+    keys = [("establishment", "Establishment"), ("central_sector_schemes", "Central sector schemes"),
+            ("other_central_expenditure", "Other central (interest, defence pensions etc.)"),
+            ("centrally_sponsored_schemes", "Centrally sponsored schemes"),
+            ("finance_commission_transfers", "Finance Commission transfers"), ("other_transfers", "Other transfers")]
+    if not s or "total_through_budget" not in s:
+        return
+    doc.add_heading("How the expenditure is composed", 2)
+    cols = ["actual", "be", "re", "be_next"]
+    add_image(doc, charts.stacked(_cols(year), {l: [s[k][c] for c in cols] for k, l in keys if k in s},
+                                  "Expenditure composition (Rs lakh crore)"))
+    tot = s["total_through_budget"]
+    rows_ = []
+    for k, lab in keys + [("total_through_budget", "Total expenditure through budget")]:
+        if k in s:
+            v = s[k]
+            share = f"{v['be_next'] / tot['be_next'] * 100:.1f}%" if tot["be_next"] else ""
+            rows_.append([lab] + [_n(v[c]) for c in cols] + [_g(v["be_next"], v["re"]), share])
+    table(doc, ["Rs crore"] + _cols(year) + ["BE vs RE", "Share of BE"], rows_)
+    cap = s.get("total_through_budget_capital")
+    if cap:
+        note(doc, "Capital part of total expenditure: " + ", ".join(f"{h} {_n(cap[c])}" for h, c in zip(_cols(year), cols)))
+    note(doc, "Source: Expenditure Profile, Statement 1.")
+
+
+def ministries(doc, year, detail, n=15):
+    m = [x for x in detail.get("ministries") or [] if x.get("be_next")]
+    if not m:
+        return
+    m = sorted(m, key=lambda x: -x["be_next"])
+    doc.add_heading("Allocations by ministry and department", 2)
+    add_image(doc, charts.hbar([(x["name"], x["be_next"]) for x in m], f"Largest allocations, BE {fy(year)}", n=n))
+    table(doc, ["Ministry / department"] + _cols(year) + ["BE vs RE", "BE vs prev BE"],
+          [[x["name"][:50]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"]), _g(x["be_next"], x["be"])]
+           for x in m[:n]], size=8)
+    movers = sorted([x for x in m if x["re"] and x["re"] > 2000], key=lambda x: x["be_next"] / x["re"])
+    if movers:
+        up, down = movers[-3:][::-1], movers[:3]
+        doc.add_paragraph("Biggest rises vs RE (allocation above Rs 2,000 crore): " +
+                          "; ".join(f"{x['name']} ({_g(x['be_next'], x['re'])})" for x in up) + ". Biggest cuts: " +
+                          "; ".join(f"{x['name']} ({_g(x['be_next'], x['re'])})" for x in down) + ".")
+    note(doc, "Source: Expenditure Profile, Statement 3. Revenue plus capital.")
+
+
+def schemes(doc, year, detail, n=12):
+    for key, title, src in (("css", "Largest centrally sponsored schemes", "Statement 4A"),
+                            ("cs_schemes", "Largest central sector schemes", "Statement 4B")):
+        sc = sorted([x for x in detail.get(key) or [] if x.get("be_next")], key=lambda x: -x["be_next"])
+        if not sc:
+            continue
+        doc.add_heading(title, 2)
+        table(doc, ["Scheme"] + _cols(year) + ["BE vs RE"],
+              [[x["name"][:60]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] for x in sc[:n]], size=8)
+        note(doc, f"Source: Expenditure Profile, {src}.")
+
+
+def subsidies(doc, year, detail):
+    s = (detail.get("subsidies") or {})
+    maj = s.get("majors") or {}
+    if not maj:
+        return
+    doc.add_heading("Subsidies", 2)
+    cols = ["actual", "be", "re", "be_next"]
+    add_image(doc, charts.stacked(_cols(year), {k: [v[c] for c in cols] for k, v in maj.items()}, "Subsidy bill by head"))
+    rows_ = [[k] + [_n(v[c]) for c in cols] + [_g(v["be_next"], v["re"])] for k, v in maj.items()]
+    t = s.get("total")
+    if t:
+        rows_.append(["Grand total"] + [_n(t[c]) for c in cols] + [_g(t["be_next"], t["re"])])
+    table(doc, ["Rs crore"] + _cols(year) + ["BE vs RE"], rows_)
+    note(doc, "Source: Expenditure Profile, Statement 7.")
+
+
+def bonds_section(doc, bonds):
+    if not bonds or not bonds.get("hits"):
+        return
+    summ = {c: v for c, v in bonds["summary"].items() if v["hits"]}
+    if not summ:
+        return
+    doc.add_heading("Special bonds and securities", 2)
+    names = {"sovereign_green_bonds": "Sovereign green bonds", "sgb": "Sovereign gold bonds", "oil_bonds": "Oil bonds",
+             "recap_bonds": "Bank recapitalisation bonds", "special_securities": "Special securities (FCI, fertiliser)",
+             "gst_compensation": "GST compensation / back-to-back loans"}
+    table(doc, ["Category", "Mentions", "Documents"],
+          [[names.get(c, c), v["hits"], ", ".join(v["docs"])] for c, v in summ.items()])
+    doc.add_paragraph()
+    for c in summ:
+        ex = [h for h in bonds["hits"] if c in h["categories"] and any(ch.isdigit() for ch in h["line"])][:2]
+        for h in ex:
+            p = doc.add_paragraph(style="List Bullet")
+            r = p.add_run(names.get(c, c) + ": ")
+            r.bold = True
+            p.add_run(h["line"][:300])
+    note(doc, "Keyword scan of the Budget documents; lines shown as published.")

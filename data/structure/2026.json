@@ -1,0 +1,97 @@
+{
+  "items": {
+    "revenue_receipts": {
+      "actual": 3036619.0,
+      "be": 3420409.0,
+      "re": 3342323.0,
+      "be_next": 3533150.0
+    },
+    "tax_revenue_net": {
+      "actual": 2500039.0,
+      "be": 2837409.0,
+      "re": 2674661.0,
+      "be_next": 2866922.0
+    },
+    "non_tax_revenue": {
+      "actual": 536580.0,
+      "be": 583000.0,
+      "re": 667662.0,
+      "be_next": 666228.0
+    },
+    "capital_receipts": {
+      "actual": 1616249.0,
+      "be": 1644936.0,
+      "re": 1622519.0,
+      "be_next": 1814165.0
+    },
+    "disinvestment": {
+      "actual": 17202.0,
+      "be": 47000.0,
+      "re": 33837.0,
+      "be_next": 80000.0
+    },
+    "borrowings_other_liabilities": {
+      "actual": 1574431.0,
+      "be": 1568936.0,
+      "re": 1558492.0,
+      "be_next": 1695768.0
+    },
+    "total_receipts": {
+      "actual": 4652867.0,
+      "be": 5065345.0,
+      "re": 4964842.0,
+      "be_next": 5347315.0
+    },
+    "total_expenditure": {
+      "actual": 4652867.0,
+      "be": 5065345.0,
+      "re": 4964842.0,
+      "be_next": 5347315.0
+    },
+    "revenue_expenditure": {
+      "actual": 3600914.0,
+      "be": 3944255.0,
+      "re": 3869087.0,
+      "be_next": 4125494.0
+    },
+    "interest_payments": {
+      "actual": 1115575.0,
+      "be": 1276338.0,
+      "re": 1274338.0,
+      "be_next": 1403972.0
+    },
+    "capital_expenditure": {
+      "actual": 1051953.0,
+      "be": 1121090.0,
+      "re": 1095755.0,
+      "be_next": 1221821.0
+    },
+    "revenue_deficit": {
+      "actual": 564296.0,
+      "be": 523846.0,
+      "re": 526764.0,
+      "be_next": 592344.0
+    },
+    "fiscal_deficit": {
+      "actual": 1574431.0,
+      "be": 1568936.0,
+      "re": 1558492.0,
+      "be_next": 1695768.0
+    },
+    "primary_deficit": {
+      "actual": 458856.0,
+      "be": 292598.0,
+      "re": 284154.0,
+      "be_next": 291796.0
+    },
+    "effective_revenue_deficit": {
+      "actual": 291640.0,
+      "be": 96654.0,
+      "re": 218613.0,
+      "be_next": 99642.0
+    }
+  },
+  "missing": [],
+  "source": "pdf",
+  "year": 2026
+}
