@@ -1,4 +1,4 @@
-"""Build the Word report: Calibri 12, blue theme."""
+"""Build the Word report: Arial, blue theme."""
 import io
 import re
 
@@ -34,7 +34,7 @@ KPIS = {
 TABLE_FOR = {"fiscal_math": "fiscal", "borrowing": "borrowing", "receipts": "receipts", "spending": "spending"}
 
 
-def _font(style, size, bold=False, color=None, name="Georgia"):
+def _font(style, size, bold=False, color=None, name="Arial"):
     style.font.name = name
     style.element.rPr.rFonts.set(qn("w:eastAsia"), name)
     style.element.rPr.rFonts.set(qn("w:cs"), name)
@@ -412,5 +412,42 @@ from . import report_market as rm  # noqa: E402
 from . import report_detail as rd  # noqa: E402  (late import: report_detail imports helpers above)
 
 
+def all_arial(doc, name="Arial"):
+    """Force Arial everywhere (styles, doc defaults, theme fallbacks, runs in body, tables, headers, footers). Sizes untouched."""
+    def fix(rpr_parent):
+        rpr = rpr_parent.get_or_add_rPr() if hasattr(rpr_parent, "get_or_add_rPr") else None
+        if rpr is None:
+            return
+        rf = rpr.find(qn("w:rFonts"))
+        if rf is None:
+            rf = OxmlElement("w:rFonts"); rpr.insert(0, rf)
+        for a in list(rf.attrib):
+            if "Theme" in a:
+                del rf.attrib[a]
+        for a in ("ascii", "hAnsi", "eastAsia", "cs"):
+            rf.set(qn(f"w:{a}"), name)
+    for st in doc.styles.element.iter(qn("w:rPr")):
+        rf = st.find(qn("w:rFonts"))
+        if rf is None:
+            rf = OxmlElement("w:rFonts"); st.insert(0, rf)
+        for a in list(rf.attrib):
+            if "Theme" in a:
+                del rf.attrib[a]
+        for a in ("ascii", "hAnsi", "eastAsia", "cs"):
+            rf.set(qn(f"w:{a}"), name)
+    parts = [doc.element.body] + [x for s in doc.sections for hf in (s.header, s.footer, s.first_page_header, s.first_page_footer) for x in [hf._element]]
+    for root in parts:
+        for r in root.iter(qn("w:r")):
+            fix(type("R", (), {"get_or_add_rPr": lambda self, r=r: _rpr(r)})())
+
+
+def _rpr(r):
+    rpr = r.find(qn("w:rPr"))
+    if rpr is None:
+        rpr = OxmlElement("w:rPr"); r.insert(0, rpr)
+    return rpr
+
+
 def to_bytes(doc) -> bytes:
+    all_arial(doc)
     b = io.BytesIO(); doc.save(b); return b.getvalue()
