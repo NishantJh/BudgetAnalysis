@@ -1,8 +1,8 @@
 name: fetch-budget
-# Daily 1-28 Feb (budget day 1 Feb; docs trickle out). Manual run: Actions > fetch-budget > Run workflow.
+# Daily 1-7 Feb (budget day 1 Feb; docs trickle out). Manual run: Actions > fetch-budget > Run workflow.
 on:
   schedule:
-    - cron: "30 4 1-28 2 *"
+    - cron: "30 4 1-7 2 *"
   workflow_dispatch:
     inputs:
       year: {description: "FY start year, or range like 2014-2025 (blank = latest budget)", required: false}
