@@ -3,7 +3,7 @@ import json
 import re
 
 from . import agent, llm
-from .metrics import as_prompt_table, fy, ratios
+from .metrics import as_prompt_table, fy, gdp_prompt_table, ratios
 
 DEFAULT_MODEL = "claude-fable-5-2"
 SECTION_KEYS = ["executive_summary", "fiscal_math", "borrowing", "receipts", "spending",
@@ -12,7 +12,7 @@ SPEECH_CAP = 150_000
 
 SYSTEM = """You are a senior India macro and markets strategist writing a Union Budget report for \
 clients and top management. Be precise, plain and concise. Use ONLY numbers given in the data or \
-speech text; never invent figures. If data is missing, say so briefly. Rs crore unless stated. Label financial years in short form (FY26, FY27), never FY2025-26. Write like a human analyst. Every section is bullets: each line starts with "- ", one point per line, under 35 words, no paragraphs. For faq use "Q: ..." then "A: ..." lines. Speech text marked not available means say that in one bullet for speech-dependent sections (income_tax, schemes, sector_impact); never guess its content. \
+speech text; never invent figures. If data is missing, say so briefly. Rs crore unless stated. COMPARE YEARS ONLY IN NORMALISED TERMS: express every year-to-year comparison as % of nominal GDP and percentage-point (pp) change, using the % of GDP table, never as a change in rupee levels. Growth rates (%) and ratios or shares already in percent may be quoted as given. Quote rupee amounts only as reference alongside the % of GDP figure, never as the basis of a comparison. Label financial years in short form (FY26, FY27), never FY2025-26. Write like a human analyst. Every section is bullets: each line starts with "- ", one point per line, under 35 words, no paragraphs. For faq use "Q: ..." then "A: ..." lines. Speech text marked not available means say that in one bullet for speech-dependent sections (income_tax, schemes, sector_impact); never guess its content. \
 Return one JSON object only, no markdown fences."""
 
 SPEC = {
@@ -38,7 +38,8 @@ def speech_text(path) -> str:
 
 
 def build_prompt(year: int, parsed: dict, bonds: dict | None, speech: str | None, market: dict | None) -> str:
-    parts = [f"Budget year: {fy(year)}.", "## Budget at a Glance (parsed)", as_prompt_table(parsed, year),
+    parts = [f"Budget year: {fy(year)}.", "## Budget at a Glance, normalised (% of nominal GDP)", gdp_prompt_table(parsed, year),
+             "## Budget at a Glance, Rs crore (reference levels)", as_prompt_table(parsed, year),
              "## Ratios", json.dumps({k: (None if v is None else round(v, 4)) for k, v in ratios(parsed).items()})]
     if parsed.get("missing"):
         parts.append("Items not found in source: " + ", ".join(parsed["missing"]))

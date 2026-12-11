@@ -15,6 +15,7 @@ from . import series as S
 from .datapoints import ORANGE, rich, signal_color
 from .markets import names_for
 from .metrics import fy
+from . import norm as NC
 
 CFG = Path(__file__).resolve().parents[2] / "configs"
 
@@ -387,7 +388,7 @@ def revenue(doc, year, parsed, detail, rev, secs, by_year=None):
     ab = detail.get("abstract") or {}
     if tax:
         cols = [f"Actual-{fy(year-2)}", f"BE-{P}", f"RE-{P}", f"BE-{C}"]
-        _img(doc, charts.stacked(cols, {x["label"]: x["vals"] for x in tax}, "Gross tax revenue by source (Rs lakh crore)"))
+        _img(doc, charts.stacked(cols, {x["label"]: x["vals"] for x in tax}, "Gross tax revenue by source", gdp=NC.gdp_cols(year)))
         gtot = gross["vals"][3] if gross else None
         out = []
         for x in tax + [y for y in rows if y["key"] in ("gross_tax_revenue", "net_tax_revenue")]:
