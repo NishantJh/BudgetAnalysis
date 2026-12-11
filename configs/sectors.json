@@ -1,0 +1,793 @@
+{
+ "_note": "core = names with the most direct exposure; watch = names on the cost-side or relative-laggard side. Indicative Nifty 200 universe, verify current constituents.",
+ "sectors": {
+  "Capital goods and engineering": {
+   "index": "Nifty Capital Goods",
+   "kw": [
+    "capital expenditure",
+    "capital goods",
+    "manufacturing",
+    "machinery",
+    "electrical equipment",
+    "industrial"
+   ],
+   "core": [
+    "Larsen & Toubro",
+    "Siemens",
+    "ABB India",
+    "BHEL",
+    "Cummins India",
+    "Hitachi Energy India"
+   ],
+   "watch": [
+    "Polycab India",
+    "Havells India"
+   ]
+  },
+  "Infrastructure and construction": {
+   "index": "Nifty Infrastructure",
+   "kw": [
+    "infrastructure",
+    "highway",
+    "road",
+    "expressway",
+    "urban",
+    "metro",
+    "logistics park",
+    "public private partnership",
+    "asset monetisation"
+   ],
+   "core": [
+    "Larsen & Toubro",
+    "GMR Airports",
+    "Adani Enterprises",
+    "NBCC (India)"
+   ],
+   "watch": [
+    "UltraTech Cement",
+    "Ambuja Cements"
+   ]
+  },
+  "Cement and building materials": {
+   "index": "Nifty Infrastructure",
+   "kw": [
+    "cement",
+    "housing",
+    "construction",
+    "building material",
+    "tile",
+    "paint"
+   ],
+   "core": [
+    "UltraTech Cement",
+    "Ambuja Cements",
+    "Shree Cement",
+    "Grasim Industries"
+   ],
+   "watch": [
+    "Asian Paints",
+    "Berger Paints",
+    "Pidilite Industries"
+   ]
+  },
+  "Railways and rail PSUs": {
+   "index": "Nifty CPSE / Infra",
+   "kw": [
+    "railway",
+    "rail",
+    "freight corridor",
+    "wagon",
+    "metro",
+    "vande bharat",
+    "locomotive"
+   ],
+   "core": [
+    "IRCTC",
+    "Indian Railway Finance Corp",
+    "Container Corp of India",
+    "Siemens"
+   ],
+   "watch": [
+    "BHEL"
+   ]
+  },
+  "Defence and aerospace": {
+   "index": "Nifty India Defence",
+   "kw": [
+    "defence",
+    "aircraft",
+    "aerospace",
+    "drone",
+    "ammunition",
+    "military",
+    "shipbuilding"
+   ],
+   "core": [
+    "Hindustan Aeronautics",
+    "Bharat Electronics",
+    "Bharat Forge",
+    "Solar Industries"
+   ],
+   "watch": [
+    "InterGlobe Aviation"
+   ]
+  },
+  "Public sector banks": {
+   "index": "Nifty PSU Bank",
+   "kw": [
+    "bank",
+    "recapitalisation",
+    "public sector bank",
+    "credit guarantee",
+    "priority sector",
+    "Mudra",
+    "interest subvention",
+    "financial inclusion"
+   ],
+   "core": [
+    "State Bank of India",
+    "Bank of Baroda",
+    "Punjab National Bank",
+    "Canara Bank",
+    "Union Bank of India",
+    "Indian Bank"
+   ],
+   "watch": [
+    "Bank of India"
+   ]
+  },
+  "Private banks": {
+   "index": "Nifty Private Bank",
+   "kw": [
+    "bank",
+    "credit",
+    "deposit",
+    "banking",
+    "UPI",
+    "payments",
+    "financial inclusion",
+    "loan"
+   ],
+   "core": [
+    "HDFC Bank",
+    "ICICI Bank",
+    "Axis Bank",
+    "Kotak Mahindra Bank",
+    "IndusInd Bank",
+    "Federal Bank"
+   ],
+   "watch": [
+    "AU Small Finance Bank",
+    "IDFC First Bank"
+   ]
+  },
+  "NBFCs and housing finance": {
+   "index": "Nifty Financial Services",
+   "kw": [
+    "NBFC",
+    "microfinance",
+    "housing finance",
+    "credit",
+    "lending",
+    "loan",
+    "gold loan",
+    "self-help group"
+   ],
+   "core": [
+    "Bajaj Finance",
+    "Shriram Finance",
+    "Cholamandalam Investment",
+    "Muthoot Finance",
+    "Power Finance Corp",
+    "REC"
+   ],
+   "watch": [
+    "SBI Cards"
+   ]
+  },
+  "Insurance and pension": {
+   "index": "Nifty Financial Services",
+   "kw": [
+    "insurance",
+    "pension",
+    "annuity",
+    "LIC",
+    "FDI in insurance",
+    "health cover"
+   ],
+   "core": [
+    "HDFC Life Insurance",
+    "SBI Life Insurance",
+    "ICICI Prudential Life",
+    "ICICI Lombard",
+    "Max Financial Services",
+    "Life Insurance Corp of India"
+   ],
+   "watch": [
+    "Star Health"
+   ]
+  },
+  "Capital markets and asset managers": {
+   "index": "Nifty Capital Markets",
+   "kw": [
+    "capital market",
+    "STT",
+    "securities transaction",
+    "mutual fund",
+    "bond market",
+    "futures",
+    "options",
+    "buyback",
+    "capital gains",
+    "exchange",
+    "stock",
+    "investor",
+    "demat"
+   ],
+   "core": [
+    "BSE",
+    "HDFC Asset Management",
+    "Nippon Life India AM",
+    "Jio Financial Services"
+   ],
+   "watch": [
+    "Bajaj Finserv"
+   ]
+  },
+  "FMCG and staples": {
+   "index": "Nifty FMCG",
+   "kw": [
+    "income tax",
+    "rebate",
+    "middle class",
+    "consumption",
+    "rural",
+    "food processing",
+    "packaged",
+    "edible oil",
+    "sugar"
+   ],
+   "core": [
+    "Hindustan Unilever",
+    "Nestle India",
+    "Britannia Industries",
+    "Dabur India",
+    "Marico",
+    "Godrej Consumer Products",
+    "Tata Consumer Products"
+   ],
+   "watch": [
+    "Varun Beverages"
+   ]
+  },
+  "Tobacco and alcoholic beverages": {
+   "index": "Nifty FMCG",
+   "kw": [
+    "tobacco",
+    "cigarette",
+    "liquor",
+    "alcohol",
+    "excise",
+    "sin goods",
+    "biri"
+   ],
+   "core": [
+    "ITC",
+    "United Spirits"
+   ],
+   "watch": [
+    "Godfrey Phillips"
+   ]
+  },
+  "Consumer discretionary and retail": {
+   "index": "Nifty India Consumption",
+   "kw": [
+    "consumption",
+    "retail",
+    "jewellery",
+    "gold",
+    "silver",
+    "platinum",
+    "luxury",
+    "e-commerce",
+    "apparel",
+    "footwear",
+    "tourism"
+   ],
+   "core": [
+    "Titan Company",
+    "Trent",
+    "Eternal",
+    "Kalyan Jewellers",
+    "Avenue Supermarts",
+    "Page Industries"
+   ],
+   "watch": [
+    "Bata India"
+   ]
+  },
+  "Autos and EVs": {
+   "index": "Nifty Auto",
+   "kw": [
+    "electric vehicle",
+    "EV",
+    "automobile",
+    "vehicle",
+    "battery",
+    "lithium",
+    "scrap",
+    "two-wheeler",
+    "tractor",
+    "commercial vehicle"
+   ],
+   "core": [
+    "Maruti Suzuki",
+    "Mahindra & Mahindra",
+    "Tata Motors",
+    "Bajaj Auto",
+    "TVS Motor",
+    "Eicher Motors",
+    "Hero MotoCorp"
+   ],
+   "watch": [
+    "Ashok Leyland"
+   ]
+  },
+  "Auto ancillaries and tyres": {
+   "index": "Nifty Auto",
+   "kw": [
+    "auto component",
+    "tyre",
+    "rubber",
+    "battery",
+    "vehicle",
+    "localisation"
+   ],
+   "core": [
+    "Samvardhana Motherson",
+    "Bosch",
+    "MRF",
+    "Balkrishna Industries",
+    "Exide Industries"
+   ],
+   "watch": [
+    "Bharat Forge"
+   ]
+  },
+  "IT and digital services": {
+   "index": "Nifty IT",
+   "kw": [
+    "artificial intelligence",
+    "AI ",
+    "data centre",
+    "global capability",
+    "GCC",
+    "software",
+    "IT services",
+    "safe harbour",
+    "digital",
+    "cloud",
+    "cyber"
+   ],
+   "core": [
+    "Tata Consultancy Services",
+    "Infosys",
+    "HCL Technologies",
+    "Wipro",
+    "Tech Mahindra",
+    "LTIMindtree",
+    "Persistent Systems"
+   ],
+   "watch": [
+    "Coforge"
+   ]
+  },
+  "Electronics and semiconductors": {
+   "index": "Nifty India Manufacturing",
+   "kw": [
+    "semiconductor",
+    "electronics",
+    "component",
+    "display",
+    "EMS",
+    "mobile phone",
+    "PLI",
+    "chip"
+   ],
+   "core": [
+    "Dixon Technologies",
+    "Bharat Electronics",
+    "Havells India",
+    "Kaynes Technology",
+    "Polycab India"
+   ],
+   "watch": [
+    "Voltas"
+   ]
+  },
+  "Pharma and biotech": {
+   "index": "Nifty Pharma",
+   "kw": [
+    "pharma",
+    "biopharma",
+    "medicine",
+    "drug",
+    "biologic",
+    "API",
+    "medical device",
+    "clinical"
+   ],
+   "core": [
+    "Sun Pharmaceutical",
+    "Cipla",
+    "Dr Reddy's Laboratories",
+    "Lupin",
+    "Divi's Laboratories",
+    "Torrent Pharmaceuticals",
+    "Zydus Lifesciences",
+    "Biocon"
+   ],
+   "watch": [
+    "Mankind Pharma"
+   ]
+  },
+  "Hospitals and healthcare services": {
+   "index": "Nifty Healthcare",
+   "kw": [
+    "hospital",
+    "health",
+    "medical",
+    "allied health",
+    "wellness",
+    "medical tourism",
+    "Ayushman"
+   ],
+   "core": [
+    "Apollo Hospitals",
+    "Max Healthcare Institute",
+    "Fortis Healthcare"
+   ],
+   "watch": [
+    "Dr Lal PathLabs"
+   ]
+  },
+  "Power utilities and grids": {
+   "index": "Nifty Energy",
+   "kw": [
+    "power",
+    "electricity",
+    "transmission",
+    "distribution",
+    "nuclear",
+    "pumped storage",
+    "grid",
+    "discom"
+   ],
+   "core": [
+    "NTPC",
+    "Power Grid Corp",
+    "Tata Power",
+    "Torrent Power",
+    "JSW Energy",
+    "NHPC",
+    "Adani Power"
+   ],
+   "watch": [
+    "Hitachi Energy India"
+   ]
+  },
+  "Renewables and green energy": {
+   "index": "Nifty Energy",
+   "kw": [
+    "solar",
+    "wind",
+    "renewable",
+    "green hydrogen",
+    "battery storage",
+    "CCUS",
+    "carbon capture",
+    "ethanol",
+    "biogas",
+    "nuclear"
+   ],
+   "core": [
+    "Adani Green Energy",
+    "Suzlon Energy",
+    "NTPC Green Energy",
+    "Waaree Energies",
+    "Tata Power"
+   ],
+   "watch": [
+    "Premier Energies"
+   ]
+  },
+  "Oil and gas": {
+   "index": "Nifty Oil & Gas",
+   "kw": [
+    "petroleum",
+    "crude",
+    "oil",
+    "gas",
+    "LPG",
+    "CNG",
+    "refinery",
+    "petrochemical",
+    "windfall"
+   ],
+   "core": [
+    "Reliance Industries",
+    "ONGC",
+    "Oil India",
+    "GAIL (India)",
+    "Petronet LNG"
+   ],
+   "watch": [
+    "BPCL",
+    "HPCL",
+    "Indian Oil Corp"
+   ]
+  },
+  "Metals and mining": {
+   "index": "Nifty Metal",
+   "kw": [
+    "steel",
+    "aluminium",
+    "copper",
+    "zinc",
+    "critical minerals",
+    "mining",
+    "rare earth",
+    "scrap",
+    "iron ore",
+    "safeguard",
+    "anti-dumping"
+   ],
+   "core": [
+    "Tata Steel",
+    "JSW Steel",
+    "Hindalco Industries",
+    "Vedanta",
+    "Jindal Steel & Power",
+    "NMDC",
+    "Hindustan Zinc"
+   ],
+   "watch": [
+    "APL Apollo Tubes"
+   ]
+  },
+  "Coal and fertilisers": {
+   "index": "Nifty Commodities",
+   "kw": [
+    "coal",
+    "fertili",
+    "urea",
+    "subsidy",
+    "nutrient",
+    "gasification"
+   ],
+   "core": [
+    "Coal India",
+    "Chambal Fertilisers",
+    "Coromandel International"
+   ],
+   "watch": [
+    "UPL"
+   ]
+  },
+  "Chemicals and agrochemicals": {
+   "index": "Nifty Chemicals",
+   "kw": [
+    "chemical",
+    "agrochemical",
+    "specialty chemical",
+    "pesticide",
+    "anti-dumping",
+    "petrochemical"
+   ],
+   "core": [
+    "SRF",
+    "Pidilite Industries",
+    "PI Industries",
+    "UPL",
+    "Solar Industries",
+    "Tata Chemicals"
+   ],
+   "watch": [
+    "Asian Paints"
+   ]
+  },
+  "Textiles and exporters": {
+   "index": "Nifty India Manufacturing",
+   "kw": [
+    "textile",
+    "export",
+    "leather",
+    "footwear",
+    "apparel",
+    "MSME",
+    "tariff",
+    "handloom",
+    "cotton",
+    "fibre"
+   ],
+   "core": [
+    "Page Industries",
+    "KPR Mill",
+    "Welspun Living",
+    "Trident"
+   ],
+   "watch": [
+    "Raymond"
+   ]
+  },
+  "Real estate and housing": {
+   "index": "Nifty Realty",
+   "kw": [
+    "housing",
+    "real estate",
+    "REIT",
+    "urban development",
+    "PMAY",
+    "affordable",
+    "stamp duty",
+    "township"
+   ],
+   "core": [
+    "DLF",
+    "Macrotech Developers",
+    "Godrej Properties",
+    "Prestige Estates",
+    "Oberoi Realty",
+    "Phoenix Mills",
+    "Lodha Developers"
+   ],
+   "watch": [
+    "Brigade Enterprises"
+   ]
+  },
+  "Agriculture and rural": {
+   "index": "Nifty Rural / Agri proxies",
+   "kw": [
+    "farmer",
+    "agriculture",
+    "crop",
+    "fisheries",
+    "dairy",
+    "Kisan",
+    "irrigation",
+    "coconut",
+    "MSP",
+    "horticulture",
+    "seed"
+   ],
+   "core": [
+    "Mahindra & Mahindra",
+    "Escorts Kubota",
+    "Coromandel International",
+    "UPL",
+    "Godrej Agrovet",
+    "Tata Consumer Products"
+   ],
+   "watch": [
+    "Kaveri Seed"
+   ]
+  },
+  "Telecom and digital infra": {
+   "index": "Nifty Services",
+   "kw": [
+    "telecom",
+    "spectrum",
+    "5G",
+    "broadband",
+    "satellite",
+    "tower",
+    "data centre"
+   ],
+   "core": [
+    "Bharti Airtel",
+    "Indus Towers",
+    "Vodafone Idea",
+    "Tata Communications"
+   ],
+   "watch": [
+    "Reliance Industries"
+   ]
+  },
+  "Aviation, ports and logistics": {
+   "index": "Nifty Transport & Logistics",
+   "kw": [
+    "aviation",
+    "airport",
+    "port",
+    "shipping",
+    "logistics",
+    "waterway",
+    "MRO",
+    "aircraft",
+    "cargo",
+    "freight",
+    "container",
+    "inland"
+   ],
+   "core": [
+    "InterGlobe Aviation",
+    "Adani Ports and SEZ",
+    "Container Corp of India",
+    "GMR Airports",
+    "Delhivery",
+    "Shipping Corp of India"
+   ],
+   "watch": [
+    "Blue Dart"
+   ]
+  },
+  "Hotels, travel and leisure": {
+   "index": "Nifty India Tourism",
+   "kw": [
+    "tourism",
+    "hotel",
+    "pilgrim",
+    "heritage",
+    "medical tourism",
+    "foreign tourist",
+    "visa",
+    "travel",
+    "tour package",
+    "TCS"
+   ],
+   "core": [
+    "Indian Hotels",
+    "InterGlobe Aviation",
+    "Lemon Tree Hotels",
+    "EIH",
+    "Chalet Hotels",
+    "IRCTC"
+   ],
+   "watch": [
+    "Thomas Cook India"
+   ]
+  },
+  "Media and entertainment": {
+   "index": "Nifty Media",
+   "kw": [
+    "media",
+    "animation",
+    "gaming",
+    "AVGC",
+    "film",
+    "broadcast",
+    "OTT"
+   ],
+   "core": [
+    "Sun TV Network",
+    "PVR INOX",
+    "Zee Entertainment"
+   ],
+   "watch": [
+    "Nazara Technologies"
+   ]
+  },
+  "PSU divestment and holding names": {
+   "index": "Nifty CPSE",
+   "kw": [
+    "disinvestment",
+    "strategic sale",
+    "offer for sale",
+    "stake sale",
+    "asset monetisation",
+    "CPSE"
+   ],
+   "core": [
+    "Coal India",
+    "ONGC",
+    "NTPC",
+    "Power Grid Corp",
+    "Bank of India",
+    "Indian Bank"
+   ],
+   "watch": [
+    "Life Insurance Corp of India"
+   ]
+  }
+ }
+}

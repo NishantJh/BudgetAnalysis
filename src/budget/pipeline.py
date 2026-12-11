@@ -1,0 +1,140 @@
+"""End to end: fetch/parse years, commentary, docx + xlsx bytes."""
+import io
+import json
+from pathlib import Path
+
+from . import agent, persist, bonds, commentary, llm, detail, excel, fetch, highlights, markets, parse, quality, report, sectors
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def ensure_year(year: int, current_year: int, data: Path, uploads: dict | None = None, store=None) -> dict:
+    """Parsed BAG for a year: cached JSON, else upload/fetch then parse."""
+    for base in (data, ROOT / "data"):  # temp cache first, then data bundled in the repo
+        pj = base / "parsed" / f"{year}.json"
+        if pj.exists():
+            return json.loads(pj.read_text())
+    if store and not uploads:  # saved earlier on the data branch
+        persist.pull(store, year, data / "parsed")
+        pj = data / "parsed" / f"{year}.json"
+        if pj.exists():
+            return json.loads(pj.read_text())
+    raw = data / "raw" / str(year)
+    raw.mkdir(parents=True, exist_ok=True)
+    for key, (name, blob) in (uploads or {}).items():
+        (raw / f"{key}{Path(name).suffix}").write_bytes(blob)
+    if not any((raw / f"bag.{e}").exists() for e in ("pdf", "xlsx")):
+        fetch.fetch_year(year, current_year, raw_dir=data / "raw", only=["bag", "speech"])
+    if not any((raw / f"bag.{e}").exists() for e in ("pdf", "xlsx")):
+        raise RuntimeError(
+            f"Budget at a Glance for FY{year} could not be downloaded (indiabudget.gov.in may block this server). "
+            f"Upload the Budget at a Glance PDF for {year} in Settings and run again.")
+    out = parse.parse_year(year, data / "raw", data / "parsed")
+    if store:
+        persist.push(store, year, data / "parsed")
+    return json.loads(out.read_text())
+
+
+DETAIL_DOCS = ("receipt", "annex14", "expenditure_profile")
+
+
+def ensure_detail_docs(year: int, current_year: int, data: Path, uploads: dict | None = None) -> list[str]:
+    """Save uploaded Receipt Budget / Annex 14 / Expenditure Profile PDFs; try the site for any still missing.
+    Returns notes about documents that are unavailable (the report then skips those sections)."""
+    raw = data / "raw" / str(year)
+    raw.mkdir(parents=True, exist_ok=True)
+    for key, (name, blob) in (uploads or {}).items():
+        if key in DETAIL_DOCS:
+            (raw / f"{key}.pdf").write_bytes(blob)
+    have = detail.load(year, data)
+    need = [k for k, marker in (("receipt", "taxlines"), ("annex14", "redemptions"), ("expenditure_profile", "ministries"))
+            if marker not in have and not (raw / f"{k}.pdf").exists()]
+    if need:
+        try:
+            fetch.fetch_year(year, current_year, raw_dir=data / "raw", only=need)
+        except Exception:
+            pass
+    return [f"{k} PDF not available for FY{year}: related report sections skipped" for k in need if not (raw / f"{k}.pdf").exists()]
+
+
+def speech_path(year: int, data: Path):
+    p = data / "raw" / str(year) / "speech.pdf"
+    return p if p.exists() else None
+
+
+def run(year: int, compare_years: list[int], api_key: str | None, market: dict | None = None,
+        model: str = commentary.DEFAULT_MODEL, data: Path | None = None,
+        uploads: dict | None = None, client=None, speech_text: str | None = None,
+        provider: str = "anthropic", base_url: str = "", store=None, max_tokens: int | None = None,
+        use_tools: bool = True, search_keys: dict | None = None) -> dict:
+    data = data or ROOT / "data"
+    by_year, skipped = {}, []
+    for y in sorted({year, *compare_years}):
+        try:
+            by_year[y] = ensure_year(y, year, data, uploads if y == year else None, store)
+        except Exception as e:
+            if y == year:
+                raise  # selected year is required; others are comparison only
+            skipped.append(f"FY{y} comparison skipped: {e}")
+    cleaned = {y: quality.clean(p) for y, p in by_year.items()}
+    by_year = {y: c for y, (c, _) in cleaned.items()}
+    notes = skipped + [n for _, ns in cleaned.values() for n in ns]
+    gt = detail.gdp_table()
+    for y, p in by_year.items():
+        g = {int(k): v for k, v in p.get("gdp", {}).items()}
+        g = {**g, **gt}  # config (latest vintage) wins
+        cols = {"actual": y - 2, "be": y - 1, "re": y - 1, "be_next": y}
+        d = {c: g[f] for c, f in cols.items() if f in g}
+        if d:
+            p["items"]["gdp"] = d
+    parsed = by_year[year]
+    sp = speech_path(year, data)
+    speech = speech_text or (commentary.speech_text(sp) if sp else None)
+    bd = None
+    if (data / "raw" / str(year)).exists():
+        bd = bonds.scan_year(data / "raw" / str(year))
+    com = {"sections": {}, "warnings": []}
+    if api_key or client:
+        try:
+            tb = agent.Toolbox([data, ROOT / "data"], store, provider, api_key or "", search_keys, model) if use_tools else None
+            com = commentary.generate(year, parsed, api_key, bd, speech, market, model, client, provider, base_url,
+                                      max_tokens, tb)
+            for n in com.get("datasets_missing", []):
+                notes.append(f"Model asked for {n}: not stored. Upload that document to add it.")
+        except Exception as e:  # report still builds without commentary
+            msg = f"Commentary skipped: {e}"
+            com["warnings"].append(msg)
+            notes.append(msg)
+    hl = highlights.extract(speech) if speech else None
+    notes += ensure_detail_docs(year, year, data, uploads)
+    det = detail.load(year, data)
+    extras = highlights.reader_extras(speech) if speech else None
+    if extras is not None:
+        extras["fiscal_pct"] = highlights.debt_gdp(speech)
+    sect = sectors.signals(speech) if speech else None
+    mrows = markets.scan(speech) if speech else []
+    dets = {y: detail.load(y, data) for y in sorted(by_year) if y != year}
+    doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl, det, bd, extras, sect, dets, speech, mrows)
+    if store:  # save detail/bonds/expenditure JSON made this run
+        for y in by_year:
+            persist.push(store, y, data / "parsed")
+    wb = excel.build_workbook(by_year)
+    xb = io.BytesIO(); wb.save(xb)
+    return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed, "quality_notes": notes,
+            "diagnostics": {"missing": parsed.get("missing", []), "number_checks": com["warnings"], "quality": notes,
+                            "sections_without_commentary": [] if com["sections"] else ["all commentary sections (no API key)"]}}
+
+
+if __name__ == "__main__":
+    import os
+    import sys
+    yr = int(sys.argv[1])
+    older = [int(a) for a in sys.argv[2:]] or list(range(yr - 12, yr))
+    prov, key = llm.detect(llm.env_get)
+    res = run(yr, older, key or None, model=os.environ.get("OPENAI_COMPAT_MODEL") or llm.default_model(prov),
+              provider=prov, base_url=os.environ.get("OPENAI_COMPAT_BASE_URL", ""))
+    out = ROOT / "data" / "out"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"budget_{yr}.docx").write_bytes(res["docx"])
+    (out / f"budget_{yr}.xlsx").write_bytes(res["xlsx"])
+    print("wrote", out, "quality notes:", len(res["quality_notes"]), "warnings:", res["commentary"]["warnings"][:5])

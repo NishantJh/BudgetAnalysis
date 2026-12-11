@@ -1,0 +1,23 @@
+{
+  "_note": "bag URL confirmed by user (current year only); others UNVERIFIED (site unreachable from dev sandbox). Fix on first real run.",
+  "base": "https://www.indiabudget.gov.in",
+  "current_prefix": "",
+  "archive_prefix": "/budget{fy}",
+  "xlsx": {},
+  "_xlsx_note": "key -> path of Excel version (published weeks after budget day). expenditure_budget .xls confirmed by user; others unknown; PDF used meanwhile.",
+  "docs": {
+    "bag": "/doc/Budget_at_Glance/budget_at_a_glance.pdf",
+    "receipt": "/doc/rec/allrec.pdf",
+    "expenditure_profile": "/doc/eb/vol1.pdf",
+    "speech": "/doc/Budget_Speech.pdf",
+    "mtfp": "/doc/frbm1.pdf",
+    "highlights": "/doc/bh1.pdf",
+    "annex14": "/doc/rec/annex14.pdf"
+  },
+  "index_pages": [],
+  "extra_files": [
+    "/budget{fy}/doc/eb/allsbe.xls"
+  ],
+  "_discover_note": "archive_index confirmed by user: lists each year's page, which lists all xls/pdf. Run `python -m budget.discover <year>`. Current year may not be in archive; add its page to index_pages.",
+  "archive_index": "/previous_union_budget.php"
+}

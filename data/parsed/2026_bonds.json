@@ -1,0 +1,1101 @@
+{
+ "summary": {
+  "sovereign_green_bonds": {
+   "hits": 3,
+   "docs": [
+    "expenditure_profile"
+   ]
+  },
+  "sgb": {
+   "hits": 6,
+   "docs": [
+    "receipt",
+    "speech"
+   ]
+  },
+  "oil_bonds": {
+   "hits": 0,
+   "docs": []
+  },
+  "recap_bonds": {
+   "hits": 3,
+   "docs": [
+    "receipt"
+   ]
+  },
+  "special_securities": {
+   "hits": 25,
+   "docs": [
+    "expenditure_profile",
+    "receipt"
+   ]
+  },
+  "gst_compensation": {
+   "hits": 28,
+   "docs": [
+    "bag",
+    "expenditure_profile",
+    "receipt"
+   ]
+  }
+ },
+ "hits": [
+  {
+   "doc": "bag",
+   "loc": "p10",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "- \u091c\u0940\u090f\u0938\u093f\u0940 \u0915\u094d\u0937\u092a\u0924\u093f\u0942\u092a\u0924\u0937 \u0909\u093f\u0915\u0930 - GST Compensation 150570 167110 88000 ..",
+   "numbers": [
+    "150570",
+    "167110",
+    "88000"
+   ],
+   "context": [
+    "- \u0906\u0907\u091c\u0940\u090f\u0938\u093f\u0940 - IGST -32483 .. .. ..",
+    "- \u091c\u0940\u090f\u0938\u093f\u0940 \u0915\u094d\u0937\u092a\u0924\u093f\u0942\u092a\u0924\u0937 \u0909\u093f\u0915\u0930 - GST Compensation 150570 167110 88000 ..",
+    "Cess"
+   ]
+  },
+  {
+   "doc": "bag",
+   "loc": "p15",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "5. BE 2026-27 onwards \u201cTransfers to the GST compensation fund\u201d component has been changed to reflect the phasing out of the GST Compensation Cess.",
+   "numbers": [
+    "5",
+    "2026",
+    "-27"
+   ],
+   "context": [
+    "\u20b91000 crore from reserve fund in Public account.",
+    "5. BE 2026-27 onwards \u201cTransfers to the GST compensation fund\u201d component has been changed to reflect the phasing out of the GST Compensation Cess."
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p3",
+   "categories": [
+    "sovereign_green_bonds"
+   ],
+   "line": "25. Statement of allocation of Proceeds of Sovereign Green Bond (SGrB) \u2026 Statement 15A 193",
+   "numbers": [
+    "25",
+    "15",
+    "193"
+   ],
+   "context": [
+    "operated in Public Account \u2026 Statement 15 188-192",
+    "25. Statement of allocation of Proceeds of Sovereign Green Bond (SGrB) \u2026 Statement 15A 193",
+    "26. Budget Provisions by Head of Account \u2026 Statement 16 194-213"
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p8",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "Expenditure Compensation Cess.",
+   "numbers": [],
+   "context": [
+    "Total 5065345 4964842 (-) 100503 12 decreased requirement on account of end of GST",
+    "Expenditure Compensation Cess."
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p84",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "Projects (Back to Back Loans including Block Loans)",
+   "numbers": [],
+   "context": [
+    "2. Additional Central Assistance for Externally Aided ... 16217.43 16217.43 ... 20595.47 20595.47 ... 24953.29 24953.29 ... 26381.91 26381.91",
+    "Projects (Back to Back Loans including Block Loans)",
+    "3. Additional Central Assistance for Externally Aided 8173.68 ... 8173.68 10000.00 ... 10000.00 12957.00 ... 12957.00 15745.00 ... 15745.00"
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p194",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "C.GST Compensation Fund",
+   "numbers": [],
+   "context": [
+    "Closing Balance: 36,855.54 36,855.54",
+    "C.GST Compensation Fund",
+    "Opening Balance: 58,110.17 8,415.17"
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p194",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "35-Department of Revenue 1 Compensation to States/UTs for revenue losses on roll",
+   "numbers": [
+    "35",
+    "1"
+   ],
+   "context": [
+    "Opening Balance: 58,110.17 8,415.17",
+    "35-Department of Revenue 1 Compensation to States/UTs for revenue losses on roll",
+    "out of GST 18000.00 195.00 0.02 0.02"
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p199",
+   "categories": [
+    "sovereign_green_bonds"
+   ],
+   "line": "Statement of Fund utilization/allocation under the schemes eligible for Sovereign Green Bond (SGrB)",
+   "numbers": [],
+   "context": [
+    "Statement 15A",
+    "Statement of Fund utilization/allocation under the schemes eligible for Sovereign Green Bond (SGrB)",
+    "(` in crore)"
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p199",
+   "categories": [
+    "sovereign_green_bonds"
+   ],
+   "line": "1) In FY 2024-25, Government raised \u20b9 21,697.40 crore through Sovereign Green Bonds (SGrBs). Actual amount spent",
+   "numbers": [
+    "1)",
+    "2024",
+    "-25,",
+    "21,697.40"
+   ],
+   "context": [
+    "Notes:",
+    "1) In FY 2024-25, Government raised \u20b9 21,697.40 crore through Sovereign Green Bonds (SGrBs). Actual amount spent",
+    "under the schemes eligible for financing through SGrBs is \u20b930,274.47 crore. Expenditure of \u20b98,577.07 crore over"
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p220",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "Issue of special securities to PSBs for capital infusion ... -0.01 ... -0.01",
+   "numbers": [
+    "-0.01",
+    "-0.01"
+   ],
+   "context": [
+    "Ways and Means Advance to State Governments ... -100.00 ... -100.00",
+    "Issue of special securities to PSBs for capital infusion ... -0.01 ... -0.01",
+    "Receipt under New Arrangements to Borrow (NAB) ... -0.01 -0.01 -0.01"
+   ]
+  },
+  {
+   "doc": "expenditure_profile",
+   "loc": "p221",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "# Compensation to States/UTs for revenue losses on roll out of GST has been phased out w.e.f. 2026-2027.",
+   "numbers": [
+    "2026",
+    "-2027"
+   ],
+   "context": [
+    "^ including provisions relating to North Eastern Regions and Sikkim.",
+    "# Compensation to States/UTs for revenue losses on roll out of GST has been phased out w.e.f. 2026-2027.",
+    "*includes releases made to States both through State treasuries and other implementing agencies."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p4",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2A. Special Securities issued to Nationalised Banks converted into",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "2. Details of current rupee loans of the Central Government 62-72",
+    "2A. Special Securities issued to Nationalised Banks converted into",
+    "marketable securities 65"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p4",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2C. Special Securities converted into marketable securities 65",
+   "numbers": [
+    "2",
+    "65"
+   ],
+   "context": [
+    "2B. Inflation Rate Indexed Bonds 65",
+    "2C. Special Securities converted into marketable securities 65",
+    "2D. Government of India Special Bonds to Deptt. of Posts"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p4",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2E. Special Securities issued to Oil Marketing Companies in lieu of Cash Subsidy 66",
+   "numbers": [
+    "2",
+    "66"
+   ],
+   "context": [
+    "(Securitisation of Polif from Public Account to Market Loans) 65",
+    "2E. Special Securities issued to Oil Marketing Companies in lieu of Cash Subsidy 66",
+    "2F. Special Securities issued to Fertiliser Companies in lieu of Cash Subsidy 66"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p4",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2F. Special Securities issued to Fertiliser Companies in lieu of Cash Subsidy 66",
+   "numbers": [
+    "2",
+    "66"
+   ],
+   "context": [
+    "2E. Special Securities issued to Oil Marketing Companies in lieu of Cash Subsidy 66",
+    "2F. Special Securities issued to Fertiliser Companies in lieu of Cash Subsidy 66",
+    "2G. Special Securities issued to Food Corporation of India in lieu of Cash Subsidy 66"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p4",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2G. Special Securities issued to Food Corporation of India in lieu of Cash Subsidy 66",
+   "numbers": [
+    "2",
+    "66"
+   ],
+   "context": [
+    "2F. Special Securities issued to Fertiliser Companies in lieu of Cash Subsidy 66",
+    "2G. Special Securities issued to Food Corporation of India in lieu of Cash Subsidy 66",
+    "2H. Government of India Special Bonds for SBI Rights Issue 66"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p4",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2J. Government of India Special Securities to Public Sector Banks for Recapitalisation 66-70",
+   "numbers": [
+    "2",
+    "66",
+    "-70"
+   ],
+   "context": [
+    "2I. IDBI Bonds (Non-Interest Bearing) 66",
+    "2J. Government of India Special Securities to Public Sector Banks for Recapitalisation 66-70",
+    "2K-2N Recapitalisation Bonds to Other Government Controlled Banking Entities 70-71"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p4",
+   "categories": [
+    "recap_bonds"
+   ],
+   "line": "2K-2N Recapitalisation Bonds to Other Government Controlled Banking Entities 70-71",
+   "numbers": [
+    "2",
+    "-2",
+    "70",
+    "-71"
+   ],
+   "context": [
+    "2J. Government of India Special Securities to Public Sector Banks for Recapitalisation 66-70",
+    "2K-2N Recapitalisation Bonds to Other Government Controlled Banking Entities 70-71",
+    "2P. Back to Back Loan Released to States/UTs in Lieu of Shortfall in GST Compensation 72"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p4",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "2P. Back to Back Loan Released to States/UTs in Lieu of Shortfall in GST Compensation 72",
+   "numbers": [
+    "2",
+    "72"
+   ],
+   "context": [
+    "2K-2N Recapitalisation Bonds to Other Government Controlled Banking Entities 70-71",
+    "2P. Back to Back Loan Released to States/UTs in Lieu of Shortfall in GST Compensation 72",
+    "3. National Small Savings Fund 73-74"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p7",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "# includes GST compensation cess",
+   "numbers": [],
+   "context": [
+    "loans to Government servants, etc.",
+    "# includes GST compensation cess",
+    "* The receipts are net of payment"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p10",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "8.03. GST Compensation Cess 0009 150569.84 167110.00 88000.00 ...",
+   "numbers": [
+    "0009",
+    "150569.84",
+    "167110.00",
+    "88000.00"
+   ],
+   "context": [
+    "(IGST)",
+    "8.03. GST Compensation Cess 0009 150569.84 167110.00 88000.00 ...",
+    "Total-Goods and Services Tax (GST) 1027041.12 1178000.00 1046480.00 1019020.00"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p12",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "between Centre and States, as a result of cross utilization of credits. RE 2025-26 with regard to GST compensation cess is..`.88,000",
+   "numbers": [
+    "2025",
+    "-26",
+    "88,000"
+   ],
+   "context": [
+    "crore. Budget Estimate for FY 2026-27 of CGST is..`.10,19,020 crore. IGST revenue is subject to apportionment and fund settlement",
+    "between Centre and States, as a result of cross utilization of credits. RE 2025-26 with regard to GST compensation cess is..`.88,000",
+    "crore against the Budget Estimate of..`.1,67,110 crore..."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p16",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "1.1. States:.The interest receipts on the loans released to states inter-alia includes interest on back-to-back loan, consolidated",
+   "numbers": [
+    "1.1"
+   ],
+   "context": [
+    "Grand Total 536579.75 583000.00 667662.00 666228.00",
+    "1.1. States:.The interest receipts on the loans released to states inter-alia includes interest on back-to-back loan, consolidated",
+    "loan and block loan issued by Government of India to State Governments."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p19",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "3.05. Issuance of Special Securities to",
+   "numbers": [
+    "3.05"
+   ],
+   "context": [
+    "Net-Buyback -88164.01 ... -86774.56 ...",
+    "3.05. Issuance of Special Securities to",
+    "Public Sector Banks"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p19",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "Net-Issuance of Special Securities to Public Sector Banks ... ... ... ...",
+   "numbers": [],
+   "context": [
+    "3.05.02. Less Receipts netted 6001 ... -0.01 ... -0.01",
+    "Net-Issuance of Special Securities to Public Sector Banks ... ... ... ...",
+    "3.07. Short Term Borrowings"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p20",
+   "categories": [
+    "sgb"
+   ],
+   "line": "6.03. Sovereign Gold Bond Scheme",
+   "numbers": [
+    "6.03"
+   ],
+   "context": [
+    "Net-Saving Bonds 4058.33 2170.77 7493.30 5870.07",
+    "6.03. Sovereign Gold Bond Scheme",
+    "6.03.01. Receipts 6001 -0.07 ... ... ..."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p20",
+   "categories": [
+    "sgb"
+   ],
+   "line": "Net-Sovereign Gold Bond Scheme -8124.49 -5510.34 -7109.65 -4290.58",
+   "numbers": [
+    "-8124.49",
+    "-5510.34",
+    "-7109.65",
+    "-4290.58"
+   ],
+   "context": [
+    "6.03.02. Disbursements 6001 -8124.42 -5510.34 -7109.65 -4290.58",
+    "Net-Sovereign Gold Bond Scheme -8124.49 -5510.34 -7109.65 -4290.58",
+    "6.04. Gold Monetization Scheme"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p22",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "include the amount met from GST Compensation Fund against the repayment of back-to-back loans extended to States during",
+   "numbers": [],
+   "context": [
+    "1.01. State Governments:.The recoveries are in respect of loans and advances to State Governments. Further, recoveries also",
+    "include the amount met from GST Compensation Fund against the repayment of back-to-back loans extended to States during",
+    "2020-21 and 2021-22 in lieu of shortfall of GST revenue."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p22",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "legislature. Further, recoveries also include the amount met from GST Compensation Fund against the repayment of back-to-back",
+   "numbers": [],
+   "context": [
+    "1.02. Union Territories (With Legislature):.The recoveries are in respect of loans advanced to the Union Territories without",
+    "legislature. Further, recoveries also include the amount met from GST Compensation Fund against the repayment of back-to-back",
+    "loans extended to UTs during 2020-21 and 2021-22 in lieu of shortfall of GST revenue."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p23",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "in 2025-26 are given in Statement No. 2 of Part B. Government of India has completed the conversion of special securities issued in",
+   "numbers": [
+    "2025",
+    "-26",
+    "2"
+   ],
+   "context": [
+    "been announcing half-yearly Indicative Market Borrowing Calendar based on its core borrowing requirements. Details of repayments",
+    "in 2025-26 are given in Statement No. 2 of Part B. Government of India has completed the conversion of special securities issued in",
+    "lieu of adhoc treasury bills into marketable securities during the year 2003-04. Details of the marketable securities issued in"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p23",
+   "categories": [
+    "recap_bonds"
+   ],
+   "line": "conversion are given in Statement 2C of Part B. Government of India has also completed the conversion of Recapitalisation Bonds",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "lieu of adhoc treasury bills into marketable securities during the year 2003-04. Details of the marketable securities issued in",
+    "conversion are given in Statement 2C of Part B. Government of India has also completed the conversion of Recapitalisation Bonds",
+    "with the Nationalised Banks into SLR marketable securities during the year 2007-08 (details in statement 2A of Part B)."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p23",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "recovery from GST Compensation Fund against the back-to-back loans extended to States/UTs in lieu of shortfall in GST revenue.",
+   "numbers": [],
+   "context": [
+    "Repayment of..`.1,23,604 crore in RE 2024-25 and..`.67,500 crore in BE 2025-26 are met through additional",
+    "recovery from GST Compensation Fund against the back-to-back loans extended to States/UTs in lieu of shortfall in GST revenue.",
+    "During 2023-24, this amount was..`.78,104 crore..."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p23",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "Central and State Government Special Securities, which forms the application of funds under NSSF. For 2021-22, the term of",
+   "numbers": [
+    "2021",
+    "-22,"
+   ],
+   "context": [
+    "during a financial year, form the sources of funds for National Small Savings Fund (NSSF). The net collections are invested in",
+    "Central and State Government Special Securities, which forms the application of funds under NSSF. For 2021-22, the term of",
+    "Central and State Government Special Securities is 10 years, without any moratorium . Redemption proceeds of State Government"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p23",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "Central and State Government Special Securities is 10 years, without any moratorium . Redemption proceeds of State Government",
+   "numbers": [
+    "10"
+   ],
+   "context": [
+    "Central and State Government Special Securities, which forms the application of funds under NSSF. For 2021-22, the term of",
+    "Central and State Government Special Securities is 10 years, without any moratorium . Redemption proceeds of State Government",
+    "securities are reinvested in the Central and the State Government Special Securities in the ratio of 50:50, at the prevailing rate of"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p23",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "securities are reinvested in the Central and the State Government Special Securities in the ratio of 50:50, at the prevailing rate of",
+   "numbers": [
+    "50",
+    "50,"
+   ],
+   "context": [
+    "Central and State Government Special Securities is 10 years, without any moratorium . Redemption proceeds of State Government",
+    "securities are reinvested in the Central and the State Government Special Securities in the ratio of 50:50, at the prevailing rate of",
+    "interest, whereas the redemption proceeds of the Central Government Securities are re-invested in Central Government Special"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p25",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "back to back loans to",
+   "numbers": [],
+   "context": [
+    "(c) Borrowing for providing",
+    "back to back loans to",
+    "States and UTs for GST"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p25",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "Compensation cess shortfall \u2026 \u2026 \u2026 110208 159000 \u2026 \u2026 \u2026 \u2026 \u2026",
+   "numbers": [
+    "110208",
+    "159000"
+   ],
+   "context": [
+    "States and UTs for GST",
+    "Compensation cess shortfall \u2026 \u2026 \u2026 110208 159000 \u2026 \u2026 \u2026 \u2026 \u2026",
+    "1.02.Less - Repayments 236902 176324 400835 380626 432746 418230 465536 472979 579045 796790"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p25",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "@ Repayment met through additional recovery from GST Compensation Fund against back to back loan extended to States/UTs during 2020-21 and 2021-22 in lieu of shortfall in GST revenue",
+   "numbers": [
+    "2020",
+    "-21",
+    "2021",
+    "-22"
+   ],
+   "context": [
+    "Loans to Govt. servants, etc. 201 95 275 104 94 112 119 112 150 150",
+    "@ Repayment met through additional recovery from GST Compensation Fund against back to back loan extended to States/UTs during 2020-21 and 2021-22 in lieu of shortfall in GST revenue"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p27",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "Amount met from GST compensation fund for recovery of B2B loans* 123604.00 67500.00 67500.00 ...",
+   "numbers": [
+    "2",
+    "123604.00",
+    "67500.00",
+    "67500.00"
+   ],
+   "context": [
+    "Means Advances & MSS)",
+    "Amount met from GST compensation fund for recovery of B2B loans* 123604.00 67500.00 67500.00 ...",
+    "Net Total CFI Receipts (excluding receipt from 14/91 day Treasury Bills, 3279821.98 3555954.87 3300251.85 4072950.37"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p27",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "Amount used from GST compensation fund for repayment of loans* 123604.00 67500.00 67500.00 ...",
+   "numbers": [
+    "123604.00",
+    "67500.00",
+    "67500.00"
+   ],
+   "context": [
+    "WMA & MSS)",
+    "Amount used from GST compensation fund for repayment of loans* 123604.00 67500.00 67500.00 ...",
+    "Net Total Public Debt disbursements (excluding repayment of 14/91 dTBs, -1789828.96 -1834504.26 -1710409.10 -2164847.88"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p27",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "Issue of special securities to PSBs for capital infusion ... -0.01 ... -0.01",
+   "numbers": [
+    "-0.01",
+    "-0.01"
+   ],
+   "context": [
+    "Issue of Bonus Shares -3012.40 ... -332.48 ...",
+    "Issue of special securities to PSBs for capital infusion ... -0.01 ... -0.01",
+    "Receipt under New Arrangements to Borrow (NAB) ... -0.01 -0.01 -0.01"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p28",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "* Repayment of debt is netted against recovery of B2B Loans from GST Compensation Fund.",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "Increase(+)/decrease(-) in cash balance (excluding MSS) -607.83 -2484.38 -45721.67 -32701.97",
+    "* Repayment of debt is netted against recovery of B2B Loans from GST Compensation Fund."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p32",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "3 GST Compensation Cess on Goods and Services Tax -",
+   "numbers": [
+    "3"
+   ],
+   "context": [
+    "2 Integrated Goods and Services Tax -",
+    "3 GST Compensation Cess on Goods and Services Tax -",
+    "4 Corporation Tax 815846.17"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p62",
+   "categories": [
+    "sgb"
+   ],
+   "line": "(vi) Sovereign Gold Bonds \u2026 38498.21 44646.65 68597.82 62494.83 55385.18 51094.60",
+   "numbers": [
+    "68597.82",
+    "62494.83",
+    "55385.18",
+    "51094.60"
+   ],
+   "context": [
+    "other bonds",
+    "(vi) Sovereign Gold Bonds \u2026 38498.21 44646.65 68597.82 62494.83 55385.18 51094.60",
+    "2015"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p63",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "Back to Back Loans to State and UTs \u2026 269208.00 269208.00 191104.00 67500.00 \u2026 \u2026",
+   "numbers": [
+    "269208.00",
+    "269208.00",
+    "191104.00",
+    "67500.00"
+   ],
+   "context": [
+    "Legislature",
+    "Back to Back Loans to State and UTs \u2026 269208.00 269208.00 191104.00 67500.00 \u2026 \u2026",
+    "in lieu of shortfall in GST"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p63",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "Compensation Cess",
+   "numbers": [],
+   "context": [
+    "in lieu of shortfall in GST",
+    "Compensation Cess",
+    "Foreign Governments 0.01 14461.81 15295.43 16676.01 17216.32 17352.79 17666.18"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p71",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2 A - SPECIAL SECURITIES ISSUED TO NATIONALISED BANKS COVERTED INTO MARKETABLE SECURITES",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "TOTAL-CURRENT LOANS 1444.95 7113035.19 8006248.65 9126221.88 10235170.98 11186451.94 12176078.9213353677.26",
+    "2 A - SPECIAL SECURITIES ISSUED TO NATIONALISED BANKS COVERTED INTO MARKETABLE SECURITES",
+    "8.20% Government Stock 2022 15.02.2022 \u2026 1632.33 \u2026 \u2026 \u2026 \u2026 \u2026"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p71",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2 C - SPECIAL SECURITIES CONVERTED INTO MARKETABLE SECURITIES",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "Total ... 1300.48 1299.86 1299.01 \u2026 \u2026 \u2026 \u2026",
+    "2 C - SPECIAL SECURITIES CONVERTED INTO MARKETABLE SECURITIES",
+    "5.69% Government Stock 2018 25.09.2018 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p72",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2 E - SPECIAL SECURITIES ISSUED TO OIL MARKETING COMPANIES IN LIEU OF CASH SUBSIDY",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "Name of Loan of maturity 1950-1951 2020-2021 2021-2022 2022-2023 2023-2024 2024-2025 2025-2026 2026-2027",
+    "2 E - SPECIAL SECURITIES ISSUED TO OIL MARKETING COMPANIES IN LIEU OF CASH SUBSIDY",
+    "8.13% GOI spl. Bonds,2021 16.10.2021 ... 5000.00 \u2026 \u2026 \u2026 \u2026 \u2026 \u2026"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p72",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2 F - SPECIAL SECURITIES ISSUED TO FERTILISER COMPANIES IN LIEU OF CASH SUBSIDY",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "Total ... 130923.17 92200.17 92200.17 76614.17 36913.00 ... ...",
+    "2 F - SPECIAL SECURITIES ISSUED TO FERTILISER COMPANIES IN LIEU OF CASH SUBSIDY",
+    "7.00% GOI spl. Bonds,2022 10.12.2022 ... 6071.51 6071.51 \u2026 \u2026 \u2026 \u2026 \u2026"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p72",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2 G - SPECIAL SECURITIES ISSUED TO FOOD CORPORATION OF INDIA IN LIEU OF CASH SUBSIDY",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "Bought back by Govt. 6032.30",
+    "2 G - SPECIAL SECURITIES ISSUED TO FOOD CORPORATION OF INDIA IN LIEU OF CASH SUBSIDY",
+    "8.15% GOI spl. Bonds,2022 16.10.2022 ... 5000.00 5000.00 \u2026 \u2026 \u2026 \u2026"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p72",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2J - GOVERNMENT OF INDIA SPECIAL SECURITIES TO PUBLIC SECTOR BANKS FOR RECAPITALISATION",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "Total ... 4001.00 2633.73 2378.73 672.73 ... ... ...",
+    "2J - GOVERNMENT OF INDIA SPECIAL SECURITIES TO PUBLIC SECTOR BANKS FOR RECAPITALISATION",
+    "7.35 (Non-trans) Spl GS 2028 29.01.2028 \u2026 250.00 250.00 250.00 250.00 250.00 250.00 250.00"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p76",
+   "categories": [
+    "recap_bonds"
+   ],
+   "line": "RECAPITALISATION BONDS TO OTHER GOVERNMENT CONTROLLED BANKING ENTITIES",
+   "numbers": [],
+   "context": [
+    "Total \u2026 263562.00 268162.00 268162.00 268162.00 268162.00 268162.00 268162.00",
+    "RECAPITALISATION BONDS TO OTHER GOVERNMENT CONTROLLED BANKING ENTITIES",
+    "2 K - GOVERNMENT OF INDIA SPECIAL SECURITIES TO EXIM BANK FOR RECAPITALISATION"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p76",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2 K - GOVERNMENT OF INDIA SPECIAL SECURITIES TO EXIM BANK FOR RECAPITALISATION",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "RECAPITALISATION BONDS TO OTHER GOVERNMENT CONTROLLED BANKING ENTITIES",
+    "2 K - GOVERNMENT OF INDIA SPECIAL SECURITIES TO EXIM BANK FOR RECAPITALISATION",
+    "7.30 (Non-trans) Spl GS 2029 22.03.2029 \u2026 750.00 750.00 750.00 750.00 750.00 750.00 750.00"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p76",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2 L - GOVERNMENT OF INDIA SPECIAL SECURITIES TO IDBI BANK LTD. FOR RECAPITALISATION",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "Total \u2026 5050.00 5050.00 5050.00 5050.00 5050.00 5050.00 5050.00",
+    "2 L - GOVERNMENT OF INDIA SPECIAL SECURITIES TO IDBI BANK LTD. FOR RECAPITALISATION",
+    "7.35 (Non-trans) Spl GS 2028 29.01.2028 \u2026 1316.00 1316.00 1316.00 1316.00 1316.00 1316.00 1316.00"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p77",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "2 M - GOVERNMENT OF INDIA SPECIAL SECURITIES TO IIFCL FOR RECAPITALISATION",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "Total \u2026 12438.00 12438.00 12438.00 12438.00 12438.00 12438.00 12438.00",
+    "2 M - GOVERNMENT OF INDIA SPECIAL SECURITIES TO IIFCL FOR RECAPITALISATION",
+    "6.29 (Non-trans) Spl GS 2030 30.03.2030 \u2026 887.60 887.60 887.60 887.60 887.60 887.60 887.60"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p77",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "2 N - BORROWING FOR PROVIDING BACK TO BACK LOAN TO STATE GOVERNMENTS/UTS DURING THE YEAR 2020-21",
+   "numbers": [
+    "2",
+    "2020",
+    "-21"
+   ],
+   "context": [
+    "Total \u2026 5297.60 5297.60 5297.60 5297.60 5297.60 5297.60 5297.60",
+    "2 N - BORROWING FOR PROVIDING BACK TO BACK LOAN TO STATE GOVERNMENTS/UTS DURING THE YEAR 2020-21",
+    "AND 2021-22 TO MEET GST COMPENSATION SHORTFALL"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p77",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "AND 2021-22 TO MEET GST COMPENSATION SHORTFALL",
+   "numbers": [
+    "2021",
+    "-22"
+   ],
+   "context": [
+    "2 N - BORROWING FOR PROVIDING BACK TO BACK LOAN TO STATE GOVERNMENTS/UTS DURING THE YEAR 2020-21",
+    "AND 2021-22 TO MEET GST COMPENSATION SHORTFALL",
+    "5.22% Government Stock 2025 15.06.2025 6000.00"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p78",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "2 P - BACK TO BACK LOAN RELEASED TO STATES/UTS IN L I E U O F SAsH aOt tRheT eFnAd LofL IN GST COMPENSATION",
+   "numbers": [
+    "2"
+   ],
+   "context": [
+    "(In ` Crores)",
+    "2 P - BACK TO BACK LOAN RELEASED TO STATES/UTS IN L I E U O F SAsH aOt tRheT eFnAd LofL IN GST COMPENSATION",
+    "Earliest date Revised Budget"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p78",
+   "categories": [
+    "gst_compensation"
+   ],
+   "line": "Note: Back-to-Back loans to States/UTs in lieu of shortfall in GST Compensation Cess is being recovered from GST Compensation Fund. Rs. 78,104 crore",
+   "numbers": [
+    "78,104"
+   ],
+   "context": [
+    "Total 110208.00 55104.00 55104.00 159000.00 23000.00 136000.00 269208.00",
+    "Note: Back-to-Back loans to States/UTs in lieu of shortfall in GST Compensation Cess is being recovered from GST Compensation Fund. Rs. 78,104 crore",
+    "and Rs. 1,23,604 crore was recovered in FY 2023-24 and FY 2024-25 respectively. The remaining amount of Rs. 67,500 crore will be recovered in FY"
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p79",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "of Special Securities of",
+   "numbers": [],
+   "context": [
+    "amount received on redemption",
+    "of Special Securities of",
+    "Central/State Government 85529.74 ... 110907.86 ... 108521.60 ... 110382.66 ..."
+   ]
+  },
+  {
+   "doc": "receipt",
+   "loc": "p102",
+   "categories": [
+    "special_securities"
+   ],
+   "line": "6.MARKET LOANS/GoI SPECIAL SECURITIES/BONDS DUE FOR",
+   "numbers": [
+    "6"
+   ],
+   "context": [
+    "Receipt Budget, 2026-2027 96",
+    "6.MARKET LOANS/GoI SPECIAL SECURITIES/BONDS DUE FOR",
+    "DISCHARGE IN 2026-27"
+   ]
+  },
+  {
+   "doc": "speech",
+   "loc": "p49",
+   "categories": [
+    "sgb"
+   ],
+   "line": "(iv) Capital Gains Exemption for Sovereign Gold Bonds",
+   "numbers": [],
+   "context": [
+    "45",
+    "(iv) Capital Gains Exemption for Sovereign Gold Bonds",
+    "\uf0b7 It is proposed to provide that the exemption from capital gains tax"
+   ]
+  },
+  {
+   "doc": "speech",
+   "loc": "p49",
+   "categories": [
+    "sgb"
+   ],
+   "line": "in respect of Sovereign Gold Bonds shall be available only where",
+   "numbers": [],
+   "context": [
+    "\uf0b7 It is proposed to provide that the exemption from capital gains tax",
+    "in respect of Sovereign Gold Bonds shall be available only where",
+    "such bonds are subscribed to by an individual at the time of"
+   ]
+  },
+  {
+   "doc": "speech",
+   "loc": "p49",
+   "categories": [
+    "sgb"
+   ],
+   "line": "uniformly to all issuances of Sovereign Gold Bonds by the Reserve",
+   "numbers": [],
+   "context": [
+    "\uf0b7 It is also proposed to provide that this exemption applies",
+    "uniformly to all issuances of Sovereign Gold Bonds by the Reserve",
+    "Bank of India."
+   ]
+  }
+ ]
+}

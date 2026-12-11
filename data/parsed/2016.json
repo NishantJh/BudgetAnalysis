@@ -1,0 +1,71 @@
+{
+  "items": {
+    "revenue_receipts": {
+      "actual": 1101472.0,
+      "be": 1141575.0,
+      "re": 1206084.0,
+      "be_next": 1377022.0
+    },
+    "tax_revenue_net": {
+      "actual": 903615.0,
+      "be": 919842.0,
+      "re": 947508.0,
+      "be_next": 1054101.0
+    },
+    "disinvestment": {
+      "actual": 37737.0,
+      "be": 69500.0,
+      "re": 25312.0,
+      "be_next": 56500.0
+    },
+    "revenue_expenditure": {
+      "actual": 1109394.0,
+      "be": 1206027.0,
+      "re": 1212669.0,
+      "be_next": 1327408.0
+    },
+    "interest_payments": {
+      "actual": 402444.0,
+      "be": 456145.0,
+      "re": 442620.0,
+      "be_next": 492670.0
+    },
+    "capital_expenditure": {
+      "actual": 91635.0,
+      "be": 106173.0,
+      "re": 95525.0,
+      "be_next": 100642.0
+    },
+    "total_expenditure": {
+      "actual": 1663673.0,
+      "be": 1777477.0,
+      "re": 1785391.0,
+      "be_next": 1978060.0
+    },
+    "revenue_deficit": {
+      "actual": 365519.0,
+      "be": 394472.0,
+      "re": 341589.0,
+      "be_next": 354015.0
+    },
+    "primary_deficit": {
+      "actual": 108281.0,
+      "be": 99504.0,
+      "re": 92469.0,
+      "be_next": 41234.0
+    }
+  },
+  "missing": [
+    "borrowings_other_liabilities",
+    "capital_receipts",
+    "effective_revenue_deficit",
+    "fiscal_deficit",
+    "non_tax_revenue",
+    "total_receipts"
+  ],
+  "gdp": {
+    "2016": 15065010.0
+  },
+  "source": "xlsx",
+  "year": 2016
+}

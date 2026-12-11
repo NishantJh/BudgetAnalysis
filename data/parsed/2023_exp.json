@@ -1,0 +1,110 @@
+{
+ "central_expenditure": {
+  "actual": 2913969.01,
+  "be": 3006111.43,
+  "re": 3282935.74,
+  "be_next": 3513761.0
+ },
+ "central_expenditure_capital": {
+  "actual": 569337.73,
+  "be": 636835.45,
+  "re": 641355.83,
+  "be_next": 861285.05
+ },
+ "establishment": {
+  "actual": 693271.92,
+  "be": 692214.15,
+  "re": 734618.65,
+  "be_next": 744339.23
+ },
+ "establishment_capital": {
+  "actual": 7618.71,
+  "be": 12022.59,
+  "re": 10012.29,
+  "be_next": 14509.99
+ },
+ "central_sector_schemes": {
+  "actual": 1209949.59,
+  "be": 1181084.25,
+  "re": 1411729.0,
+  "be_next": 1467879.99
+ },
+ "central_sector_schemes_capital": {
+  "actual": 468061.12,
+  "be": 558775.44,
+  "re": 578858.86,
+  "be_next": 772425.53
+ },
+ "other_central_expenditure": {
+  "actual": 1010747.5,
+  "be": 1132813.03,
+  "re": 1136588.09,
+  "be_next": 1301541.78
+ },
+ "other_central_expenditure_capital": {
+  "actual": 93657.9,
+  "be": 66037.42,
+  "re": 52484.68,
+  "be_next": 74349.53
+ },
+ "transfers": {
+  "actual": 879831.62,
+  "be": 938797.24,
+  "re": 904296.61,
+  "be_next": 989336.45
+ },
+ "transfers_capital": {
+  "actual": 23536.61,
+  "be": 113410.32,
+  "re": 86917.73,
+  "be_next": 139675.96
+ },
+ "centrally_sponsored_schemes": {
+  "actual": 454365.91,
+  "be": 442781.19,
+  "re": 451901.37,
+  "be_next": 476104.59
+ },
+ "centrally_sponsored_schemes_capital": {
+  "actual": -4.43,
+  "be": 9.56,
+  "re": 6.31,
+  "be_next": 427.76
+ },
+ "finance_commission_transfers": {
+  "actual": 207434.75,
+  "be": 192108.0,
+  "re": 173257.2,
+  "be_next": 165480.0
+ },
+ "finance_commission_transfers_capital": {
+  "actual": 0.0,
+  "be": 0.0,
+  "re": 0.0,
+  "be_next": 0.0
+ },
+ "other_transfers": {
+  "actual": 218030.96,
+  "be": 303908.05,
+  "re": 279138.04,
+  "be_next": 347751.86
+ },
+ "other_transfers_capital": {
+  "actual": 23541.04,
+  "be": 113400.76,
+  "re": 86911.42,
+  "be_next": 139248.2
+ },
+ "total_through_budget": {
+  "actual": 3793800.63,
+  "be": 3944908.67,
+  "re": 4187232.35,
+  "be_next": 4503097.45
+ },
+ "total_through_budget_capital": {
+  "actual": 592874.34,
+  "be": 750245.77,
+  "re": 728273.56,
+  "be_next": 1.0
+ }
+}

@@ -1,0 +1,11 @@
+pdfplumber
+pandas
+requests
+pytest
+openpyxl
+xlrd
+python-docx
+anthropic
+streamlit>=1.42
+Authlib>=1.3
+streamlit-js-eval

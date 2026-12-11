@@ -1,0 +1,21 @@
+# BudgetAnalysis
+Analyses the Indian Union Budget and produces a Word report (tables, charts, commentary) plus an Excel workbook.
+
+**App: https://budgetanalysis.streamlit.app**
+
+## Use the app
+1. **Get access.** The app is private. Ask the owner to add your Google email to the allowlist.
+2. **Sign in** with that Google account.
+3. **Settings → add your own AI key.** Pick a provider (Anthropic, OpenAI, Gemini, or any OpenAI-compatible one such as Sarvam: base URL `https://api.sarvam.ai/v2`, model `sarvam-105b`) and paste your key. It is used for your session only, never saved or logged. No key = report without commentary.
+4. **Pick the Budget year** (2025 = FY26, Budget of 1 Feb 2025) and older years for trends. Optionally enter market levels and Budget-day reactions.
+5. **If the Budget site cannot be reached**, upload the Budget at a Glance and Speech PDFs for that year (Settings).
+6. Click **Generate report**, then download the **Word** and **Excel** files.
+
+## Run locally
+`pip install -r requirements.txt && BUDGET_LOCAL=1 streamlit run app.py` (`BUDGET_LOCAL=1` skips login; keys from env or typed in Settings: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_COMPAT_API_KEY` + `_BASE_URL` + `_MODEL`).
+
+## Owner / deploy
+See [DEPLOY.md](DEPLOY.md) (Streamlit Cloud, Secrets, Google login, allowlist). Design: [PLAN.md](PLAN.md), [docs/design.md](docs/design.md).
+
+## Extra documents
+Receipt Budget (`allrec.pdf`), its Annexure 14 (`annex14.pdf`) and the Expenditure Profile can be fetched or uploaded in Settings. They add cess/surcharge, GST compensation cess, State-wise devolution, debt maturity, arrears and tax-expenditure sections. Parsers: `receipts_extra.py`; report: `report_extra.py`. Each budget revises the prior two years, so newer documents override stored figures.
