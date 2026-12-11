@@ -28,10 +28,17 @@ with st.form("inputs"):
     nf = d2.text_input("Nifty change %")
     yb = d3.text_input("10Y yield change bps")
     fx = d4.text_input("USD/INR change %")
+    st.markdown("**Market expectations before the Budget (optional, used to judge the bond-market read)**")
+    e1, e2, e3 = st.columns(3)
+    efd = e1.text_input("Expected fiscal deficit, % of GDP")
+    egr = e2.text_input("Expected gross borrowing, Rs lakh cr")
+    enb = e3.text_input("Expected net borrowing, Rs lakh cr")
     submitted = st.form_submit_button("Generate report", type="primary")
 market = {k: v for k, v in {"10Y G-sec yield %": g10, "USD/INR": usd, "Nifty 50": nifty,
                             "Budget-day change: Sensex %": sx, "Budget-day change: Nifty %": nf,
-                            "Budget-day change: 10Y yield bps": yb, "Budget-day change: USD/INR %": fx}.items() if v.strip()}
+                            "Budget-day change: 10Y yield bps": yb, "Budget-day change: USD/INR %": fx,
+                            "Expected: Fiscal deficit % of GDP": efd, "Expected: Gross borrowing Rs lakh cr": egr,
+                            "Expected: Net borrowing Rs lakh cr": enb}.items() if v.strip()}
 
 with st.expander("Settings"):
     try:

@@ -8,7 +8,7 @@ from docx.shared import Inches, Pt, RGBColor
 from . import highlights_page as hp
 from .metrics import fy, rows
 
-NAVY, BLUE, PALE, ORANGE_HEX = "1F3864", "2E75B6", "DDEBF7", "C55A11"
+NAVY, BLUE, PALE, ORANGE_HEX = "1F3888", "2457C5", "DDEBF7", "C55A11"
 WHITE = RGBColor(255, 255, 255)
 W = 6.9  # text width, inches
 
@@ -57,14 +57,28 @@ def _fixed(table, widths):
             c.width = Inches(w)
 
 
-def _para(cell, text, size, bold=False, color=None, italic=False, first=False, align=None, after=0, before=0):
+SERIF, SANS = "Georgia", "Arial"
+GREYTXT = RGBColor(0x59, 0x59, 0x59)
+RNAVY, RBLUE, RORANGE = RGBColor(0x1F, 0x38, 0x88), RGBColor(0x24, 0x57, 0xC5), RGBColor(0xC5, 0x5A, 0x11)
+
+
+def setfont(run, name):
+    run.font.name = name
+    rPr = run._r.get_or_add_rPr()
+    rf = rPr.find(qn("w:rFonts"))
+    for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        rf.set(qn(a), name)
+
+
+def _para(cell, text, size, bold=False, color=None, italic=False, first=False, align=None, after=0, before=0, font=SANS):
     p = cell.paragraphs[0] if first else cell.add_paragraph()
     p.paragraph_format.space_after, p.paragraph_format.space_before = Pt(after), Pt(before)
     p.paragraph_format.line_spacing = 1.0
-    if align:
+    if align is not None:
         p.alignment = align
     r = p.add_run(text)
     r.bold, r.italic, r.font.size = bold, italic, Pt(size)
+    setfont(r, font)
     if color is not None:
         r.font.color.rgb = color
     return r
@@ -72,8 +86,8 @@ def _para(cell, text, size, bold=False, color=None, italic=False, first=False, a
 
 def _tile_vals(parsed):
     out = []
-    for key, name in (("fiscal_deficit", "Fiscal deficit"), ("capital_expenditure", "Capital expenditure"),
-                      ("tax_revenue_net", "Net tax revenue"), ("total_expenditure", "Total expenditure")):
+    for key, name in (("fiscal_deficit", "Fiscal Deficit"), ("capital_expenditure", "Capital Expenditure"),
+                      ("tax_revenue_net", "Net Tax Revenue"), ("total_expenditure", "Total Expenditure")):
         x = next(iter(rows(parsed, [key])), None)
         if x and x["cur_be"] is not None:
             g = x["vs_re"]
@@ -82,21 +96,32 @@ def _tile_vals(parsed):
     return out
 
 
+def rule(p, edge="bottom", sz=8, color=ORANGE_HEX, space=4):
+    pPr = p._p.get_or_add_pPr()
+    pb = OxmlElement("w:pBdr")
+    el = OxmlElement(f"w:{edge}")
+    el.set(qn("w:val"), "single"); el.set(qn("w:sz"), str(sz)); el.set(qn("w:space"), str(space)); el.set(qn("w:color"), color)
+    pb.append(el); pPr.append(pb)
+
+
 def kpi_strip(doc, tiles):
+    """Navy label row, then value row and change row on a pale fill."""
     tiles = tiles[:4]
     if not tiles:
         return None
-    t = doc.add_table(rows=1, cols=len(tiles))
+    n = len(tiles)
+    t = doc.add_table(rows=3, cols=n)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
-    _fixed(t, [W / len(tiles)] * len(tiles))
-    for c, (lab, val, sub) in zip(t.rows[0].cells, tiles):
-        shade(c, PALE); _margins(c, 90, 90, 150, 100)
-        cell_borders(c, top=(18, ORANGE_HEX), left=(12, "FFFFFF"), right=(12, "FFFFFF"))
-        _para(c, lab.upper(), 7.5, True, RGBColor(0x59, 0x59, 0x59), first=True)
-        _para(c, val, 13, True, RGBColor(0x1F, 0x38, 0x64), before=2)
-        if sub:
-            up = sub.startswith("▲")
-            _para(c, sub, 8, True, RGBColor(0x37, 0x86, 0x3C) if up else RGBColor(0xC0, 0x39, 0x2B))
+    _fixed(t, [W / n] * n)
+    for i, (lab, val, sub) in enumerate(tiles):
+        h, v, c = t.rows[0].cells[i], t.rows[1].cells[i], t.rows[2].cells[i]
+        shade(h, NAVY); _margins(h, 50, 50, 100, 60)
+        cell_borders(h, bottom=(12, ORANGE_HEX))
+        _para(h, lab, 9, True, WHITE, first=True)
+        for cc in (v, c):
+            shade(cc, "EDF2FB"); _margins(cc, 50, 50, 100, 60); cell_borders(cc, bottom=(4, "D9E2F3") if cc is v else None)
+        _para(v, val, 9.5, True, RNAVY, first=True)
+        _para(c, sub, 9, False, GREYTXT, first=True)
     gap = doc.add_paragraph(); gap.paragraph_format.space_after = Pt(4)
     return t
 
@@ -108,46 +133,61 @@ def callout(doc, title, text):
     c = t.rows[0].cells[0]
     shade(c, "FDF0E6"); _margins(c, 110, 110, 200, 160)
     cell_borders(c, left=(36, ORANGE_HEX))
-    _para(c, title.upper(), 8, True, RGBColor(0xC5, 0x5A, 0x11), first=True)
-    _para(c, text, 10.5, False, RGBColor(0x26, 0x26, 0x26), before=2)
+    _para(c, title.upper(), 8, True, RORANGE, first=True)
+    _para(c, text, 9, False, RGBColor(0x26, 0x26, 0x26), before=2, font=SERIF)
     gap = doc.add_paragraph(); gap.paragraph_format.space_after = Pt(4)
     return t
 
 
 def cover(doc, year, parsed):
     lab = f"FY{(year + 1) % 100:02d}"
-    t = doc.add_table(rows=3, cols=1)
+    p = doc.add_paragraph()
+    p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(0), Pt(6)
+    rule(p, "top", 36, NAVY, 1)
+    r = p.add_run("INDIA  |  MACRO & FISCAL RESEARCH"); r.bold, r.font.size, r.font.color.rgb = True, Pt(9), RORANGE
+    setfont(r, SANS)
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(2)
+    r = p.add_run(f"Union Budget {lab}"); r.bold, r.font.size, r.font.color.rgb = True, Pt(26), RNAVY
+    setfont(r, SERIF)
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(2)
+    r = p.add_run("Fiscal arithmetic, borrowing programme, tax changes and what they mean for markets")
+    r.italic, r.font.size, r.font.color.rgb = True, Pt(11), RBLUE
+    setfont(r, SERIF)
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(10)
+    r = p.add_run("Budget Analysis  ·  Source: Union Budget documents, indiabudget.gov.in")
+    r.font.size, r.font.color.rgb = Pt(8.5), GREYTXT
+    setfont(r, SANS)
+    rule(p, "bottom", 8, ORANGE_HEX, 6)
+    _para_h(doc, "Budget at a Glance")
+    kpi_strip(doc, _tile_vals(parsed))
+    items = ("Highlights and summary table", "Fiscal math and deficit quality", "Financing pattern, market borrowing and the bond market",
+             "Revenue breakup and realism of assumptions", "Financial-market announcements and sector impact",
+             "Spending, ministries, schemes and subsidies", "Other announcements and tax changes")
+    t = doc.add_table(rows=1, cols=1)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     _fixed(t, [W])
-    top, mid, bot = (r.cells[0] for r in t.rows)
-    for c in (top, mid, bot):
-        cell_borders(c)
-    shade(top, NAVY); _margins(top, 500, 120, 360, 300)
-    _para(top, "INDIA  |  MACRO & FISCAL RESEARCH", 9, True, RGBColor(0xF4, 0xB1, 0x83), first=True)
-    _para(top, "Union Budget", 38, True, WHITE, before=40)
-    _para(top, lab, 38, True, RGBColor(0xF4, 0xB1, 0x83))
-    shade(mid, NAVY); _margins(mid, 80, 520, 360, 300)
-    _para(mid, "Fiscal arithmetic, borrowing programme, tax changes and what they mean for markets", 14, False,
-          RGBColor(0xDD, 0xEB, 0xF7), first=True)
-    shade(bot, ORANGE_HEX); _margins(bot, 30, 30, 360, 300)
-    _para(bot, "Budget Analysis  ·  Source: Union Budget documents, indiabudget.gov.in", 9, True, WHITE, first=True)
-    doc.add_paragraph().paragraph_format.space_after = Pt(6)
-    _para_h(doc, "Budget at a glance")
-    kpi_strip(doc, _tile_vals(parsed))
-    _para_h(doc, "Inside this report")
-    for line in ("Highlights and summary table", "What changes for investors and taxpayers", "Fiscal math and long-run trends",
-                 "Borrowing and bond market", "Receipts and tax mix", "Spending, ministries, schemes and subsidies"):
-        p = doc.add_paragraph()
-        p.paragraph_format.space_after = Pt(2); p.paragraph_format.left_indent = Inches(0.1)
-        r = p.add_run("■  "); r.font.size, r.font.color.rgb = Pt(8), RGBColor(0xC5, 0x5A, 0x11)
-        p.add_run(line).font.size = Pt(11)
-    doc.add_page_break()
+    c = t.rows[0].cells[0]
+    shade(c, "FDF0E6"); _margins(c, 110, 110, 200, 160)
+    cell_borders(c, left=(36, ORANGE_HEX))
+    _para(c, "INSIDE THIS REPORT", 8.5, True, RORANGE, first=True, after=3)
+    for line in items:
+        q = c.add_paragraph()
+        q.paragraph_format.space_after = Pt(1.5); q.paragraph_format.line_spacing = 1.0
+        r = q.add_run("▪  "); r.font.size, r.font.color.rgb = Pt(8), RORANGE
+        r = q.add_run(line); r.font.size, r.font.color.rgb = Pt(8.5), RBLUE
+        setfont(r, SANS)
+    gap = doc.add_paragraph(); gap.paragraph_format.space_after = Pt(2)
 
 
 def _para_h(doc, text):
     p = doc.add_paragraph()
     p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(8), Pt(4)
-    r = p.add_run(text.upper()); r.bold = True; r.font.size = Pt(10); r.font.color.rgb = RGBColor(0x2E, 0x75, 0xB6)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run(text); r.bold = True; r.font.size = Pt(9.5); r.font.color.rgb = RNAVY
+    setfont(r, SANS)
 
 
 def section_kpis(doc, parsed, keys, names):
@@ -161,35 +201,80 @@ def section_kpis(doc, parsed, keys, names):
     kpi_strip(doc, tiles)
 
 
+def _stylefont(style, name, size, bold, color, italic=False):
+    style.font.name = name
+    rPr = style.element.get_or_add_rPr()
+    rf = rPr.find(qn("w:rFonts"))
+    if rf is None:
+        rf = OxmlElement("w:rFonts"); rPr.append(rf)
+    for a in ("w:ascii", "w:hAnsi", "w:cs", "w:eastAsia"):
+        rf.set(qn(a), name)
+    for a in ("w:asciiTheme", "w:hAnsiTheme", "w:cstheme", "w:eastAsiaTheme"):
+        if rf.get(qn(a)) is not None:
+            del rf.attrib[qn(a)]
+    style.font.size, style.font.bold, style.font.italic = Pt(size), bold, italic
+    style.font.color.rgb = color
+
+
 def style_headings(doc):
-    """H1 = navy bar with white text. H2 = blue text with orange left rule. H3 orange."""
+    """H1 = Georgia navy with a thin orange rule. H2 = Arial bold blue. H3 = Arial bold orange."""
     st = doc.styles
     h1 = st["Heading 1"]
-    h1.font.color.rgb = WHITE; h1.font.size = Pt(16)
+    _stylefont(h1, SERIF, 14, True, RNAVY)
     pPr = h1.element.get_or_add_pPr()
-    for old in pPr.findall(qn("w:pBdr")):
+    for old in pPr.findall(qn("w:pBdr")) + pPr.findall(qn("w:shd")):
         pPr.remove(old)
-    shd = OxmlElement("w:shd"); shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), NAVY)
     pb = OxmlElement("w:pBdr")
-    for e, sz, col in (("left", "36", ORANGE_HEX), ("top", "4", NAVY), ("bottom", "4", NAVY)):
-        el = OxmlElement(f"w:{e}"); el.set(qn("w:val"), "single"); el.set(qn("w:sz"), sz)
-        el.set(qn("w:space"), "5"); el.set(qn("w:color"), col); pb.append(el)
-    pPr.append(pb); pPr.append(shd)
-    h1.paragraph_format.left_indent = Inches(0.12)
-    h1.paragraph_format.space_before, h1.paragraph_format.space_after = Pt(22), Pt(10)
+    el = OxmlElement("w:bottom"); el.set(qn("w:val"), "single"); el.set(qn("w:sz"), "8"); el.set(qn("w:space"), "3"); el.set(qn("w:color"), ORANGE_HEX)
+    pb.append(el); pPr.append(pb)
+    h1.paragraph_format.left_indent = Inches(0)
+    h1.paragraph_format.space_before, h1.paragraph_format.space_after = Pt(16), Pt(8)
     h1.paragraph_format.keep_with_next = True
     h2 = st["Heading 2"]
-    h2.font.size = Pt(13); h2.font.color.rgb = RGBColor(0x2E, 0x75, 0xB6)
+    _stylefont(h2, SANS, 10.5, True, RBLUE)
     p2 = h2.element.get_or_add_pPr()
-    pb = OxmlElement("w:pBdr")
-    el = OxmlElement("w:bottom"); el.set(qn("w:val"), "single"); el.set(qn("w:sz"), "6"); el.set(qn("w:space"), "2"); el.set(qn("w:color"), "9DC3E6")
-    pb.append(el); p2.append(pb)
-    h2.paragraph_format.space_before, h2.paragraph_format.space_after = Pt(14), Pt(5)
+    for old in p2.findall(qn("w:pBdr")):
+        p2.remove(old)
+    h2.paragraph_format.space_before, h2.paragraph_format.space_after = Pt(12), Pt(4)
     h2.paragraph_format.keep_with_next = True
+    h3 = st["Heading 3"]
+    _stylefont(h3, SERIF, 10, True, RGBColor(0x26, 0x26, 0x26))
+    h3.paragraph_format.space_before, h3.paragraph_format.space_after = Pt(8), Pt(3)
+    h3.paragraph_format.keep_with_next = True
+
+
+def caption(doc, title):
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(8), Pt(3)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run(title)
+    r.bold, r.font.size, r.font.color.rgb = True, Pt(9), RNAVY
+    setfont(r, SANS)
+    return p
+
+
+def exhibit(doc, title):
+    """'Exhibit n: title' caption above a table or chart."""
+    n = getattr(doc, "_exh", 0) + 1
+    doc._exh = n
+    caption(doc, f"Exhibit {n}: {title}")
+    return n
+
+
+def source(doc, text="Source: Union Budget documents."):
+    """Small italic grey source / notes line under an exhibit."""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(2), Pt(8)
+    r = p.add_run(text)
+    r.italic, r.font.size, r.font.color.rgb = True, Pt(8), GREYTXT
+    setfont(r, SANS)
+    return p
 
 
 def restyle_tables(doc, skip=()):
-    """Light horizontal rules, navy header, banding, padding on every data table."""
+    """Navy header with an orange rule, hairline row separators, no banding, tight padding."""
     skip_ids = {id(t._tbl) for t in skip}
     for t in doc.tables:
         if id(t._tbl) in skip_ids or t._tbl.tblPr.find(qn("w:tblCaption")) is not None:
@@ -198,7 +283,7 @@ def restyle_tables(doc, skip=()):
         for old in pr.findall(qn("w:tblBorders")):
             pr.remove(old)
         b = OxmlElement("w:tblBorders")
-        for e, sz, col in (("top", "12", NAVY), ("bottom", "12", NAVY), ("insideH", "4", "BDD7EE"),
+        for e, sz, col in (("top", "0", "FFFFFF"), ("bottom", "8", NAVY), ("insideH", "4", "D9E2F3"),
                            ("left", "0", "FFFFFF"), ("right", "0", "FFFFFF"), ("insideV", "0", "FFFFFF")):
             el = OxmlElement(f"w:{e}")
             el.set(qn("w:val"), "single" if sz != "0" else "nil"); el.set(qn("w:sz"), sz); el.set(qn("w:space"), "0"); el.set(qn("w:color"), col)
@@ -209,18 +294,18 @@ def restyle_tables(doc, skip=()):
                 tcPr = c._tc.get_or_add_tcPr()
                 if tcPr.find(qn("w:tcMar")) is None:
                     m = OxmlElement("w:tcMar")
-                    for k, v in (("top", 35), ("left", 70), ("bottom", 35), ("right", 70)):
+                    for k, v in (("top", 45), ("left", 70), ("bottom", 45), ("right", 70)):
                         el = OxmlElement(f"w:{k}"); el.set(qn("w:w"), str(v)); el.set(qn("w:type"), "dxa"); m.append(el)
                     tcPr.append(m)
         for c in t.rows[0].cells:
             shade(c, NAVY)
-        for n, row in enumerate(t.rows[1:]):
+            cell_borders(c, bottom=(12, ORANGE_HEX))
+        for row in t.rows[1:]:
             for c in row.cells:
                 tcPr = c._tc.get_or_add_tcPr()
                 sh = tcPr.find(qn("w:shd"))
-                fill = sh.get(qn("w:fill")) if sh is not None else None
-                if fill in (None, "auto", "DDEBF7", "EAF2FA"):
-                    shade(c, "EAF2FA" if n % 2 else "FFFFFF")
+                if sh is not None and sh.get(qn("w:fill")) in ("DDEBF7", "EAF2FA"):
+                    tcPr.remove(sh)
 
 
 def frame_pictures(doc):
@@ -277,3 +362,88 @@ def normalize(doc):
                     el.remove(k)
                 for k in keep:
                     el.append(k)
+
+
+TEXT_W = 504.0  # page width less margins, in points (8.5in - 2 x 0.75in)
+
+
+def polish(doc, skip=()):
+    """Professional-report finish: single spacing, justified body text, tables >= 10pt and fitted to the page width,
+    breathing room around tables."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    for name in ("Normal", "List Bullet", "Heading 1", "Heading 2", "Heading 3"):
+        try:
+            doc.styles[name].paragraph_format.line_spacing = 1.0
+        except KeyError:
+            pass
+    doc.styles["Normal"].paragraph_format.space_after = Pt(6)
+    doc.styles["List Bullet"].paragraph_format.space_after = Pt(3)
+    for p in doc.paragraphs:
+        p.paragraph_format.line_spacing = 1.0
+        if p.style.name in ("Normal", "List Bullet") and p.text.strip() and p.alignment is None and not p._p.xpath(".//w:drawing"):
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    import re as _re
+    TOTAL = _re.compile(r"^\s*(?:\d+\.\s*)?(total|grand total)\b", _re.I)
+    for t in doc.tables:
+        for ri, row in enumerate(t.rows):
+            trPr = row._tr.get_or_add_trPr()
+            if trPr.find(qn("w:cantSplit")) is None:
+                trPr.append(OxmlElement("w:cantSplit"))
+            if ri == 0 and trPr.find(qn("w:tblHeader")) is None and len(t.rows) > 3:
+                trPr.append(OxmlElement("w:tblHeader"))
+            first = (row.cells[0].text or "").strip() if row.cells else ""
+            is_total = bool(ri and first and TOTAL.match(first))
+            is_gdp = bool(ri and first.lower().startswith("as % of gdp"))
+            if is_total:
+                for c in row.cells:
+                    shade(c, "EDF2FB")
+                    for p in c.paragraphs:
+                        for r in p.runs:
+                            r.bold = True
+                            if r.font.color is None or r.font.color.rgb is None:
+                                r.font.color.rgb = RNAVY
+            for c in row.cells:
+                for p in c.paragraphs:
+                    p.paragraph_format.line_spacing = 1.0
+                    p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(0)
+                    for r in p.runs:
+                        setfont(r, SANS)
+                        r.font.size = Pt(9.5)
+                        if is_gdp:
+                            r.italic = True
+                            r.font.color.rgb = RGBColor(0x6B, 0x6B, 0x6B)
+        tbl = t._tbl
+        pr = tbl.tblPr
+        fixed = pr.find(qn("w:tblLayout")) is not None and pr.find(qn("w:tblLayout")).get(qn("w:type")) == "fixed"
+        for old in pr.findall(qn("w:tblW")):
+            pr.remove(old)
+        w = OxmlElement("w:tblW")
+        if fixed:
+            grid = tbl.tblGrid.findall(qn("w:gridCol"))
+            tot = sum(int(g.get(qn("w:w"))) for g in grid) or 1
+            k = TEXT_W * 20 / tot
+            for g in grid:
+                g.set(qn("w:w"), str(int(int(g.get(qn("w:w"))) * k)))
+            for tc in tbl.iter(qn("w:tc")):
+                tcw = tc.find(qn("w:tcPr") + "/" + qn("w:tcW")) if tc.find(qn("w:tcPr")) is not None else None
+                if tcw is not None and tcw.get(qn("w:w")):
+                    tcw.set(qn("w:w"), str(int(int(tcw.get(qn("w:w"))) * k)))
+            w.set(qn("w:w"), str(int(TEXT_W * 20))); w.set(qn("w:type"), "dxa")
+        else:
+            w.set(qn("w:w"), "5000"); w.set(qn("w:type"), "pct")
+        pr.append(w)
+    # gaps: a paragraph after every table, and breathing room before the text that follows
+    body = doc.element.body
+    for el in list(body.iterchildren(qn("w:tbl"))):
+        nxt = el.getnext()
+        if nxt is None or nxt.tag == qn("w:tbl") or nxt.tag == qn("w:sectPr"):
+            sp = OxmlElement("w:p")
+            el.addnext(sp)
+            from docx.text.paragraph import Paragraph
+            pp = Paragraph(sp, doc._body)
+            pp.paragraph_format.space_after = Pt(4)
+        elif nxt.tag == qn("w:p"):
+            from docx.text.paragraph import Paragraph
+            pp = Paragraph(nxt, doc._body)
+            if pp.paragraph_format.space_before is None or pp.paragraph_format.space_before < Pt(6):
+                pp.paragraph_format.space_before = Pt(6)

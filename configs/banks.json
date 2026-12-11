@@ -1,0 +1,13 @@
+{
+ "durations": [
+  1.5,
+  2.5,
+  3.5
+ ],
+ "shocks_bps": [
+  10,
+  25,
+  50
+ ],
+ "_note": "Illustrative portfolio-duration and yield-shock grid for the treasury sensitivity table. Not Budget data."
+}

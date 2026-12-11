@@ -3,7 +3,7 @@ import io
 import json
 from pathlib import Path
 
-from . import bonds, commentary, detail, excel, fetch, highlights, parse, quality, report, sectors
+from . import bonds, commentary, detail, excel, fetch, highlights, markets, parse, quality, report, sectors
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -29,7 +29,7 @@ def speech_path(year: int, data: Path):
 
 def run(year: int, compare_years: list[int], api_key: str | None, market: dict | None = None,
         model: str = commentary.DEFAULT_MODEL, data: Path | None = None,
-        uploads: dict | None = None, client=None) -> dict:
+        uploads: dict | None = None, client=None, speech_text: str | None = None) -> dict:
     data = data or ROOT / "data"
     by_year = {y: ensure_year(y, year, data, uploads if y == year else None) for y in sorted({year, *compare_years})}
     cleaned = {y: quality.clean(p) for y, p in by_year.items()}
@@ -45,7 +45,7 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
             p["items"]["gdp"] = d
     parsed = by_year[year]
     sp = speech_path(year, data)
-    speech = commentary.speech_text(sp) if sp else None
+    speech = speech_text or (commentary.speech_text(sp) if sp else None)
     bd = None
     if (data / "raw" / str(year)).exists():
         bd = bonds.scan_year(data / "raw" / str(year))
@@ -58,7 +58,9 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     if extras is not None:
         extras["fiscal_pct"] = highlights.debt_gdp(speech)
     sect = sectors.signals(speech) if speech else None
-    doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl, det, bd, extras, sect)
+    mrows = markets.scan(speech) if speech else []
+    dets = {y: detail.load(y, data) for y in sorted({year, *compare_years}) if y != year}
+    doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl, det, bd, extras, sect, dets, speech, mrows)
     wb = excel.build_workbook(by_year)
     xb = io.BytesIO(); wb.save(xb)
     return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed, "quality_notes": notes,
