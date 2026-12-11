@@ -52,7 +52,7 @@ st.caption("Pick the Budget by its Feb presentation year, e.g. Budget 2026 = FY2
 with st.form("inputs"):
     st.subheader("Report inputs")
     _have = sorted(int(p.stem) for p in (Path(__file__).parent / "data" / "parsed").glob("[0-9][0-9][0-9][0-9].json"))
-    _years = sorted(set(_have) | set(range(2015, date.today().year + 1)), reverse=True)
+    _years = sorted(set(_have) | set(range(2015, (date.today().year if date.today() >= date(date.today().year, 2, 1) else date.today().year - 1) + 1)), reverse=True)
     year = st.selectbox("Budget year", _years, index=0, format_func=lambda y: f"Budget {y} (FY{(y + 1) % 100:02d})")
     older = st.multiselect("Older years for trend charts", list(range(year - 1, year - 13, -1)), default=list(range(year - 1, year - 7, -1)))
     st.markdown("**Market levels at the Budget (optional)**")
