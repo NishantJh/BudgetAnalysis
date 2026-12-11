@@ -61,7 +61,9 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl, det, bd, extras, sect)
     wb = excel.build_workbook(by_year)
     xb = io.BytesIO(); wb.save(xb)
-    return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed, "quality_notes": notes}
+    return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed, "quality_notes": notes,
+            "diagnostics": {"missing": parsed.get("missing", []), "number_checks": com["warnings"], "quality": notes,
+                            "sections_without_commentary": [] if com["sections"] else ["all commentary sections (no API key)"]}}
 
 
 if __name__ == "__main__":

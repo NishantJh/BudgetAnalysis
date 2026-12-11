@@ -29,3 +29,12 @@ def test_page_first_and_no_para_refs():
     body = "\n".join(paras)
     assert "Para 7" not in body and "The Budget proposes to launch a mission" in body
     assert len(d.tables) >= 1 and d.tables[0].rows[0].cells[1].text.startswith("FY24 Actuals")
+
+
+def test_apostrophes_and_clean_report():
+    assert "India's engines" in analyst.third_person("Cities are India s engines of growth.")
+    doc = report.build(2025, PARSED, {"sections": {}}, {2025: PARSED}, {"Nifty 50": "25000"}, None, None)
+    d = Document(io.BytesIO(report.to_bytes(doc)))
+    body = "\n".join(p.text for p in d.paragraphs)
+    for bad in ("user-entered", "AI-generated", "keyword", "Check number", "API key", "Not found in source"):
+        assert bad not in body

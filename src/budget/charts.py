@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from .metrics import fy, label, trend
 
 NAVY, MID, LIGHT, PALE = "#1F3864", "#2E75B6", "#9DC3E6", "#DDEBF7"
+ORANGE = "#C55A11"
 import logging
 from matplotlib import font_manager as _fm
 logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
@@ -29,7 +30,7 @@ def compare_bars(parsed: dict, year: int, keys: list, title: str) -> bytes | Non
     if not keys:
         return None
     cols = [("actual", f"Actual {fy(year-2)}", PALE), ("be", f"BE {fy(year-1)}", LIGHT),
-            ("re", f"RE {fy(year-1)}", MID), ("be_next", f"BE {fy(year)}", NAVY)]
+            ("re", f"RE {fy(year-1)}", MID), ("be_next", f"BE {fy(year)}", ORANGE)]
     fig, ax = plt.subplots(figsize=(8, 4))
     w = 0.2
     for i, (c, name, colr) in enumerate(cols):
@@ -78,7 +79,7 @@ def _plot_series(ax, s: dict, scale=1e5, color=MID, pct=False):
         ax.plot([fy(y) for y in act], [f(s[y][0]) for y in act], marker="o", color=color, lw=2, ms=4)
     if be:
         join = ([act[-1]] if act else []) + be
-        ax.plot([fy(y) for y in join], [f(s[y][0]) for y in join], marker="o", color=color, lw=2, ms=4, ls="--")
+        ax.plot([fy(y) for y in join], [f(s[y][0]) for y in join], marker="o", color=ORANGE, lw=2, ms=4, ls="--")
     ax.tick_params(axis="x", rotation=60, labelsize=8)
     if len(ys) > 12:
         for i, lab in enumerate(ax.get_xticklabels()):
@@ -103,7 +104,7 @@ def long_series(by_year: dict, keys: list, title: str, ratio_pairs=None) -> byte
         _plot_series(ax, s, pct=p)
         ax.set_title(n + (" (%)" if p else " (Rs lakh cr)"), color=NAVY, fontsize=10, fontweight="bold")
         ax.grid(axis="y", color=PALE)
-    fig.suptitle(title + "  (solid: actual/RE, dashed: BE)", color=NAVY, fontweight="bold", fontsize=11)
+    fig.suptitle(title + "  (solid blue: actual/RE, dashed orange: BE)", color=NAVY, fontweight="bold", fontsize=11)
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     buf = io.BytesIO()
     fig.savefig(buf, format="png", dpi=160)
@@ -120,7 +121,7 @@ def stacked(cols: list, series: dict, title: str, ylabel="Rs lakh crore") -> byt
     series = {k: v for k, v in series.items() if v and any(x for x in v)}
     if not series:
         return None
-    shades = [NAVY, MID, LIGHT, "#5B9BD5", "#BDD7EE", "#7F9FBF", "#A9C4E4"]
+    shades = [NAVY, MID, LIGHT, ORANGE, "#F4B183", "#7F9FBF", "#5B9BD5"]
     fig, ax = plt.subplots(figsize=(8, 4))
     bottom = [0.0] * len(cols)
     for i, (name, vals) in enumerate(series.items()):
@@ -140,7 +141,7 @@ def hbar(items: list, title: str, xlabel="Rs lakh crore", n=12) -> bytes | None:
     if not items:
         return None
     fig, ax = plt.subplots(figsize=(8, 0.38 * len(items) + 1.2))
-    ax.barh([l[:48] for l, _ in items][::-1], [v / 1e5 for _, v in items][::-1], color=MID)
+    ax.barh([l[:48] for l, _ in items][::-1], [v / 1e5 for _, v in items][::-1], color=[ORANGE if i == 0 else MID for i in range(len(items))][::-1])
     for i, (_, v) in enumerate(items[::-1]):
         ax.text(v / 1e5, i, f" {v/1e5:.2f}", va="center", fontsize=8, color=NAVY)
     ax.set_xlabel(xlabel)

@@ -146,7 +146,7 @@ def summary_table(doc, year, parsed):
             c.width = w
     p = doc.add_paragraph()
     r = p.add_run("BE: Budget Estimates; RE: Revised Estimates; all figures in Rs crore. Deficits are shown as a negative % of GDP. "
-                  "Rows 5, 12 and 14 are derived from the published rows.")
+                  "Row 5 = 4 - 6 - 7; row 12 = revenue deficit - effective revenue deficit; row 14 = 12 + 13.")
     r.italic, r.font.size = True, Pt(9)
 
 
@@ -250,10 +250,6 @@ def bullets(year, parsed, detail, extras=None, market=None) -> list[list[tuple[s
 
 
 def add_page(doc, year, parsed, detail, extras=None, market=None):
-    cap = doc.add_paragraph()
-    cap.paragraph_format.space_after = Pt(0)
-    cr = cap.add_run(f"Union Budget Analysis  |  Budget {year}-{(year + 1) % 100:02d}  |  Source: indiabudget.gov.in")
-    cr.font.size, cr.font.color.rgb = Pt(9), RGBColor(0x7F, 0x7F, 0x7F)
     h = doc.add_paragraph()
     h.paragraph_format.space_after = Pt(4)
     r = h.add_run("Highlights")

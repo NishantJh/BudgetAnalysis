@@ -213,7 +213,6 @@ def bonds_section(doc, bonds, year=None):
             r.bold = True
             p.add_run(text)
             shown += 1
-    note(doc, "Keyword scan of the Budget documents; lines shown as published.")
 
 
 def at_a_glance(doc, year, parsed, detail, extras):
@@ -274,12 +273,10 @@ def reader_sections(doc, extras, sectors_):
         doc.add_heading("What gets cheaper and what costs more (customs, excise, GST)", 2)
         _bullets(doc, "Relief and exemptions", extras.get("cheaper"), 3)
         _bullets(doc, "Duty or rate increases", extras.get("costlier"), 3)
-        note(doc, "Selected from the Budget Speech by keyword rules. Read the Finance Bill for exact rates and dates.")
     if sectors_:
-        doc.add_heading("Sector mentions in the Speech", 1)
-        table(doc, ["Sector", "Nifty index", "Mentions", "Supportive", "Adverse"],
+        doc.add_heading("Sector read-through", 1)
+        table(doc, ["Sector", "Nifty index", "Speech references", "Supportive", "Adverse"],
               [[s["sector"], s["index"], s["mentions"], s["pos"], s["neg"]] for s in sectors_], size=9)
-        note(doc, "Counts of Speech paragraphs per sector keyword, split by supportive or adverse wording. A lead for the analyst, not a rating.")
         for s in sectors_[:6]:
             for t in s["top"][:1]:
                 from . import analyst
@@ -293,5 +290,5 @@ def market_reaction(doc, year, market):
     reaction = {k: v for k, v in (market or {}).items() if "budget-day" in k.lower() or "change" in k.lower()}
     if not reaction:
         return
-    doc.add_heading("Budget-day market reaction (user-entered)", 2)
-    table(doc, ["Measure", "Value"], [[k, v] for k, v in reaction.items()])
+    doc.add_heading("Budget-day market reaction", 2)
+    table(doc, ["Measure", "Change"], [[k.split(": ")[-1], v] for k, v in reaction.items()])
