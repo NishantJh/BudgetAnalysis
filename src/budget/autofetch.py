@@ -31,15 +31,21 @@ def _ok(b: bytes, url: str) -> bool:
     return len(b) > 2000 and (b[:4] == b"%PDF" or not url.lower().endswith(".pdf"))
 
 
+_status: dict = {}
+
+
 def via_http(url: str, tries=3) -> bytes | None:
     s = requests.Session()
     s.headers.update(HEADERS)
     for i in range(tries):
         try:
-            r = s.get(url, timeout=90)
+            r = s.get(url, timeout=45)
             if r.ok and _ok(r.content, url):
                 return r.content
             print(f"  http {r.status_code}", file=sys.stderr)
+            _status[url] = r.status_code
+            if r.status_code == 404:
+                return None  # genuinely absent: retrying just wastes time
         except Exception as e:
             print(f"  http err {e}", file=sys.stderr)
         time.sleep(2 ** i)
@@ -75,7 +81,7 @@ def via_wayback(url: str) -> bytes | None:
         if not snap.get("available"):
             return None
         raw = snap["url"].replace("/http", "id_/http", 1)  # id_ = original bytes
-        r = requests.get(raw, timeout=120)
+        r = requests.get(raw, timeout=45)
         return r.content if r.ok and _ok(r.content, url) else None
     except Exception as e:
         print(f"  wayback err {e}", file=sys.stderr)
@@ -87,6 +93,8 @@ STRATEGIES = (("http", via_http), ("browser", via_browser), ("wayback", via_wayb
 
 def get(url: str) -> tuple[bytes, str] | None:
     for name, fn in STRATEGIES:
+        if name == "browser" and _status.get(url) == 404:
+            continue  # a browser sees the same 404; go straight to Wayback
         body = fn(url)
         if body:
             return body, name
