@@ -14,9 +14,10 @@ def gdp_table() -> dict:
 
 
 def load(year: int, data: Path) -> dict:
-    cache = data / "parsed" / f"{year}_detail.json"
-    if cache.exists():
-        return json.loads(cache.read_text())
+    for base in (data, ROOT / "data"):
+        cache = base / "parsed" / f"{year}_detail.json"
+        if cache.exists():
+            return json.loads(cache.read_text())
     raw = data / "raw" / str(year)
     out = {}
     for name, fn in (("receipt.pdf", lambda p: {"trends": receipts.trends(p), "abstract": receipts.abstract(p)}),
