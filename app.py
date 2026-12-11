@@ -7,7 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
-from budget import auth, commentary, llm, pipeline  # noqa: E402
+from budget import auth, commentary, llm, persist, pipeline  # noqa: E402
 
 st.set_page_config(page_title="Union Budget Analysis", layout="centered")
 
@@ -107,7 +107,8 @@ if submitted:
     with st.spinner("Fetching, parsing, writing..."):
         try:
             res = pipeline.run(year, older, key or None, market or None, model, provider=provider, base_url=base_url,
-                               data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None)
+                               data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None,
+                               store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else ""))
         except Exception as e:
             st.error(f"Failed: {e}")
             st.stop()

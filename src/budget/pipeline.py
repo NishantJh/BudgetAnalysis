@@ -3,15 +3,20 @@ import io
 import json
 from pathlib import Path
 
-from . import bonds, commentary, llm, detail, excel, fetch, highlights, markets, parse, quality, report, sectors
+from . import persist, bonds, commentary, llm, detail, excel, fetch, highlights, markets, parse, quality, report, sectors
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def ensure_year(year: int, current_year: int, data: Path, uploads: dict | None = None) -> dict:
+def ensure_year(year: int, current_year: int, data: Path, uploads: dict | None = None, store=None) -> dict:
     """Parsed BAG for a year: cached JSON, else upload/fetch then parse."""
     for base in (data, ROOT / "data"):  # temp cache first, then data bundled in the repo
         pj = base / "parsed" / f"{year}.json"
+        if pj.exists():
+            return json.loads(pj.read_text())
+    if store and not uploads:  # saved earlier on the data branch
+        persist.pull(store, year, data / "parsed")
+        pj = data / "parsed" / f"{year}.json"
         if pj.exists():
             return json.loads(pj.read_text())
     raw = data / "raw" / str(year)
@@ -24,7 +29,10 @@ def ensure_year(year: int, current_year: int, data: Path, uploads: dict | None =
         raise RuntimeError(
             f"Budget at a Glance for FY{year} could not be downloaded (indiabudget.gov.in may block this server). "
             f"Upload the Budget at a Glance PDF for {year} in Settings and run again.")
-    return json.loads(parse.parse_year(year, data / "raw", data / "parsed").read_text())
+    out = parse.parse_year(year, data / "raw", data / "parsed")
+    if store:
+        persist.push(store, year, data / "parsed")
+    return json.loads(out.read_text())
 
 
 def speech_path(year: int, data: Path):
@@ -35,12 +43,12 @@ def speech_path(year: int, data: Path):
 def run(year: int, compare_years: list[int], api_key: str | None, market: dict | None = None,
         model: str = commentary.DEFAULT_MODEL, data: Path | None = None,
         uploads: dict | None = None, client=None, speech_text: str | None = None,
-        provider: str = "anthropic", base_url: str = "") -> dict:
+        provider: str = "anthropic", base_url: str = "", store=None) -> dict:
     data = data or ROOT / "data"
     by_year, skipped = {}, []
     for y in sorted({year, *compare_years}):
         try:
-            by_year[y] = ensure_year(y, year, data, uploads if y == year else None)
+            by_year[y] = ensure_year(y, year, data, uploads if y == year else None, store)
         except Exception as e:
             if y == year:
                 raise  # selected year is required; others are comparison only
@@ -74,6 +82,9 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     mrows = markets.scan(speech) if speech else []
     dets = {y: detail.load(y, data) for y in sorted(by_year) if y != year}
     doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl, det, bd, extras, sect, dets, speech, mrows)
+    if store:  # save detail/bonds/expenditure JSON made this run
+        for y in by_year:
+            persist.push(store, y, data / "parsed")
     wb = excel.build_workbook(by_year)
     xb = io.BytesIO(); wb.save(xb)
     return {"docx": report.to_bytes(doc), "xlsx": xb.getvalue(), "commentary": com, "parsed": parsed, "quality_notes": notes,
