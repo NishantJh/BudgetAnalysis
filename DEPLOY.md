@@ -14,3 +14,7 @@ App is closed by default. Set in Secrets: `OWNER_EMAIL`, `ALLOWED_EMAILS` (list)
 - Allowed users: sign in with Google, enter their own API key in Settings. Key lives in the browser session only; never saved or logged. Secrets keys are not exposed to them.
 - Add/remove a user: edit `ALLOWED_EMAILS`, save Secrets.
 - Local dev: `BUDGET_LOCAL=1 streamlit run app.py` skips login.
+
+## Persist parsed data (optional)
+Streamlit disk is wiped on restart. With `GITHUB_TOKEN` in Secrets, parsed JSON (not PDFs) is saved to branch `parsed-data` and reused next run. Main is untouched, so no redeploy or CI. Only the owner's runs save.
+Token: GitHub > Settings > Developer settings > Fine-grained tokens > Generate. Repo access: only `BudgetAnalysis`. Permission: Contents = Read and write. Paste into Secrets as `GITHUB_TOKEN = "..."`.
