@@ -61,3 +61,12 @@ def test_app_loads():
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(__import__("pathlib").Path(__file__).parents[1] / "app.py")).run(timeout=30)
     assert not at.exception
+
+
+def test_commentary_bullets():
+    from docx import Document
+    from budget import report, report_market as rm
+    assert rm.sentences("Capex is up vs. RE. Interest rises 10.2%. It matters.") == ["Capex is up vs. RE.", "Interest rises 10.2%.", "It matters."]
+    d = Document()
+    report.add_text(d, "Deficit narrows. Capex rises.\nQ: Credible?\nA: Yes. Mostly.")
+    assert all(p.style.name == "List Bullet" for p in d.paragraphs) and len(d.paragraphs) == 5

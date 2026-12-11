@@ -12,7 +12,7 @@ SPEECH_CAP = 150_000
 
 SYSTEM = """You are a senior India macro and markets strategist writing a Union Budget report for \
 clients and top management. Be precise, plain and concise. Use ONLY numbers given in the data or \
-speech text; never invent figures. If data is missing, say so briefly. Rs crore unless stated. Label financial years in short form (FY26, FY27), never FY2025-26. Write like a human analyst, varied sentences. \
+speech text; never invent figures. If data is missing, say so briefly. Rs crore unless stated. Label financial years in short form (FY26, FY27), never FY2025-26. Write like a human analyst. Every section is bullets: each line starts with "- ", one point per line, under 35 words, no paragraphs. For faq use "Q: ..." then "A: ..." lines. Speech text marked not available means say that in one bullet for speech-dependent sections (income_tax, schemes, sector_impact); never guess its content. \
 Return one JSON object only, no markdown fences."""
 
 SPEC = {
