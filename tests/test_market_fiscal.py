@@ -59,7 +59,12 @@ def test_revenue_verdicts_and_scorecard():
     parsed = json.loads((ROOT / "data/parsed/2026.json").read_text())
     parsed["items"]["gdp"] = {"re": 35697923.0, "be_next": 39300393.0}
     items, label, score = AN.scorecard(2026, parsed, details[2026], rev)
-    assert items and label in ("Supportive", "Neutral", "Cautious")
+    assert items and label == "Unscored" and all(t[3] == "last year" for t in items)
+    exp = AN.expectations({"Expected: Fiscal deficit % of GDP": "4.5", "Expected: Net borrowing Rs lakh cr": "10.5"})
+    items, label, score = AN.scorecard(2026, parsed, details[2026], rev, None, exp)
+    assert label == "Supportive" or label == "Cautious" or label == "Neutral"
+    assert items[0][3] == "expectation" and "expected" in items[0][1]
+    assert items[0][2] == "positive"  # 4.3% vs 4.5% expected
 
 
 def test_report_has_new_sections_in_order():
@@ -72,9 +77,27 @@ def test_report_has_new_sections_in_order():
                        sectors.signals(SPEECH), details, SPEECH, markets.scan(SPEECH))
     d = Document(io.BytesIO(report.to_bytes(doc)))
     heads = [p.text for p in d.paragraphs if p.style.name == "Heading 1"]
-    order = ["Fiscal math", "Financing pattern and the bond market", "Bank treasuries and operations",
-             "Revenue: breakup and how realistic the assumptions are", "Financial markets: announcements and likely impact",
+    order = ["Fiscal math", "Financing pattern and the bond market", "Revenue: breakup and how realistic the assumptions are", "Financial markets: announcements and likely impact",
              "Sector impact (Nifty 200 names)", "Spending"]
     idx = [heads.index(h) for h in order]
     assert idx == sorted(idx) and idx[0] == 0
-    assert len(d.inline_shapes) >= 15
+    assert len(d.part.package.parts) and sum(1 for p in d.part.package.iter_parts() if "chart" in str(p.partname)) >= 15
+    assert not [r for t in d.tables for row in t.rows for c in row.cells for p in c.paragraphs for r in p.runs if r.font.size and r.font.size < 127000]
+
+
+def test_native_chart_xml_valid(tmp_path):
+    from lxml import etree
+    from budget import nchart
+    doc = Document()
+    nchart.insert(doc, nchart.Chart("barh", ["a", "b"], [("S", [1.0, -2.0], None)], "t", '0.0"%"', pcolors=["2E7D32", "C00000"]))
+    nchart.insert(doc, nchart.Chart("line", ["a", "b", "c"], [("S", [1.0, None, 3.0], None)], "t"))
+    f = tmp_path / "c.docx"
+    doc.save(f)
+    import zipfile
+    z = zipfile.ZipFile(f)
+    for n in z.namelist():
+        if n.startswith("word/charts/chart"):
+            x = etree.fromstring(z.read(n))
+            assert x.tag.endswith("chartSpace") and x.find(".//{*}externalData") is not None
+    assert any(n.startswith("word/embeddings/") for n in z.namelist())
+    assert b"drawingml/2006/chart" in z.read("word/document.xml")

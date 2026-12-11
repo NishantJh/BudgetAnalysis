@@ -43,7 +43,7 @@ def scan(text: str, cfg_path=None, per_theme=2, max_rows=14) -> list[dict]:
         t = themes[i]
         for _, n, p in sorted(items, key=lambda x: -x[0])[:per_theme]:
             d = direction(p, t.get("fixed"))
-            out.append({"theme": t["theme"], "segment": t["segment"], "text": analyst.third_person(p, 240), "signal": d.capitalize(),
+            out.append({"para": n, "theme": t["theme"], "segment": t["segment"], "text": analyst.third_person(p, 240), "signal": d.capitalize(),
                         "core": t["core"], "opp": t.get("opp", []), "note": t["note"], "score": len(DATA.findall(p))})
     out.sort(key=lambda r: -r["score"])
     return out[:max_rows]

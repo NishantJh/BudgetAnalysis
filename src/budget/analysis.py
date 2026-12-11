@@ -67,17 +67,47 @@ def borrowing_rows(detail):
     return yrs, kinds, [(a, b, c) for a, b, c in rows if b]
 
 
-def scorecard(year, parsed, detail, rev=None, extras=None):
-    """Bond-market read: [(factor, reading, signal)] and overall (label, score)."""
+def _f(x):
+    try:
+        return float(str(x).replace("%", "").replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def expectations(market):
+    """Consensus numbers typed in the app form: fiscal deficit % GDP, gross and net borrowing (Rs lakh crore)."""
+    m = market or {}
+    return {k: _f(m.get(f"Expected: {lab}")) for k, lab in (("fd", "Fiscal deficit % of GDP"), ("gross", "Gross borrowing Rs lakh cr"), ("net", "Net borrowing Rs lakh cr"))
+            if _f(m.get(f"Expected: {lab}")) is not None}
+
+
+def scorecard(year, parsed, detail, rev=None, extras=None, expect=None):
+    """Bond-market read. Returns (items, label, score). items = [(factor, reading, signal, basis)].
+    With consensus numbers the surprise items drive the label; without them the label is 'Unscored'."""
     it = parsed["items"]
     g = it.get("gdp", {})
     yrs, kinds, r = trend_rows(detail)
     out = []
+    expect = expect or {}
 
     def last(k, i=-1):
         x = r.get(k)
         return x[i] if x and len(x) >= 2 else None
     fd = it.get("fiscal_deficit", {})
+    surprise = []
+    if expect.get("fd") is not None and fd.get("be_next") and g.get("be_next"):
+        c = fd["be_next"] / g["be_next"] * 100
+        d = c - expect["fd"]
+        s_ = "positive" if d < -0.05 else "negative" if d > 0.05 else "neutral"
+        surprise.append(("Fiscal deficit vs consensus", f"{c:.1f}% of GDP against {expect['fd']:.1f}% expected ({d:+.2f} pp).", s_, "expectation"))
+    for key, lab, k in (("net", "Net borrowing vs consensus", "net_market_borrowings"), ("gross", "Gross borrowing vs consensus", "gross_market_borrowings")):
+        v = last(k)
+        if expect.get(key) is not None and v:
+            d = v / 1e5 - expect[key]
+            tol = 0.1 * expect[key]
+            s_ = "negative" if d > tol * 0.5 else "positive" if d < -tol * 0.5 else "neutral"
+            surprise.append((lab, f"Rs {v / 1e5:.2f} lakh cr against Rs {expect[key]:.2f} lakh cr expected ({d:+.2f}).", s_, "expectation"))
+    out.extend(surprise)
     if fd.get("be_next") and fd.get("re") and g.get("be_next") and g.get("re"):
         c, p = fd["be_next"] / g["be_next"] * 100, fd["re"] / g["re"] * 100
         s = "positive" if c < p - 0.05 else "negative" if c > p + 0.05 else "neutral"
@@ -120,8 +150,14 @@ def scorecard(year, parsed, detail, rev=None, extras=None):
     if rev:
         st = [x for x in rev["rows"] if x["verdict"] == "Stretch" and x["key"] in KEYS + ["net_tax_revenue"]]
         out.append(("Revenue assumptions", ("Stretch assumptions in " + ", ".join(x["label"].lower() for x in st) + " raise the risk of a shortfall and extra borrowing.") if st else "No tax head looks stretched, so slippage risk is limited.", "negative" if st else "positive"))
-    score = sum({"positive": 1, "negative": -1}.get(s, 0) for _, _, s in out)
-    label = "Supportive" if score >= 2 else "Cautious" if score <= -2 else "Neutral"
+    out = [t if len(t) == 4 else (*t, "last year") for t in out]
+    sign = {"positive": 1, "negative": -1}
+    if surprise:
+        score = sum(sign.get(t[2], 0) for t in surprise)
+        label = "Supportive" if score >= 1 else "Cautious" if score <= -1 else "Neutral"
+    else:
+        score = sum(sign.get(t[2], 0) for t in out)
+        label = "Unscored"
     return out, label, score
 
 
@@ -157,7 +193,9 @@ def revenue(year, detail, details):
             if cur[0] and details[y]["abstract"][k][0] and y - 1 in details and details[y - 1]["abstract"].get(k) and details[y - 1]["abstract"][k][0]:
                 grow.append(cur[0] / details[y - 1]["abstract"][k][0] - 1)
         hit = median(hits[-5:]) if hits else None
+        hit_n = len(hits[-5:])
         hg = median(grow[-5:]) if grow else None
+        hg_n = len(grow[-5:])
         if k == "disinvestment_misc_capital":
             verdict = "Stretch" if nx > re_ * 1.5 or (hit is not None and hit < 0.8 and nx > re_) else "Realistic"
         elif g_be is None:
@@ -170,10 +208,10 @@ def revenue(year, detail, details):
                 verdict = "Stretch"
         why = f"BE growth {g_be*100:+.1f}% vs nominal GDP {ng*100:.1f}%" + (f" (buoyancy {bu:.2f})" if bu is not None else "")
         if hg is not None:
-            why += f"; median actual growth of recent years {hg*100:.1f}%"
+            why += f"; median actual growth over the last {hg_n} years {hg*100:.1f}%"
         if hit is not None:
-            why += f"; actuals landed at {hit*100:.0f}% of BE on median"
-        rows.append({"key": k, "label": HEADS[k], "vals": v, "g_be": g_be, "g_re": g_re, "bu": bu, "hit": hit, "hist_g": hg, "verdict": verdict, "why": why + "."})
+            why += f"; actuals came in at {hit*100:.0f}% of BE (median of {hit_n} years)"
+        rows.append({"key": k, "label": HEADS[k], "vals": v, "g_be": g_be, "g_re": g_re, "bu": bu, "hit": hit, "hit_n": hit_n, "hist_g": hg, "verdict": verdict, "why": why + "."})
     return {"rows": rows, "ngdp": ng, "ngdp_prev": ngp}
 
 

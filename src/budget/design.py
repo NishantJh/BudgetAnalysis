@@ -136,7 +136,7 @@ def cover(doc, year, parsed):
     kpi_strip(doc, _tile_vals(parsed))
     _para_h(doc, "Inside this report")
     for line in ("Highlights and summary table", "Fiscal math and deficit quality", "Financing pattern, market borrowing and the bond market",
-                 "Bank treasuries and operations", "Revenue breakup and realism of assumptions", "Financial-market announcements and sector impact",
+                 "Revenue breakup and realism of assumptions", "Financial-market announcements and sector impact",
                  "Spending, ministries, schemes and subsidies", "Other announcements and tax changes"):
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(2); p.paragraph_format.left_indent = Inches(0.1)
@@ -278,3 +278,67 @@ def normalize(doc):
                     el.remove(k)
                 for k in keep:
                     el.append(k)
+
+
+TEXT_W = 504.0  # page width less margins, in points (8.5in - 2 x 0.75in)
+
+
+def polish(doc, skip=()):
+    """Professional-report finish: single spacing, justified body text, tables >= 10pt and fitted to the page width,
+    breathing room around tables."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    for name in ("Normal", "List Bullet", "Heading 1", "Heading 2", "Heading 3"):
+        try:
+            doc.styles[name].paragraph_format.line_spacing = 1.0
+        except KeyError:
+            pass
+    doc.styles["Normal"].paragraph_format.space_after = Pt(6)
+    doc.styles["List Bullet"].paragraph_format.space_after = Pt(3)
+    for p in doc.paragraphs:
+        p.paragraph_format.line_spacing = 1.0
+        if p.style.name in ("Normal", "List Bullet") and p.text.strip() and p.alignment is None and not p._p.xpath(".//w:drawing"):
+            p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    for t in doc.tables:
+        for row in t.rows:
+            for c in row.cells:
+                for p in c.paragraphs:
+                    p.paragraph_format.line_spacing = 1.0
+                    p.paragraph_format.space_before = p.paragraph_format.space_after = Pt(0)
+                    for r in p.runs:
+                        if r.font.size is not None and r.font.size < Pt(10):
+                            r.font.size = Pt(10)
+        tbl = t._tbl
+        pr = tbl.tblPr
+        fixed = pr.find(qn("w:tblLayout")) is not None and pr.find(qn("w:tblLayout")).get(qn("w:type")) == "fixed"
+        for old in pr.findall(qn("w:tblW")):
+            pr.remove(old)
+        w = OxmlElement("w:tblW")
+        if fixed:
+            grid = tbl.tblGrid.findall(qn("w:gridCol"))
+            tot = sum(int(g.get(qn("w:w"))) for g in grid) or 1
+            k = TEXT_W * 20 / tot
+            for g in grid:
+                g.set(qn("w:w"), str(int(int(g.get(qn("w:w"))) * k)))
+            for tc in tbl.iter(qn("w:tc")):
+                tcw = tc.find(qn("w:tcPr") + "/" + qn("w:tcW")) if tc.find(qn("w:tcPr")) is not None else None
+                if tcw is not None and tcw.get(qn("w:w")):
+                    tcw.set(qn("w:w"), str(int(int(tcw.get(qn("w:w"))) * k)))
+            w.set(qn("w:w"), str(int(TEXT_W * 20))); w.set(qn("w:type"), "dxa")
+        else:
+            w.set(qn("w:w"), "5000"); w.set(qn("w:type"), "pct")
+        pr.append(w)
+    # gaps: a paragraph after every table, and breathing room before the text that follows
+    body = doc.element.body
+    for el in list(body.iterchildren(qn("w:tbl"))):
+        nxt = el.getnext()
+        if nxt is None or nxt.tag == qn("w:tbl") or nxt.tag == qn("w:sectPr"):
+            sp = OxmlElement("w:p")
+            el.addnext(sp)
+            from docx.text.paragraph import Paragraph
+            pp = Paragraph(sp, doc._body)
+            pp.paragraph_format.space_after = Pt(4)
+        elif nxt.tag == qn("w:p"):
+            from docx.text.paragraph import Paragraph
+            pp = Paragraph(nxt, doc._body)
+            if pp.paragraph_format.space_before is None or pp.paragraph_format.space_before < Pt(6):
+                pp.paragraph_format.space_before = Pt(6)
