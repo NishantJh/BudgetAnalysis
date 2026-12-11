@@ -115,7 +115,7 @@ def callout(doc, title, text):
 
 
 def cover(doc, year, parsed):
-    lab = f"FY{year}-{(year + 1) % 100:02d}"
+    lab = f"FY{(year + 1) % 100:02d}"
     t = doc.add_table(rows=3, cols=1)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
     _fixed(t, [W])

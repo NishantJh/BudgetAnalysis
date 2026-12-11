@@ -115,7 +115,7 @@ def add_history_table(doc, by_year, keys=HIST_KEYS, last=12):
         return
     t = doc.add_table(rows=1, cols=len(yrs) + 1)
     t.style = "Table Grid"
-    for i, h in enumerate(["Rs lakh crore"] + [fy(y)[2:] for y in yrs]):
+    for i, h in enumerate(["Rs lakh crore"] + [fy(y) for y in yrs]):
         c = t.rows[0].cells[i]; c.text = ""
         r = c.paragraphs[0].add_run(h); r.bold = True; r.font.size = Pt(8); r.font.color.rgb = RGBColor(255, 255, 255)
         _shade(c, "1F3864")
@@ -222,7 +222,7 @@ def _header_footer(doc, year):
     for sec in doc.sections:
         hp_ = sec.header.paragraphs[0]
         hp_.text = ""
-        r = hp_.add_run(f"Union Budget Analysis   |   Budget {year}-{(year + 1) % 100:02d}")
+        r = hp_.add_run(f"Union Budget Analysis   |   Budget FY{(year + 1) % 100:02d}")
         r.font.size, r.font.color.rgb = Pt(9), NAVY
         r.bold = True
         _border_bottom(hp_, "C55A11", "12")

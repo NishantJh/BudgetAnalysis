@@ -41,9 +41,11 @@ def third_person(text: str, maxlen: int = 300) -> str:
         last = max(cut.rfind(". "), cut.rfind("; "))
         t = cut[: last + 1] if last > maxlen * 0.5 else cut.rsplit(" ", 1)[0]
     t = _tidy(t)
+    t = _FYLONG.sub(lambda m: f"FY{m.group(2)}", t)
     return t[:1].upper() + t[1:]
 
 
+_FYLONG = re.compile(r"\b(?:FY\s?)?(20\d\d)\s?[-\u2013]\s?(\d{2})\b")
 _VARIANTS = ["The Budget proposes to", "It is proposed to", "The Government plans to", "The Budget seeks to"]
 _FIRST = re.compile(r"\b(I|my|me)\b|Jai |move to\b")
 _TAIL = [

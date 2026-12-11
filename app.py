@@ -11,7 +11,7 @@ from budget import commentary, pipeline  # noqa: E402
 
 st.set_page_config(page_title="Union Budget Analysis", layout="centered")
 st.title("Union Budget Analysis")
-st.caption("Budget year = FY start. 2025 means FY2025-26 (Budget of 1 Feb 2025).")
+st.caption("Budget year = FY start. 2025 means FY26 (Budget of 1 Feb 2025).")
 
 with st.form("inputs"):
     st.subheader("Report inputs")

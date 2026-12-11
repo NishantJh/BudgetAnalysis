@@ -69,4 +69,4 @@ def test_bonds_section_lines():
     hits = [{"categories": ["sgb"], "line": "2.16 Interest on Sovereign Gold Bond Scheme 2015 1051.55 0 1051.55 1227.79 0 1227.79 1500 0 1500 2345.47 0 2345.47"}]
     RD.bonds_section(d, {"summary": {"sgb": {"hits": 1, "docs": ["eb_all"]}}, "hits": hits}, 2026)
     txt = "\n".join(p.text for p in d.paragraphs)
-    assert "Interest on Sovereign Gold Bond Scheme 2015: BE FY2026-27 Rs 2,345 crore" in txt
+    assert "Interest on Sovereign Gold Bond Scheme 2015: BE FY27 Rs 2,345 crore" in txt

@@ -6,7 +6,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt, RGBColor
 
 _LEAD = re.compile(r"^[\d.]+\s*")
-from . import charts
+from . import analyst, charts
 from .metrics import fy
 from .report import _shade, add_image
 
@@ -66,7 +66,7 @@ def borrowing(doc, year, detail):
                                       "Net market borrowings": rows_.get("net_market_borrowings", []),
                                       "Fiscal deficit": rows_.get("fiscal_deficit", [])},
                                 "Market borrowing vs fiscal deficit", kinds))
-    add_image(doc, charts.stacked([fy(y)[2:] for y in yrs],
+    add_image(doc, charts.stacked([fy(y) for y in yrs],
                                   {"Net market borrowings": rows_.get("net_market_borrowings", []),
                                    "Small savings (net)": rows_.get("small_savings_net", []),
                                    "Short-term (T-bills)": [max(x, 0) for x in rows_.get("short_term_borrowings", [])]},
@@ -75,7 +75,7 @@ def borrowing(doc, year, detail):
             ("switching", "  of which switching"), ("repayments", "Less repayments"),
             ("net_market_borrowings", "Net market borrowings"), ("short_term_borrowings", "Short-term borrowings (T-bills)"),
             ("small_savings_net", "Small savings (net)"), ("fiscal_deficit", "Fiscal deficit")]
-    heads = ["Rs crore"] + [fy(y)[2:] + (" " + k if k and k != "Actual" else "") for y, k in zip(yrs, kinds or [""] * len(yrs))]
+    heads = ["Rs crore"] + [fy(y) + (" " + k if k and k != "Actual" else "") for y, k in zip(yrs, kinds or [""] * len(yrs))]
     table(doc, heads, [[lab] + [_n(v) for v in rows_[k]] for k, lab in keys if k in rows_], size=7)
     note(doc, "Source: Receipt Budget, Annex 1. RE = revised estimate, BE = budget estimate.")
 
@@ -205,7 +205,7 @@ def bonds_section(doc, bonds, year=None):
             elif r4 and r4[0]:
                 text = f"{_LEAD.sub('', r4[0])}: Rs {r4[1][-1]:,.0f} crore"
             elif not any(ch.isdigit() for ch in line[-12:]) and len(line) > 60:
-                text = line[:300]
+                text = analyst.third_person(line, 260)
             else:
                 continue
             p = doc.add_paragraph(style="List Bullet")

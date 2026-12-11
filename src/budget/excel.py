@@ -18,6 +18,10 @@ NUMFMT = '#,##0;(#,##0);"-"'
 PCT = '0.0%;(0.0%);"-"'
 
 
+def _fy(y):
+    return f"FY{(y + 1) % 100:02d}"
+
+
 def label(key: str) -> str:
     return key.replace("_", " ").title()
 
@@ -57,8 +61,8 @@ def _widths(ws, first=44, rest=16, n=8):
 
 
 def add_year_sheet(wb, year: int, data: dict, unit: str):
-    ws = wb.create_sheet(f"FY{year}-{str(year + 1)[2:]}")
-    _title(ws, f"Budget at a Glance, FY{year}-{str(year + 1)[2:]}", unit)
+    ws = wb.create_sheet(_fy(year))
+    _title(ws, f"Budget at a Glance, {_fy(year)}", unit)
     _header(ws, 4, ["Item"] + [t for _, t in COLS])
     for r, (key, vals) in enumerate(data["items"].items(), 5):
         band = r % 2 == 0
@@ -79,7 +83,7 @@ def add_comparison(wb, parsed: dict, col: str, unit: str):
     title = dict(COLS)[col]
     _title(ws, f"Multi-year comparison ({title})", unit)
     n = len(years)
-    _header(ws, 4, ["Item"] + [f"FY{y}-{str(y + 1)[2:]}" for y in years] + [f"YoY {y}" for y in years[1:]])
+    _header(ws, 4, ["Item"] + [_fy(y) for y in years] + [f"YoY {y}" for y in years[1:]])
     keys = list(dict.fromkeys(k for y in years for k in parsed[y]["items"]))
     for r, key in enumerate(keys, 5):
         band = r % 2 == 0
@@ -104,10 +108,10 @@ def add_vs_prev(wb, parsed: dict, unit: str):
     for i, y in enumerate(years):
         c0 = 2 + i * 6
         ws.merge_cells(start_row=4, start_column=c0, end_row=4, end_column=c0 + 5)
-        t = ws.cell(row=4, column=c0, value=f"FY{y}-{str(y + 1)[2:]} vs FY{y - 1}-{str(y)[2:]}")
+        t = ws.cell(row=4, column=c0, value=f"{_fy(y)} vs {_fy(y - 1)}")
         t.font, t.fill = HDR, PatternFill("solid", fgColor=MID)
         t.alignment = Alignment(horizontal="center")
-        for j, h in enumerate([f"Actual FY{y - 2}-{str(y - 1)[2:]} (info)", "Prev BE", "Prev RE", "Current BE", "vs Prev BE %", "vs Prev RE %"]):
+        for j, h in enumerate([f"Actual {_fy(y - 2)} (info)", "Prev BE", "Prev RE", "Current BE", "vs Prev BE %", "vs Prev RE %"]):
             c = ws.cell(row=5, column=c0 + j, value=h)
             c.font, c.border = HDR, BOX
             c.fill = PatternFill("solid", fgColor=NAVY)
@@ -133,7 +137,7 @@ def build_workbook(parsed: dict, col: str = "be_next", unit: str = "Rs crore (as
     ws.title = "Cover"
     _title(ws, "Union Budget Analysis", "Source: indiabudget.gov.in, Budget at a Glance")
     ws["A4"] = "Years covered"
-    ws["B4"] = ", ".join(f"FY{y}-{str(y + 1)[2:]}" for y in sorted(parsed))
+    ws["B4"] = ", ".join(_fy(y) for y in sorted(parsed))
     ws["A5"] = "Figures"
     ws["B5"] = unit
     for a in ("A4", "A5"):
