@@ -110,19 +110,27 @@ if submitted:
                                data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None,
                                store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else ""))
         except Exception as e:
-            st.error(f"Failed: {e}")
+            st.session_state.pop("res", None)
+            st.error(f"Failed: {type(e).__name__}: {e}")
             st.stop()
     st.session_state["res"] = res
+    st.session_state["res_year"] = year
 
 res = st.session_state.get("res")
 if res:
-    dg = res.get("diagnostics", {})
-    with st.expander("Run notes (not in the report)"):
-        st.write("Items not found in source:", ", ".join(dg.get("missing", [])) or "none")
-        st.write("Numbers to verify in commentary:", ", ".join(dg.get("number_checks", [])) or "none")
-        st.write("Data checks:", "; ".join(dg.get("quality", [])) or "none")
-        st.write("Sections without commentary:", ", ".join(dg.get("sections_without_commentary", [])) or "none")
-    st.download_button("Download Word report", res["docx"], f"budget_{year}.docx",
-                       "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-    st.download_button("Download Excel", res["xlsx"], f"budget_{year}.xlsx",
-                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    ry = st.session_state.get("res_year", year)
+    st.success("Report ready.")
+    st.download_button("Download Word report", res["docx"], f"budget_{ry}.docx",
+                       "application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_docx")
+    st.download_button("Download Excel", res["xlsx"], f"budget_{ry}.xlsx",
+                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_xlsx")
+    try:
+        dg = res.get("diagnostics", {})
+        j = lambda k: ", ".join(str(x) for x in dg.get(k, [])) or "none"
+        with st.expander("Run notes (not in the report)"):
+            st.write("Items not found in source:", j("missing"))
+            st.write("Numbers to verify in commentary:", j("number_checks"))
+            st.write("Data checks:", j("quality"))
+            st.write("Sections without commentary:", j("sections_without_commentary"))
+    except Exception as e:
+        st.caption(f"Run notes unavailable: {e}")
