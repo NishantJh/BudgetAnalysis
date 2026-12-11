@@ -69,10 +69,12 @@ def _fixed(t, widths):
             c.width = Pt(w)
 
 
-def add_table(doc, parsed, year, keys, gdp_rows=False):
+def add_table(doc, parsed, year, keys, gdp_rows=False, title=None):
     rs = rows(parsed, keys)
     if not rs:
         return
+    if title:
+        design.exhibit(doc, title)
     C, P = fy(year), fy(year - 1)
     hdr = ["Rs crore", f"Actual-{fy(year-2)}", f"BE-{P}", f"RE-{P}", f"BE-{C}", f"BE-{C} over BE-{P}", f"BE-{C} over RE-{P}"]
     t = doc.add_table(rows=1, cols=len(hdr))
@@ -102,8 +104,7 @@ def add_table(doc, parsed, year, keys, gdp_rows=False):
                 run = gc[i].paragraphs[0].add_run(v); run.font.size = Pt(10); run.italic = True; run.font.color.rgb = ORANGE
                 gc[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _fixed(t, [120, 56, 56, 56, 56, 80, 80])
-    note_ = doc.add_paragraph(); r = note_.add_run("Actual column is shown for information." + (" Shares of GDP use the nominal GDP in the Budget at a Glance." if g else ""))
-    r.italic = True; r.font.size = Pt(9)
+    design.source(doc, "Source: Union Budget, Budget at a Glance. Actual column is for reference." + (" Shares of GDP use the nominal GDP in the Budget." if g else ""))
 
 
 def add_text(doc, text):
@@ -134,11 +135,13 @@ RATIOS = [("Capex share of expenditure", "capital_expenditure", "total_expenditu
           ("Fiscal deficit share of expenditure", "fiscal_deficit", "total_expenditure")]
 
 
-def add_history_table(doc, by_year, keys=HIST_KEYS, last=8):
+def add_history_table(doc, by_year, keys=HIST_KEYS, last=8, title=None):
     ser = {k: S.build(by_year, k) for k in keys}
     yrs = sorted({y for s_ in ser.values() for y in s_})[-last:]
     if len(yrs) < 3:
         return
+    if title:
+        design.exhibit(doc, title)
     kind = {y: next((v[1] for s_ in ser.values() for yy, v in s_.items() if yy == y), "A") for y in yrs}
     t = doc.add_table(rows=1, cols=len(yrs) + 1)
     t.style = "Table Grid"
@@ -157,8 +160,7 @@ def add_history_table(doc, by_year, keys=HIST_KEYS, last=8):
             run = cells[i].paragraphs[0].add_run("" if v is None else f"{v[0]/1e5:,.2f}"); run.font.size = Pt(10)
             cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _fixed(t, [118] + [48.25] * len(yrs))
-    p = doc.add_paragraph(); r = p.add_run("Blank = not in downloaded years. No suffix = actual; RE = revised estimate; BE = budget estimate.")
-    r.italic = True; r.font.size = Pt(9)
+    design.source(doc, "Source: Union Budget documents. No suffix = actual; RE = revised estimate; BE = budget estimate; blank = year not loaded.")
 
 
 ORANGE = RGBColor(0xC5, 0x5A, 0x11)
@@ -179,7 +181,7 @@ def add_highlights(doc, hl, seen=frozenset()):
     """Speech highlights not already covered elsewhere (fiscal statements and market proposals have their own sections)."""
     if not hl:
         return
-    doc.add_heading("Budget highlights (from the Budget Speech)", 1)
+    doc.add_heading("Other announcements in the Speech", 1)
     done = set()
     for key, title in (("announcements", "Key announcements and schemes"),
                        ("direct_tax", "Direct tax proposals"), ("indirect_tax", "Indirect tax (customs, GST, excise) proposals")):
@@ -268,6 +270,11 @@ def _header_footer(doc, year):
         r2 = fp.add_run()
         r2.font.size, r2.font.color.rgb = Pt(8), grey
         _field(r2, "PAGE")
+        r3 = fp.add_run(" of ")
+        r3.font.size, r3.font.color.rgb = Pt(8), grey
+        r4 = fp.add_run()
+        r4.font.size, r4.font.color.rgb = Pt(8), grey
+        _field(r4, "NUMPAGES")
 
 
 def GDP_RATIOS(by_year):
@@ -316,7 +323,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     rm.revenue(doc, year, parsed, detail, rev, secs, by_year)
     if not rev:
         doc.add_heading("Receipts", 1)
-        add_table(doc, parsed, year, SECTIONS["receipts"])
+        add_table(doc, parsed, year, SECTIONS["receipts"], title="Receipts at a glance")
         add_image(doc, charts.long_series(by_year, ["tax_revenue_net", "non_tax_revenue", "revenue_receipts"], "Receipts as % of GDP"))
     # 2. markets and sectors
     rm.announcements(doc, year, market_rows or [], label, score)
@@ -326,11 +333,12 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     # 3. spending
     gdp = parsed["items"].get("gdp") or None
     doc.add_heading("Spending", 1)
-    add_table(doc, parsed, year, SECTIONS["spending"], gdp_rows=bool(gdp))
+    rm.spending_intro(doc, year, parsed)
+    add_table(doc, parsed, year, SECTIONS["spending"], gdp_rows=bool(gdp), title="Expenditure at a glance")
     add_image(doc, charts.long_series(by_year, ["total_expenditure", "revenue_expenditure", "capital_expenditure", "interest_payments"], "Expenditure as % of GDP"))
     if secs.get("spending"):
         add_text(doc, secs["spending"])
-    add_history_table(doc, by_year)
+    add_history_table(doc, by_year, title="Deficit and expenditure, eight-year history")
     rd.spending_mix(doc, year, detail, gdp)
     rd.ministries(doc, year, detail, gdp=gdp)
     rd.schemes(doc, year, detail)

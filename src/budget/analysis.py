@@ -206,12 +206,13 @@ def revenue(year, detail, details):
             verdict = "Stretch" if g_be > hi else "Conservative" if g_be < lo else "Realistic"
             if verdict == "Realistic" and hit is not None and hit < 0.96 and bu and bu > 1.0:
                 verdict = "Stretch"
-        why = f"BE growth {g_be*100:+.1f}% vs nominal GDP {ng*100:.1f}%" + (f" (buoyancy {bu:.2f})" if bu is not None else "")
-        if hg is not None:
-            why += f"; median actual growth over the last {hg_n} years {hg*100:.1f}%"
-        if hit is not None:
-            why += f"; actuals came in at {hit*100:.0f}% of BE (median of {hit_n} years)"
-        rows.append({"key": k, "label": HEADS[k], "vals": v, "g_be": g_be, "g_re": g_re, "bu": bu, "hit": hit, "hit_n": hit_n, "hist_g": hg, "verdict": verdict, "why": why + "."})
+        why = f"Budgeted growth of {g_be * 100:.1f}% compares with nominal GDP growth of {ng * 100:.1f}%" + (f" (buoyancy {bu:.2f})." if bu is not None else ".")
+        if hg is not None and hit is not None:
+            why += (f" Over the last {hg_n} years collections grew a median {hg * 100:.1f}% a year and came in at {hit * 100:.0f}% of the Budget Estimate"
+                    f" (median of {hit_n} years).")
+        elif hg is not None:
+            why += f" Collections grew a median {hg * 100:.1f}% a year over the last {hg_n} years."
+        rows.append({"key": k, "label": HEADS[k], "vals": v, "g_be": g_be, "g_re": g_re, "bu": bu, "hit": hit, "hit_n": hit_n, "hist_g": hg, "verdict": verdict, "why": why})
     return {"rows": rows, "ngdp": ng, "ngdp_prev": ngp}
 
 

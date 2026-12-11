@@ -4,15 +4,16 @@ import re
 from docx.shared import Pt, RGBColor
 
 ORANGE = RGBColor(0xC5, 0x5A, 0x11)
-GREEN, RED, AMBER, GREY = RGBColor(0x2E, 0x7D, 0x32), RGBColor(0xC0, 0x00, 0x00), RGBColor(0xB2, 0x6B, 0x00), RGBColor(0x59, 0x59, 0x59)
+NAVY, BLUE, GREY = RGBColor(0x1F, 0x38, 0x64), RGBColor(0x2E, 0x75, 0xB6), RGBColor(0x59, 0x59, 0x59)
 UNIT = r"(?:\s?(?:lakh crore|lakh cr|crore|cr|billion|trillion|million|bn|mn|bps|basis points|percent|per cent|%))"
 DATA = re.compile(
     r"(?:(?-i:Rs)\.?\s?|₹\s?|USD\s?|\$)\d[\d,]*(?:\.\d+)?" + UNIT + "?"
     r"|\d[\d,]*(?:\.\d+)?" + UNIT + r"(?!\w)"
     r"|\d{1,2}(?:st|nd|rd|th)? (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4}"
     r"|\b(?:FY|BE|RE)\s?\d{2}\b(?=[^.]{0,3}\d)" , re.I)
-SIGNAL = {"positive": GREEN, "supportive": GREEN, "benefit": GREEN, "negative": RED, "cautious": RED, "adverse": RED,
-          "mixed": AMBER, "neutral": GREY, "watch": AMBER, "stretch": RED, "realistic": GREEN, "conservative": AMBER}
+SIGNAL = {"positive": NAVY, "supportive": NAVY, "benefit": NAVY, "realistic": NAVY,
+          "negative": ORANGE, "cautious": ORANGE, "adverse": ORANGE, "stretch": ORANGE,
+          "mixed": BLUE, "watch": BLUE, "conservative": BLUE, "neutral": GREY}
 
 
 def split(text: str) -> list[tuple[str, bool]]:

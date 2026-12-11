@@ -44,7 +44,8 @@ def scan(text: str, cfg_path=None, per_theme=2, max_rows=14) -> list[dict]:
         for _, n, p in sorted(items, key=lambda x: -x[0])[:per_theme]:
             d = direction(p, t.get("fixed"))
             out.append({"para": n, "theme": t["theme"], "segment": t["segment"], "text": analyst.third_person(p, 240), "signal": d.capitalize(),
-                        "core": t["core"], "opp": t.get("opp", []), "note": t["note"], "score": len(DATA.findall(p))})
+                        "core": t["core"], "opp": t.get("opp", []), "note": t["note"],
+                        "why": {"Positive": t.get("up_why", ""), "Negative": t.get("dn_why", "")}.get(d.capitalize(), "Direction depends on the final rules") or t["note"], "score": len(DATA.findall(p))})
     out.sort(key=lambda r: -r["score"])
     return out[:max_rows]
 
@@ -53,7 +54,7 @@ def names_for(row) -> tuple[str, str]:
     """(likely to benefit, likely to be hurt) as comma strings."""
     core, opp = ", ".join(row["core"][:5]), ", ".join(row["opp"][:4])
     if row["signal"] == "Positive":
-        return core, opp or "None obvious"
+        return core, opp or "-"
     if row["signal"] == "Negative":
-        return opp or "None obvious", core
+        return opp or "-", core
     return "Depends on final rules", core

@@ -88,9 +88,14 @@ def _ser_xml(i, name, vals, color, ch, n, line):
                   f'{_txpr(900, color, True)}<c:dLblPos val="r"/>{_dlbl_flags(1)}</c:dLbl>'
                   f'<c:spPr><a:noFill/><a:ln><a:noFill/></a:ln></c:spPr>{_flags0()}</c:dLbls>')
     if line:
-        sp = f'<c:spPr><a:ln w="28575" cap="rnd">{_fill(color)}<a:round/></a:ln></c:spPr>'
-        mk = f'<c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr>{_fill(color)}<a:ln><a:noFill/></a:ln></c:spPr></c:marker>'
-        return f'<c:ser><c:idx val="{i}"/><c:order val="{i}"/>{tx}{sp}{mk}{dl}{cat}{val}<c:smooth val="0"/></c:ser>'
+        sp = f'<c:spPr><a:ln w="15875" cap="rnd">{_fill(color)}<a:round/></a:ln></c:spPr>'
+        mk = '<c:marker><c:symbol val="none"/></c:marker>'
+        last = max((k for k, v in enumerate(vals) if v is not None), default=None)
+        dpt = ""
+        if last is not None:
+            dpt = (f'<c:dPt><c:idx val="{last}"/><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr>{_fill(color)}<a:ln><a:noFill/></a:ln></c:spPr></c:marker>'
+                   f'<c:bubble3D val="0"/></c:dPt>')
+        return f'<c:ser><c:idx val="{i}"/><c:order val="{i}"/>{tx}{sp}{mk}{dpt}{dl}{cat}{val}<c:smooth val="0"/></c:ser>'
     sp = f'<c:spPr>{_fill(color)}<a:ln><a:noFill/></a:ln></c:spPr>'
     dpt = ""
     if ch.pcolors and len(ch.series) == 1:
@@ -177,12 +182,8 @@ def insert(doc, ch: Chart, width_in=6.9):
     cpart._blob = chart_xml(ch, rid_x).encode("utf-8")
     rid = doc.part.relate_to(cpart, RT.CHART)
     if ch.title:
-        cap = doc.add_paragraph()
-        cap.alignment = WD_ALIGN_PARAGRAPH.LEFT
-        cap.paragraph_format.space_before, cap.paragraph_format.space_after = Pt(10), Pt(2)
-        cap.paragraph_format.keep_with_next = True
-        r = cap.add_run(ch.title)
-        r.bold, r.font.size, r.font.color.rgb = True, Pt(10.5), RGBColor(0x1F, 0x38, 0x64)
+        from .design import exhibit
+        exhibit(doc, ch.title)
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(0), Pt(10)
@@ -198,8 +199,5 @@ def insert(doc, ch: Chart, width_in=6.9):
         '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart">'
         f'<c:chart r:id="{rid}"/></a:graphicData></a:graphic></wp:inline></w:drawing>')
     p.add_run()._r.append(drawing)
-    if ch.note:
-        n_ = doc.add_paragraph()
-        n_.paragraph_format.space_after = Pt(8)
-        rr = n_.add_run(ch.note)
-        rr.italic, rr.font.size = True, Pt(9)
+    from .design import source
+    source(doc, ch.note or "Source: Union Budget documents.")

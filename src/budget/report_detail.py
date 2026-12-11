@@ -8,7 +8,7 @@ from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
 
 _LEAD = re.compile(r"^[\d.]+\s*")
-from . import analyst, charts
+from . import analyst, charts, design
 from .metrics import fy
 from .report import _shade, add_image
 
@@ -23,7 +23,9 @@ def _hdr(t, heads, size=10):
         _shade(c, "1F3864")
 
 
-def table(doc, heads, rows_, size=10, widths=None):
+def table(doc, heads, rows_, size=10, widths=None, title=None, src=None):
+    if title:
+        design.exhibit(doc, title)
     t = doc.add_table(rows=1, cols=len(heads))
     t.style, t.alignment = "Table Grid", WD_TABLE_ALIGNMENT.CENTER
     _hdr(t, heads, size)
@@ -35,8 +37,6 @@ def table(doc, heads, rows_, size=10, widths=None):
             run.font.size = Pt(size)
             if i:
                 cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
-            if n % 2:
-                _shade(cells[i], "DDEBF7")
     ncol = len(heads)
     first = widths[0] if widths else (150 if ncol >= 5 else 240)
     ws = widths or [first] + [(504 - first) / (ncol - 1)] * (ncol - 1)
@@ -49,6 +49,8 @@ def table(doc, heads, rows_, size=10, widths=None):
     for row in t.rows:
         for c, w in zip(row.cells, ws):
             c.width = Pt(w)
+    if src:
+        design.source(doc, src)
     return t
 
 
@@ -65,8 +67,7 @@ def _cols(year):
 
 
 def note(doc, text):
-    r = doc.add_paragraph().add_run(text)
-    r.italic, r.font.size = True, Pt(9)
+    design.source(doc, text)
 
 
 def borrowing(doc, year, detail):
@@ -90,7 +91,7 @@ def borrowing(doc, year, detail):
             ("net_market_borrowings", "Net market borrowings"), ("short_term_borrowings", "Short-term borrowings (T-bills)"),
             ("small_savings_net", "Small savings (net)"), ("fiscal_deficit", "Fiscal deficit")]
     heads = ["Rs crore"] + [fy(y) + (" " + k if k and k != "Actual" else "") for y, k in zip(yrs, kinds or [""] * len(yrs))]
-    table(doc, heads, [[lab] + [_n(v) for v in rows_[k]] for k, lab in keys if k in rows_])
+    table(doc, heads, [[lab] + [_n(v) for v in rows_[k]] for k, lab in keys if k in rows_], title="Financing of the fiscal deficit")
     note(doc, "Source: Receipt Budget, Annex 1. RE = revised estimate, BE = budget estimate.")
 
 
@@ -108,13 +109,13 @@ def tax_mix(doc, year, detail):
         if k in ab:
             v = ab[k]
             rows_.append([lab] + [_n(x) for x in v] + [_g(v[3], v[2])])
-    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"], rows_)
+    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"], rows_, title="Gross tax revenue by source")
     nt = [(k, lab) for k, lab in (("dividends_profits", "Dividends and profits"), ("interest_receipts", "Interest receipts"),
                                   ("disinvestment_misc_capital", "Disinvestment / misc. capital receipts")) if k in ab]
     if nt:
         doc.add_paragraph()
         table(doc, ["Non-tax and capital items"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"],
-              [[lab] + [_n(x) for x in ab[k]] + [_g(ab[k][3], ab[k][2])] for k, lab in nt])
+              [[lab] + [_n(x) for x in ab[k]] + [_g(ab[k][3], ab[k][2])] for k, lab in nt], title="Non-tax and capital receipts")
     note(doc, "Source: Receipt Budget, Abstract of Receipts.")
 
 
@@ -139,7 +140,7 @@ def spending_mix(doc, year, detail, gdp=None):
             rows_.append([lab] + [_n(v[c]) for c in cols] + [_g(v["be_next"], v["re"]), share])
             if gdp:
                 rows_.append(["   as % of GDP"] + [f"{v[c] / gdp[c] * 100:.2f}%" if gdp.get(c) and v.get(c) is not None else "" for c in cols] + ["", ""])
-    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}", "Share of BE"], rows_)
+    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}", "Share of BE"], rows_, title="Expenditure by type")
     cap = s.get("total_through_budget_capital")
     if cap:
         note(doc, "Capital part of total expenditure: " + ", ".join(f"{h} {_n(cap[c])}" for h, c in zip(_cols(year), cols)))
@@ -156,7 +157,7 @@ def ministries(doc, year, detail, n=15, gdp=None):
     gb = (gdp or {}).get("be_next")
     table(doc, ["Ministry / department"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"] + ([f"BE-{fy(year)}, % of GDP"] if gb else []),
           [[x["name"][:50]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] + ([f"{x['be_next'] / gb * 100:.2f}%"] if gb else [])
-           for x in m[:n]])
+           for x in m[:n]], title="Ministry allocations, Rs crore")
     movers = sorted([x for x in m if x["re"] and x["re"] > 2000], key=lambda x: x["be_next"] / x["re"])
     if movers:
         up, down = movers[-3:][::-1], movers[:3]
@@ -174,7 +175,7 @@ def schemes(doc, year, detail, n=12):
             continue
         doc.add_heading(title, 2)
         table(doc, ["Scheme"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"],
-              [[x["name"][:60]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] for x in sc[:n]])
+              [[x["name"][:60]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] for x in sc[:n]], title=title)
         note(doc, f"Source: Expenditure Profile, {src}.")
 
 
@@ -190,7 +191,7 @@ def subsidies(doc, year, detail):
     t = s.get("total")
     if t:
         rows_.append(["Grand total"] + [_n(t[c]) for c in cols] + [_g(t["be_next"], t["re"])])
-    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"], rows_)
+    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"], rows_, title="Subsidy bill, Rs crore")
     note(doc, "Source: Expenditure Profile, Statement 7.")
 
 

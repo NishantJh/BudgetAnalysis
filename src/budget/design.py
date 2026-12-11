@@ -163,30 +163,55 @@ def section_kpis(doc, parsed, keys, names):
 
 
 def style_headings(doc):
-    """H1 = navy bar with white text. H2 = blue text with orange left rule. H3 orange."""
+    """H1 = navy, bold, thin orange rule. H2 = blue bold. H3 = orange bold. No solid bars."""
     st = doc.styles
     h1 = st["Heading 1"]
-    h1.font.color.rgb = WHITE; h1.font.size = Pt(16)
+    h1.font.color.rgb = RGBColor(0x1F, 0x38, 0x64); h1.font.size = Pt(18); h1.font.bold = True
     pPr = h1.element.get_or_add_pPr()
-    for old in pPr.findall(qn("w:pBdr")):
+    for old in pPr.findall(qn("w:pBdr")) + pPr.findall(qn("w:shd")):
         pPr.remove(old)
-    shd = OxmlElement("w:shd"); shd.set(qn("w:val"), "clear"); shd.set(qn("w:color"), "auto"); shd.set(qn("w:fill"), NAVY)
     pb = OxmlElement("w:pBdr")
-    for e, sz, col in (("left", "36", ORANGE_HEX), ("top", "4", NAVY), ("bottom", "4", NAVY)):
-        el = OxmlElement(f"w:{e}"); el.set(qn("w:val"), "single"); el.set(qn("w:sz"), sz)
-        el.set(qn("w:space"), "5"); el.set(qn("w:color"), col); pb.append(el)
-    pPr.append(pb); pPr.append(shd)
-    h1.paragraph_format.left_indent = Inches(0.12)
-    h1.paragraph_format.space_before, h1.paragraph_format.space_after = Pt(22), Pt(10)
+    el = OxmlElement("w:bottom"); el.set(qn("w:val"), "single"); el.set(qn("w:sz"), "8"); el.set(qn("w:space"), "3"); el.set(qn("w:color"), ORANGE_HEX)
+    pb.append(el); pPr.append(pb)
+    h1.paragraph_format.left_indent = Inches(0)
+    h1.paragraph_format.space_before, h1.paragraph_format.space_after = Pt(24), Pt(8)
     h1.paragraph_format.keep_with_next = True
     h2 = st["Heading 2"]
-    h2.font.size = Pt(13); h2.font.color.rgb = RGBColor(0x2E, 0x75, 0xB6)
+    h2.font.size = Pt(13); h2.font.bold = True; h2.font.color.rgb = RGBColor(0x2E, 0x75, 0xB6)
     p2 = h2.element.get_or_add_pPr()
-    pb = OxmlElement("w:pBdr")
-    el = OxmlElement("w:bottom"); el.set(qn("w:val"), "single"); el.set(qn("w:sz"), "6"); el.set(qn("w:space"), "2"); el.set(qn("w:color"), "9DC3E6")
-    pb.append(el); p2.append(pb)
-    h2.paragraph_format.space_before, h2.paragraph_format.space_after = Pt(14), Pt(5)
+    for old in p2.findall(qn("w:pBdr")):
+        p2.remove(old)
+    h2.paragraph_format.space_before, h2.paragraph_format.space_after = Pt(14), Pt(4)
     h2.paragraph_format.keep_with_next = True
+    h3 = st["Heading 3"]
+    h3.font.size = Pt(11.5); h3.font.bold = True; h3.font.color.rgb = RGBColor(0xC5, 0x5A, 0x11)
+    h3.paragraph_format.space_before, h3.paragraph_format.space_after = Pt(10), Pt(3)
+    h3.paragraph_format.keep_with_next = True
+
+
+def exhibit(doc, title):
+    """'Exhibit n: title' caption above a table or chart."""
+    n = getattr(doc, "_exh", 0) + 1
+    doc._exh = n
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(12), Pt(3)
+    p.paragraph_format.keep_with_next = True
+    r = p.add_run(f"Exhibit {n}: ")
+    r.bold, r.font.size, r.font.color.rgb = True, Pt(10.5), RGBColor(0xC5, 0x5A, 0x11)
+    r = p.add_run(title)
+    r.bold, r.font.size, r.font.color.rgb = True, Pt(10.5), RGBColor(0x1F, 0x38, 0x64)
+    return n
+
+
+def source(doc, text="Source: Union Budget documents."):
+    """Small grey source / notes line under an exhibit."""
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(2), Pt(10)
+    r = p.add_run(text)
+    r.font.size, r.font.color.rgb = Pt(8.5), RGBColor(0x59, 0x59, 0x59)
+    return p
 
 
 def restyle_tables(doc, skip=()):
@@ -298,8 +323,20 @@ def polish(doc, skip=()):
         p.paragraph_format.line_spacing = 1.0
         if p.style.name in ("Normal", "List Bullet") and p.text.strip() and p.alignment is None and not p._p.xpath(".//w:drawing"):
             p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    import re as _re
+    TOTAL = _re.compile(r"^\s*(?:\d+\.\s*)?(total|grand total)\b", _re.I)
     for t in doc.tables:
-        for row in t.rows:
+        for ri, row in enumerate(t.rows):
+            trPr = row._tr.get_or_add_trPr()
+            if trPr.find(qn("w:cantSplit")) is None:
+                trPr.append(OxmlElement("w:cantSplit"))
+            if ri == 0 and trPr.find(qn("w:tblHeader")) is None and len(t.rows) > 3:
+                trPr.append(OxmlElement("w:tblHeader"))
+            if ri and row.cells and TOTAL.match(row.cells[0].text or ""):
+                for c in row.cells:
+                    for p in c.paragraphs:
+                        for r in p.runs:
+                            r.bold = True
             for c in row.cells:
                 for p in c.paragraphs:
                     p.paragraph_format.line_spacing = 1.0

@@ -4,7 +4,7 @@ from .nchart import Chart
 
 NAVY, MID, LIGHT, PALE = "1F3864", "2E75B6", "9DC3E6", "DDEBF7"
 ORANGE, PEACH = "C55A11", "F4B183"
-GREEN, RED, AMBER, GREY = "2E7D32", "C00000", "B26B00", "7F7F7F"
+GREEN, RED, AMBER, GREY = NAVY, ORANGE, MID, "A6A6A6"  # positive / negative / in-between / n.a. in the two-colour scheme
 SHADES = [NAVY, MID, LIGHT, ORANGE, PEACH, "7F9FBF", "5B9BD5"]
 CMP = ["BDD7EE", LIGHT, MID, ORANGE]
 
