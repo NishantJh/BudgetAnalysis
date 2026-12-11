@@ -79,7 +79,7 @@ def headline(doc, text):
     p.paragraph_format.keep_with_next = True
     r = p.add_run(text)
     r.bold, r.font.size, r.font.color.rgb = True, Pt(10.5), RGBColor(0xC5, 0x5A, 0x11)
-    design.setfont(r, "Georgia")
+    design.setfont(r, "Arial")
 
 
 def lcf(s):

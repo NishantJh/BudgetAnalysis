@@ -1,4 +1,4 @@
-"""Export parsed Budget data to a formatted .xlsx (blue theme, Calibri)."""
+"""Export parsed Budget data to a formatted .xlsx (blue theme, Arial)."""
 import json
 import sys
 from pathlib import Path
@@ -10,8 +10,8 @@ from openpyxl.utils import get_column_letter
 ROOT = Path(__file__).resolve().parents[2]
 COLS = [("actual", "Actual"), ("be", "BE"), ("re", "RE"), ("be_next", "BE (next)")]
 NAVY, MID, LIGHT = "1F3864", "2E75B6", "DDEBF7"
-HDR = Font(name="Calibri", size=12, bold=True, color="FFFFFF")
-BODY = Font(name="Calibri", size=12)
+HDR = Font(name="Arial", size=12, bold=True, color="FFFFFF")
+BODY = Font(name="Arial", size=12)
 THIN = Side(style="thin", color="9DC3E6")
 BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 NUMFMT = '#,##0;(#,##0);"-"'
@@ -36,15 +36,15 @@ def _header(ws, row, titles, fill=NAVY):
 
 def _title(ws, text, sub):
     ws["A1"] = text
-    ws["A1"].font = Font(name="Calibri", size=16, bold=True, color=NAVY)
+    ws["A1"].font = Font(name="Arial", size=16, bold=True, color=NAVY)
     ws["A2"] = sub
-    ws["A2"].font = Font(name="Calibri", size=12, italic=True, color=MID)
+    ws["A2"].font = Font(name="Arial", size=12, italic=True, color=MID)
     ws.sheet_view.showGridLines = False
 
 
 def _body(ws, r, c, v, fmt=None, bold=False, band=False):
     cell = ws.cell(row=r, column=c, value=v)
-    cell.font = Font(name="Calibri", size=12, bold=bold)
+    cell.font = Font(name="Arial", size=12, bold=bold)
     cell.border = BOX
     if fmt:
         cell.number_format = fmt
@@ -71,7 +71,7 @@ def add_year_sheet(wb, year: int, data: dict, unit: str):
             _body(ws, r, c, vals.get(k), NUMFMT, band=band)
     if data.get("missing"):
         ws.cell(row=6 + len(data["items"]), column=1,
-                value="Not found in source: " + ", ".join(label(m) for m in data["missing"])).font = Font(name="Calibri", size=11, italic=True)
+                value="Not found in source: " + ", ".join(label(m) for m in data["missing"])).font = Font(name="Arial", size=11, italic=True)
     ws.freeze_panes = "B5"
     _widths(ws, n=5)
 
@@ -176,7 +176,7 @@ def build_workbook(parsed: dict, col: str = "be_next", unit: str = "Rs crore (as
     ws["A5"] = "Figures"
     ws["B5"] = unit
     for a in ("A4", "A5"):
-        ws[a].font = Font(name="Calibri", size=12, bold=True, color=NAVY)
+        ws[a].font = Font(name="Arial", size=12, bold=True, color=NAVY)
     for b in ("B4", "B5"):
         ws[b].font = BODY
     ws.column_dimensions["A"].width = 24
