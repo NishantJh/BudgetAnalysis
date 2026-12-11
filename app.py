@@ -7,9 +7,43 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
-from budget import commentary, llm, pipeline  # noqa: E402
+from budget import auth, commentary, llm, pipeline  # noqa: E402
 
 st.set_page_config(page_title="Union Budget Analysis", layout="centered")
+
+
+def _secret(name, default=""):
+    try:
+        return st.secrets[name]
+    except Exception:
+        return os.environ.get(name, default)
+
+
+def _gate() -> str:
+    """Login + allowlist. Returns 'owner' or 'user'; stops the app otherwise. Fails closed."""
+    if os.environ.get("BUDGET_LOCAL") == "1":  # local dev only
+        return "owner"
+    owner, allowed = _secret("OWNER_EMAIL"), _secret("ALLOWED_EMAILS")
+    if not owner:
+        st.error("App not configured: set OWNER_EMAIL and ALLOWED_EMAILS in Secrets (see DEPLOY.md).")
+        st.stop()
+    if not getattr(st.user, "is_logged_in", False):
+        st.title("Union Budget Analysis")
+        st.write("Sign in with an authorised account.")
+        st.button("Sign in", on_click=st.login, type="primary")
+        st.stop()
+    r = auth.role(getattr(st.user, "email", None), owner, allowed)
+    if r == "denied":
+        st.error("This account is not authorised. Ask the owner to add your email.")
+        st.button("Sign out", on_click=st.logout)
+        st.stop()
+    return r
+
+
+ROLE = _gate()
+if getattr(st.user, "is_logged_in", False):
+    st.sidebar.write(f"{st.user.email} ({ROLE})")
+    st.sidebar.button("Sign out", on_click=st.logout)
 st.title("Union Budget Analysis")
 st.caption("Budget year = FY start. 2025 means FY26 (Budget of 1 Feb 2025).")
 
@@ -41,16 +75,15 @@ market = {k: v for k, v in {"10Y G-sec yield %": g10, "USD/INR": usd, "Nifty 50"
                             "Expected: Net borrowing Rs lakh cr": enb}.items() if v.strip()}
 
 with st.expander("Settings"):
+    # Only the owner may use keys stored in Secrets/env. Others enter their own (session only, never saved).
     def _get(name):
-        try:
-            return st.secrets[name]
-        except Exception:
-            return os.environ.get(name, "")
+        return _secret(name) if ROLE == "owner" else ""
     det, key = llm.detect(_get)
     names = list(llm.PROVIDERS)
     provider = st.selectbox("AI provider", names, index=names.index(det),
                             format_func=lambda p: llm.PROVIDERS[p]["label"])
-    key = _get(llm.PROVIDERS[provider]["env"]) or st.text_input(f"{llm.PROVIDERS[provider]['label']} API key", type="password")
+    key = _get(llm.PROVIDERS[provider]["env"]) or st.text_input(
+        f"{llm.PROVIDERS[provider]['label']} API key (your own; kept for this session only)", type="password")
     base_url = ""
     dm = llm.default_model(provider)
     if provider == "compat":
