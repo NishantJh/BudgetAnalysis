@@ -8,7 +8,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
-from . import analyst, charts
+from . import analyst, charts, design
 from . import highlights_page as hp
 from . import series as S
 from .metrics import SECTIONS, auto_summary, fy, label, rows
@@ -22,6 +22,12 @@ TITLES = [
     ("market_view", "Market view"),
     ("faq", "Questions readers ask"), ("what_to_watch", "What to watch next"),
 ]
+KPIS = {
+    "fiscal_math": (["fiscal_deficit", "revenue_deficit", "primary_deficit"], ["Fiscal deficit", "Revenue deficit", "Primary deficit"]),
+    "borrowing": (["borrowings_other_liabilities", "fiscal_deficit"], ["Borrowings and other liabilities", "Fiscal deficit"]),
+    "receipts": (["tax_revenue_net", "non_tax_revenue", "revenue_receipts", "total_receipts"], ["Net tax revenue", "Non-tax revenue", "Revenue receipts", "Total receipts"]),
+    "spending": (["total_expenditure", "revenue_expenditure", "capital_expenditure", "interest_payments"], ["Total expenditure", "Revenue expenditure", "Capital expenditure", "Interest payments"]),
+}
 TABLE_FOR = {"fiscal_math": "fiscal", "borrowing": "borrowing", "receipts": "receipts", "spending": "spending"}
 
 
@@ -217,8 +223,9 @@ def _header_footer(doc, year):
         hp_ = sec.header.paragraphs[0]
         hp_.text = ""
         r = hp_.add_run(f"Union Budget Analysis   |   Budget {year}-{(year + 1) % 100:02d}")
-        r.font.size, r.font.color.rgb = Pt(9), grey
-        _border_bottom(hp_)
+        r.font.size, r.font.color.rgb = Pt(9), NAVY
+        r.bold = True
+        _border_bottom(hp_, "C55A11", "12")
         fp = sec.footer.paragraphs[0]
         fp.text = ""
         fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -247,8 +254,11 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
         _font(doc.styles[name], size, True, NAVY)
     _font(doc.styles["List Bullet"], 12)
     _style_headings(doc)
+    design.style_headings(doc)
     _header_footer(doc, year)
+    design.cover(doc, year, parsed)
     hp.add_page(doc, year, parsed, detail or {}, extras, market)
+    keep = list(doc.tables)
     if market:
         doc.add_heading("Market levels at the time of the Budget", 2)
         t = doc.add_table(rows=0, cols=2); t.style = "Table Grid"
@@ -267,6 +277,8 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             add_highlights(doc, highlights, seen)
             rd.reader_sections(doc, extras, sectors_)
         doc.add_heading(title, 1)
+        if key in KPIS:
+            design.section_kpis(doc, parsed, *KPIS[key])
         if key in TABLE_FOR:
             add_table(doc, parsed, year, SECTIONS[TABLE_FOR[key]])
         for png in section_chart(key, parsed, year, by_year):
@@ -295,6 +307,8 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             rd.ministries(doc, year, detail or {})
             rd.schemes(doc, year, detail or {})
             rd.subsidies(doc, year, detail or {})
+    design.restyle_tables(doc, skip=keep)
+    design.frame_pictures(doc)
     d = doc.add_paragraph()
     d.paragraph_format.space_before = Pt(18)
     r = d.add_run("Disclaimer: This report is based on the Union Budget documents published at indiabudget.gov.in and is for "
