@@ -259,12 +259,10 @@ def at_a_glance(doc, year, parsed, detail, extras):
 def _bullets(doc, title, items, level=2):
     if not items:
         return
+    from .report import add_point
     doc.add_heading(title, level)
     for it in items:
-        p = doc.add_paragraph(style="List Bullet")
-        r = p.add_run(f"Para {it['para']}: ")
-        r.bold, r.font.color.rgb = True, RGBColor(0x2E, 0x75, 0xB6)
-        p.add_run(it["text"])
+        add_point(doc, it["text"])
 
 
 def reader_sections(doc, extras, sectors_):
@@ -276,7 +274,7 @@ def reader_sections(doc, extras, sectors_):
         doc.add_heading("What gets cheaper and what costs more (customs, excise, GST)", 2)
         _bullets(doc, "Relief and exemptions", extras.get("cheaper"), 3)
         _bullets(doc, "Duty or rate increases", extras.get("costlier"), 3)
-        note(doc, "Picked from the Speech by keyword rules. Read the Finance Bill for exact rates and dates.")
+        note(doc, "Selected from the Budget Speech by keyword rules. Read the Finance Bill for exact rates and dates.")
     if sectors_:
         doc.add_heading("Sector mentions in the Speech", 1)
         table(doc, ["Sector", "Nifty index", "Mentions", "Supportive", "Adverse"],
@@ -284,10 +282,11 @@ def reader_sections(doc, extras, sectors_):
         note(doc, "Counts of Speech paragraphs per sector keyword, split by supportive or adverse wording. A lead for the analyst, not a rating.")
         for s in sectors_[:6]:
             for t in s["top"][:1]:
+                from . import analyst
                 p = doc.add_paragraph(style="List Bullet")
                 r = p.add_run(f"{s['sector']}: ")
                 r.bold = True
-                p.add_run(f"{t['text']} (Para {t['para']})")
+                p.add_run(analyst.third_person(t["text"], 220))
 
 
 def market_reaction(doc, year, market):
