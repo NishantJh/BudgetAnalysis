@@ -76,8 +76,8 @@ def check_numbers(sections: dict, prompt: str) -> list[str]:
 
 
 def generate(year, parsed, api_key, bonds=None, speech=None, market=None,
-             model=DEFAULT_MODEL, client=None, provider=llm.DEFAULT_PROVIDER) -> dict:
+             model=DEFAULT_MODEL, client=None, provider=llm.DEFAULT_PROVIDER, base_url="") -> dict:
     prompt = build_prompt(year, parsed, bonds, speech, market)
-    text = llm.complete(provider, api_key, model, SYSTEM, prompt, client=client)
+    text = llm.complete(provider, api_key, model, SYSTEM, prompt, client=client, base_url=base_url)
     sections = {k: str(v) for k, v in parse_json(text).items() if k in SECTION_KEYS}
     return {"sections": sections, "warnings": check_numbers(sections, prompt)}
