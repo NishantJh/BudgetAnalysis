@@ -121,6 +121,10 @@ with st.expander("Settings"):
     else:
         model = st.text_input("Model", dm, key=f"model_{provider}_{dm}")
     model = model or dm
+    mt = None
+    if provider == "compat":
+        mt = int(st.number_input("Max tokens (lower if your plan caps it)", 1000, 128000,
+                                 int(_get("OPENAI_COMPAT_MAX_TOKENS") or 16000), step=1000))
     if own_key:
         remember = st.checkbox("Remember on this device (stored in this browser only, never on the server)",
                                value=True, key="ai_remember")
@@ -164,7 +168,7 @@ if submitted:
         st.warning("No API key: report will have tables and charts but no commentary.")
     with st.spinner("Fetching, parsing, writing..."):
         try:
-            res = pipeline.run(year, older, key or None, market or None, model, provider=provider, base_url=base_url,
+            res = pipeline.run(year, older, key or None, market or None, model, provider=provider, base_url=base_url, max_tokens=mt,
                                data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None,
                                store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else ""))
         except Exception as e:

@@ -38,7 +38,7 @@ def test_compat():
 def test_compat_sends_max_tokens_and_shows_error_body():
     with mock.patch("budget.llm.requests.post", return_value=_resp({"choices": [{"message": {"content": "ok"}}]})) as post:
         llm.complete("compat", "k", "m", "s", "p", base_url="https://x.ai/v2")
-        assert post.call_args.kwargs["json"]["max_tokens"] == 4096
+        assert post.call_args.kwargs["json"]["max_tokens"] == 16000
     bad = mock.Mock(status_code=400, url="https://x.ai/v2/chat/completions", text='{"error":{"message":"bad max_tokens"}}')
     with mock.patch("budget.llm.requests.post", return_value=bad):
         with pytest.raises(RuntimeError, match="bad max_tokens"):
@@ -62,3 +62,11 @@ def test_list_models():
 def test_compat_blank_model():
     with pytest.raises(ValueError, match="OPENAI_COMPAT_MODEL"):
         llm.complete("compat", "k", "", "s", "p", base_url="https://x.ai/v2")
+
+
+def test_compat_retries_lower_on_max_tokens_400():
+    bad = mock.Mock(status_code=400, url="u", text="max_tokens too large")
+    ok = _resp({"choices": [{"message": {"content": "ok"}}]})
+    with mock.patch("budget.llm.requests.post", side_effect=[bad, ok]) as post:
+        assert llm.complete("compat", "k", "m", "s", "p", base_url="https://x.ai/v2") == "ok"
+        assert post.call_args.kwargs["json"]["max_tokens"] == 4096
