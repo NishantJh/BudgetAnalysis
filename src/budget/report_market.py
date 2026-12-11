@@ -58,7 +58,8 @@ def headline(doc, text):
     p.paragraph_format.space_after = Pt(6)
     p.paragraph_format.keep_with_next = True
     r = p.add_run(text)
-    r.bold, r.font.size, r.font.color.rgb = True, Pt(12), RGBColor(0x1F, 0x38, 0x64)
+    r.bold, r.font.size, r.font.color.rgb = True, Pt(10.5), RGBColor(0xC5, 0x5A, 0x11)
+    design.setfont(r, "Georgia")
 
 
 def lcf(s):
@@ -71,7 +72,7 @@ def join_and(xs):
     return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
 
 
-def tbl(doc, heads, rows, widths=None, size=10, sig_cols=(), left_cols=(0,), bold_rows=(), title=None, src=None):
+def tbl(doc, heads, rows, widths=None, size=10, sig_cols=(), left_cols=(0,), bold_rows=(), title=None, src=None, lead="bold"):
     if title:
         design.exhibit(doc, title)
     t = doc.add_table(rows=1, cols=len(heads))
@@ -82,7 +83,7 @@ def tbl(doc, heads, rows, widths=None, size=10, sig_cols=(), left_cols=(0,), bol
         r = c.paragraphs[0].add_run(h)
         r.bold, r.font.size, r.font.color.rgb = True, Pt(size), RGBColor(255, 255, 255)
         c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER if i else WD_ALIGN_PARAGRAPH.LEFT
-        _shade(c, "1F3864")
+        _shade(c, "1F3888")
     for n, row in enumerate(rows):
         cells = t.add_row().cells
         for i, v in enumerate(row):
@@ -93,28 +94,36 @@ def tbl(doc, heads, rows, widths=None, size=10, sig_cols=(), left_cols=(0,), bol
             if i in sig_cols:
                 first, _, rest = str(v).partition("\n")
                 col = signal_color(first)
-                r = p.add_run(first)
+                r = p.add_run(first + (":" if rest else ""))
                 r.bold, r.font.size = True, Pt(size)
                 if col is not None:
                     r.font.color.rgb = col
                 if rest:
-                    r2 = p.add_run("\n" + rest)
+                    r2 = p.add_run(" " + rest)
                     r2.font.size = Pt(size)
                 p.alignment = WD_ALIGN_PARAGRAPH.LEFT if rest else WD_ALIGN_PARAGRAPH.CENTER
-            elif i in left_cols and i > 0:
+            elif i in left_cols and (i > 0 or "\n" in str(v)):
                 lines = str(v).split("\n")
                 if len(lines) > 1:  # first line = label, rest = description
-                    r0 = p.add_run(lines[0])
-                    r0.bold, r0.font.size = True, Pt(size)
-                    p.add_run("\n")
+                    r0 = p.add_run(lines[0] + ": ")
+                    r0.bold, r0.italic, r0.font.size = lead == "bold", lead == "italic", Pt(size)
                     rich(p, " ".join(lines[1:]), size=size)
                 else:
                     rich(p, v, size=size)
             else:
                 r = p.add_run(str(v))
-                r.font.size, r.bold = Pt(size), n in bold_rows
+                r.font.size, r.bold = Pt(size), n in bold_rows or (i == 0 and lead == "italic")
                 if i == 0 and n in bold_rows:
                     r.bold = True
+    for n in bold_rows:
+        if n + 1 < len(t.rows):
+            for c in t.rows[n + 1].cells:
+                _shade(c, "EDF2FB")
+                for pp in c.paragraphs:
+                    for rr in pp.runs:
+                        rr.bold = True
+                        if rr.font.color.rgb is None:
+                            rr.font.color.rgb = RGBColor(0x1F, 0x38, 0x88)
     if widths:
         k = 504.0 / sum(widths)
         widths = [w * k for w in widths]
@@ -162,7 +171,7 @@ def fiscal(doc, year, parsed, by_year, detail, secs, extras=None):
     it = parsed["items"]
     g = it.get("gdp", {})
     C, P = fy(year), fy(year - 1)
-    doc.add_heading("Fiscal math", 1)
+    doc.add_heading("Fiscal Math", 1)
     fd, rd_ = it.get("fiscal_deficit", {}), it.get("revenue_deficit", {})
     has_gdp = any("gdp" in p["items"] for p in by_year.values())
     ser = S.ratio(by_year, "fiscal_deficit", "gdp") if has_gdp else {}
@@ -236,7 +245,7 @@ def financing(doc, year, parsed, detail, rev, extras, secs, bonds=None, market=N
     fin, brow = AN.financing(detail), AN.borrowing_rows(detail)
     if not fin and not brow:
         return None
-    doc.add_heading("Financing pattern and the bond market", 1)
+    doc.add_heading("Financing Pattern", 1)
     if fin:
         yrs, kinds = fin["years"], fin["kinds"] or [""] * len(fin["years"])
         labs = [_label(y, k) for y, k in zip(yrs, kinds)]
@@ -255,7 +264,7 @@ def financing(doc, year, parsed, detail, rev, extras, secs, bonds=None, market=N
     if brow:
         yrs, kinds, rws = brow
         labs = [_label(y, k) for y, k in zip(yrs, kinds or [""] * len(yrs))]
-        doc.add_heading("Market borrowing in full", 2)
+        doc.add_heading("Market Borrowing", 1)
 
         def fmt(v, f, name):
             if v is None:
@@ -337,7 +346,7 @@ def revenue(doc, year, parsed, detail, rev, secs, by_year=None):
     C, P = fy(year), fy(year - 1)
     over = f"BE-{C} over RE-{P}"
     it = parsed["items"]
-    doc.add_heading("Revenue: breakup and realism of the assumptions", 1)
+    doc.add_heading("Revenue: Quality of Growth Assumptions", 1)
     rows = rev["rows"]
     tax = [x for x in rows if x["key"] in AN.KEYS]
     st = [x["label"] for x in rows if x["verdict"] == "Stretch" and x["key"] in AN.KEYS]
@@ -372,21 +381,17 @@ def revenue(doc, year, parsed, detail, rev, secs, by_year=None):
             src=f"Source: Union Budget documents (Receipt Budget abstracts). Buoyancy = growth in the head / nominal GDP growth ({ng * 100:.1f}%). "
                 "Brackets show the number of years in the median. View compares budgeted growth with nominal GDP and the head's own record.")
         pts = [x for x in tax + [y for y in rows if y["key"] == "net_tax_revenue"] if x["g_be"] is not None]
-        cmap = {"Stretch": "C55A11", "Realistic": "1F3864", "Conservative": "2E75B6", "n/a": "A6A6A6"}
+        cmap = {"Stretch": "C55A11", "Realistic": "1F3888", "Conservative": "2457C5", "n/a": "A6A6A6"}
         _img(doc, charts.growth_vs_gdp([x["label"] for x in pts], [x["g_be"] for x in pts], [cmap[x["verdict"]] for x in pts], ng, f"Budgeted growth, {over}"))
         hits = [x for x in pts if x["hit"]]
         if hits:
             _img(doc, charts.hit_bars([x["label"] for x in hits], [x["hit"] for x in hits], "Actual collections as % of Budget Estimate (median)",
                                       f"Source: Union Budget documents. Median over {min(x['hit_n'] for x in hits)}-{max(x['hit_n'] for x in hits)} years, depending on the head."))
-        doc.add_heading("Head by head", 2)
         for x in pts:
             p = doc.add_paragraph(style="List Bullet")
             p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-            r = p.add_run(f"{x['label']} ({x['verdict'].lower()}). ")
+            r = p.add_run(f"{x['label']} ({x['verdict'].lower()}): ")
             r.bold = True
-            col = signal_color(x["verdict"])
-            if col is not None:
-                r.font.color.rgb = col
             rich(p, x["why"] + " " + _comment(x, ng))
         if gross and ab.get("states_share"):
             sh = ab["states_share"]
@@ -435,7 +440,7 @@ def spending_intro(doc, year, parsed):
 
 # ------------------------------------------------------------------ market announcements and sectors
 def announcements(doc, year, rows, label=None, score=0):
-    doc.add_heading("Financial markets: announcements and likely impact", 1)
+    doc.add_heading("Financial Markets: Announcements and Likely Impact", 1)
     if not rows:
         para(doc, "The Speech text had no proposals that touch capital markets or financial intermediaries directly.")
         return
@@ -449,13 +454,13 @@ def announcements(doc, year, rows, label=None, score=0):
     for r in sorted(rows, key=lambda r: (r["segment"], r["theme"])):
         up, dn = names_for(r)
         out.append([r["segment"], r["theme"] + "\n" + r["text"], f"{r['signal']}\n{r['why']}", up, dn])
-    tbl(doc, ["Segment", "Announcement", "Impact and reason", "Positive impact", "Negative impact"], out, widths=[48, 165, 100, 95, 96], sig_cols=(2,), left_cols=(0, 1, 3, 4),
+    tbl(doc, ["Segment", "Announcement", "Impact and reason", "Positive impact", "Negative impact"], out, widths=[48, 165, 100, 95, 96], sig_cols=(2,), left_cols=(0, 1, 3, 4), lead="italic",
         title="Budget proposals that touch the financial markets",
         src="Source: Union Budget Speech; staff analysis. Companies are indicative Nifty 200 names. Direction follows the wording of each proposal; check against the Finance Bill.")
 
 
 def sector_table(doc, sect):
-    doc.add_heading("Sector impact", 1)
+    doc.add_heading("Sector impact", 2)
     if not sect:
         para(doc, "Sector signals need the Budget Speech text.")
         return

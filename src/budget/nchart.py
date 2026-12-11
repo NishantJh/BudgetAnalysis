@@ -11,7 +11,7 @@ from docx.oxml import parse_xml
 from docx.shared import Inches, Pt, RGBColor
 from openpyxl import Workbook
 
-PAL = ["1F3864", "2E75B6", "9DC3E6", "C55A11", "F4B183", "7F9FBF", "5B9BD5"]
+PAL = ["1F3888", "2457C5", "9DC3E6", "C55A11", "F4B183", "7F9FBF", "5B9BD5"]
 GREY, GRID = "595959", "E7E6E6"
 NS = ('xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" '
       'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
@@ -52,7 +52,7 @@ def _fill(hexv):
 def _txpr(sz=900, color=GREY, bold=False, rot=None):
     r = f' rot="{rot}" vert="horz"' if rot is not None else ""
     return (f'<c:txPr><a:bodyPr{r}/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="{sz}" b="{1 if bold else 0}">{_fill(color)}'
-            f'<a:latin typeface="Calibri"/><a:cs typeface="Calibri"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>')
+            f'<a:latin typeface="Arial"/><a:cs typeface="Arial"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p></c:txPr>')
 
 
 def _strcache(vals):
@@ -132,7 +132,7 @@ def chart_xml(ch: Chart, rid: str) -> str:
     vtitle = ""
     if ch.axis_title and not hide_val:
         vtitle = (f'<c:title><c:tx><c:rich><a:bodyPr rot="{"0" if horiz else "-5400000"}" vert="horz"/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="900" b="0">{_fill(GREY)}</a:defRPr></a:pPr>'
-                  f'<a:r><a:rPr lang="en-US" sz="900" b="0">{_fill(GREY)}<a:latin typeface="Calibri"/></a:rPr><a:t>{escape(ch.axis_title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>')
+                  f'<a:r><a:rPr lang="en-US" sz="900" b="0">{_fill(GREY)}<a:latin typeface="Arial"/></a:rPr><a:t>{escape(ch.axis_title)}</a:t></a:r></a:p></c:rich></c:tx><c:overlay val="0"/></c:title>')
     cat_ax = (f'<c:catAx><c:axId val="{ax1}"/><c:scaling><c:orientation val="{orient}"/></c:scaling><c:delete val="0"/><c:axPos val="{cat_pos}"/>'
               f'<c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="low"/>'
               f'<c:spPr><a:ln w="9525">{_fill("BFBFBF")}</a:ln></c:spPr>{_txpr(900, "404040", rot=rot)}'

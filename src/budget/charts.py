@@ -2,7 +2,7 @@
 from .metrics import fy, label, trend
 from .nchart import Chart
 
-NAVY, MID, LIGHT, PALE = "1F3864", "2E75B6", "9DC3E6", "DDEBF7"
+NAVY, MID, LIGHT, PALE = "1F3888", "2457C5", "9DC3E6", "DDEBF7"
 ORANGE, PEACH = "C55A11", "F4B183"
 GREEN, RED, AMBER, GREY = NAVY, ORANGE, MID, "A6A6A6"  # positive / negative / in-between / n.a. in the two-colour scheme
 SHADES = [NAVY, MID, LIGHT, ORANGE, PEACH, "7F9FBF", "5B9BD5"]

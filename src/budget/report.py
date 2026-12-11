@@ -15,7 +15,7 @@ from . import highlights_page as hp
 from . import series as S
 from .metrics import SECTIONS, auto_summary, fy, label, rows
 
-NAVY, MID = RGBColor(0x1F, 0x38, 0x64), RGBColor(0x2E, 0x75, 0xB6)
+NAVY, MID = RGBColor(0x1F, 0x38, 0x88), RGBColor(0x24, 0x57, 0xC5)
 TITLES = [
     ("executive_summary", "Executive summary"), ("fiscal_math", "Fiscal math"),
     ("borrowing", "Borrowing and bond market"), ("receipts", "Receipts"),
@@ -33,9 +33,10 @@ KPIS = {
 TABLE_FOR = {"fiscal_math": "fiscal", "borrowing": "borrowing", "receipts": "receipts", "spending": "spending"}
 
 
-def _font(style, size, bold=False, color=None):
-    style.font.name = "Calibri"
-    style.element.rPr.rFonts.set(qn("w:eastAsia"), "Calibri")
+def _font(style, size, bold=False, color=None, name="Georgia"):
+    style.font.name = name
+    style.element.rPr.rFonts.set(qn("w:eastAsia"), name)
+    style.element.rPr.rFonts.set(qn("w:cs"), name)
     style.font.size = Pt(size)
     style.font.bold = bold
     if color is not None:
@@ -84,7 +85,7 @@ def add_table(doc, parsed, year, keys, gdp_rows=False, title=None):
         c.text = ""
         r = c.paragraphs[0].add_run(h); r.bold = True; r.font.size = Pt(10); r.font.color.rgb = RGBColor(255, 255, 255)
         c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-        _shade(c, "1F3864")
+        _shade(c, "1F3888")
     g = parsed["items"].get("gdp", {}) if gdp_rows else {}
     for n, r_ in enumerate(rs):
         cells = t.add_row().cells
@@ -93,6 +94,9 @@ def add_table(doc, parsed, year, keys, gdp_rows=False, title=None):
         for i, v in enumerate(vals):
             cells[i].text = ""
             run = cells[i].paragraphs[0].add_run(v); run.font.size = Pt(10)
+            if g:
+                run.bold, run.font.color.rgb = True, NAVY
+                _shade(cells[i], "EDF2FB")
             if i:
                 cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
         if g:
@@ -101,7 +105,7 @@ def add_table(doc, parsed, year, keys, gdp_rows=False, title=None):
             gv = ["as % of GDP"] + [("" if raw.get(c) is None or not g.get(c) else f"{raw[c] / g[c] * 100:.2f}%") for c in ("actual", "be", "re", "be_next")] + ["", ""]
             for i, v in enumerate(gv):
                 gc[i].text = ""
-                run = gc[i].paragraphs[0].add_run(v); run.font.size = Pt(10); run.italic = True; run.font.color.rgb = ORANGE
+                run = gc[i].paragraphs[0].add_run(v); run.font.size = Pt(10); run.italic = True; run.font.color.rgb = RGBColor(0x6B, 0x6B, 0x6B)
                 gc[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _fixed(t, [120, 56, 56, 56, 56, 80, 80])
     design.source(doc, "Source: Union Budget, Budget at a Glance. Actual column is for reference." + (" Shares of GDP use the nominal GDP in the Budget." if g else ""))
@@ -149,7 +153,7 @@ def add_history_table(doc, by_year, keys=HIST_KEYS, last=8, title=None):
         c = t.rows[0].cells[i]; c.text = ""
         r = c.paragraphs[0].add_run(h); r.bold = True; r.font.size = Pt(10); r.font.color.rgb = RGBColor(255, 255, 255)
         c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-        _shade(c, "1F3864")
+        _shade(c, "1F3888")
     for n, k in enumerate(keys):
         cells = t.add_row().cells
         cells[0].text = ""
@@ -181,7 +185,7 @@ def add_highlights(doc, hl, seen=frozenset()):
     """Speech highlights not already covered elsewhere (fiscal statements and market proposals have their own sections)."""
     if not hl:
         return
-    doc.add_heading("Other announcements in the Speech", 1)
+    doc.add_heading("Other Announcements in the Speech", 1)
     done = set()
     for key, title in (("announcements", "Key announcements and schemes"),
                        ("direct_tax", "Direct tax proposals"), ("indirect_tax", "Indirect tax (customs, GST, excise) proposals")):
@@ -216,7 +220,7 @@ GDP_PAIRS = [("Fiscal deficit (% of GDP)", "fiscal_deficit", "gdp"), ("Revenue d
              ("Capital expenditure (% of GDP)", "capital_expenditure", "gdp"), ("Interest payments (% of GDP)", "interest_payments", "gdp")]
 
 
-def _border_bottom(paragraph, color="2E75B6", sz="8"):
+def _border_bottom(paragraph, color="2457C5", sz="8"):
     pPr = paragraph._p.get_or_add_pPr()
     pb = OxmlElement("w:pBdr")
     b = OxmlElement("w:bottom")
@@ -254,27 +258,28 @@ def _field(run, instr):
 
 
 def _header_footer(doc, year):
-    grey = RGBColor(0x7F, 0x7F, 0x7F)
+    grey = RGBColor(0x59, 0x59, 0x59)
     for sec in doc.sections:
-        hp_ = sec.header.paragraphs[0]
-        hp_.text = ""
-        r = hp_.add_run(f"Union Budget Analysis   |   Budget FY{(year + 1) % 100:02d}")
-        r.font.size, r.font.color.rgb = Pt(9), NAVY
-        r.bold = True
-        _border_bottom(hp_, "C55A11", "12")
+        sec.header.paragraphs[0].text = ""
         fp = sec.footer.paragraphs[0]
         fp.text = ""
-        fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        r1 = fp.add_run("Source: Union Budget documents, indiabudget.gov.in   |   Page ")
-        r1.font.size, r1.font.color.rgb = Pt(8), grey
-        r2 = fp.add_run()
-        r2.font.size, r2.font.color.rgb = Pt(8), grey
-        _field(r2, "PAGE")
-        r3 = fp.add_run(" of ")
-        r3.font.size, r3.font.color.rgb = Pt(8), grey
-        r4 = fp.add_run()
-        r4.font.size, r4.font.color.rgb = Pt(8), grey
-        _field(r4, "NUMPAGES")
+        fp.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        pPr = fp._p.get_or_add_pPr()
+        tabs = OxmlElement("w:tabs")
+        for pos in ("4680", "9360"):
+            cl = OxmlElement("w:tab"); cl.set(qn("w:val"), "clear"); cl.set(qn("w:pos"), pos); tabs.append(cl)
+        tb = OxmlElement("w:tab"); tb.set(qn("w:val"), "right"); tb.set(qn("w:pos"), "10080")
+        tabs.append(tb); pPr.append(tabs)
+        design.rule(fp, "top", 4, "9DB5E0", 4)
+        def run(text=""):
+            r = fp.add_run(text)
+            r.font.size, r.font.color.rgb = Pt(8), grey
+            design.setfont(r, "Arial")
+            return r
+        run(f"India Macro & Fiscal Research · Union Budget FY{(year + 1) % 100:02d}\tPage ")
+        _field(run(), "PAGE")
+        run(" of ")
+        _field(run(), "NUMPAGES")
 
 
 def GDP_RATIOS(by_year):
@@ -295,16 +300,16 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     for s in doc.sections:
         s.left_margin = s.right_margin = Inches(0.75)
         s.top_margin = s.bottom_margin = Inches(0.7)
-    _font(doc.styles["Normal"], 12)
+    _font(doc.styles["Normal"], 10)
     for name, size in (("Title", 28), ("Heading 1", 18), ("Heading 2", 14)):
         _font(doc.styles[name], size, True, NAVY)
-    _font(doc.styles["List Bullet"], 12)
+    _font(doc.styles["List Bullet"], 10)
     _style_headings(doc)
     design.style_headings(doc)
     _header_footer(doc, year)
     design.cover(doc, year, parsed)
-    hp.add_page(doc, year, parsed, detail, extras, market)
     keep = list(doc.tables)
+    hp.add_page(doc, year, parsed, detail, extras, market)
     lv = {k: v for k, v in (market or {}).items() if not k.startswith("Expected")}
     if lv:
         doc.add_heading("Market levels at the time of the Budget", 2)
@@ -332,7 +337,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     rm.sector_table(doc, sectors_)
     # 3. spending
     gdp = parsed["items"].get("gdp") or None
-    doc.add_heading("Spending", 1)
+    doc.add_heading("Expenditure", 1)
     rm.spending_intro(doc, year, parsed)
     add_table(doc, parsed, year, SECTIONS["spending"], gdp_rows=bool(gdp), title="Expenditure at a glance")
     add_image(doc, charts.long_series(by_year, ["total_expenditure", "revenue_expenditure", "capital_expenditure", "interest_payments"], "Expenditure as % of GDP"))

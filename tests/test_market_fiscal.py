@@ -77,12 +77,12 @@ def test_report_has_new_sections_in_order():
                        sectors.signals(SPEECH), details, SPEECH, markets.scan(SPEECH))
     d = Document(io.BytesIO(report.to_bytes(doc)))
     heads = [p.text for p in d.paragraphs if p.style.name == "Heading 1"]
-    order = ["Fiscal math", "Financing pattern and the bond market", "Revenue: breakup and realism of the assumptions", "Financial markets: announcements and likely impact",
-             "Sector impact", "Spending"]
+    order = ["Fiscal Math", "Financing Pattern", "Market Borrowing", "Revenue: Quality of Growth Assumptions", "Financial Markets: Announcements and Likely Impact",
+             "Expenditure"]
     idx = [heads.index(h) for h in order]
-    assert idx == sorted(idx) and idx[0] == 0
+    assert idx == sorted(idx) and heads[0] == "Highlights"
     assert len(d.part.package.parts) and sum(1 for p in d.part.package.iter_parts() if "chart" in str(p.partname)) >= 10
-    assert not [r for t in d.tables for row in t.rows for c in row.cells for p in c.paragraphs for r in p.runs if r.font.size and r.font.size < 127000]
+    assert not [r for t in d.tables for row in t.rows for c in row.cells for p in c.paragraphs for r in p.runs if r.font.size and r.font.size < 114300]
 
 
 def test_native_chart_xml_valid(tmp_path):

@@ -20,10 +20,10 @@ def _hdr(t, heads, size=10):
         r = c.paragraphs[0].add_run(h)
         r.bold, r.font.size, r.font.color.rgb = True, Pt(size), RGBColor(255, 255, 255)
         c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
-        _shade(c, "1F3864")
+        _shade(c, "1F3888")
 
 
-def table(doc, heads, rows_, size=10, widths=None, title=None, src=None):
+def table(doc, heads, rows_, size=10, widths=None, title=None, src=None, strong=()):
     if title:
         design.exhibit(doc, title)
     t = doc.add_table(rows=1, cols=len(heads))
@@ -49,6 +49,12 @@ def table(doc, heads, rows_, size=10, widths=None, title=None, src=None):
     for row in t.rows:
         for c, w in zip(row.cells, ws):
             c.width = Pt(w)
+    for n in strong:
+        for c in t.rows[n + 1].cells:
+            _shade(c, "EDF2FB")
+            for pp in c.paragraphs:
+                for rr in pp.runs:
+                    rr.bold, rr.font.color.rgb = True, RGBColor(0x1F, 0x38, 0x88)
     if src:
         design.source(doc, src)
     return t
@@ -127,7 +133,7 @@ def spending_mix(doc, year, detail, gdp=None):
             ("finance_commission_transfers", "Finance Commission transfers"), ("other_transfers", "Other transfers")]
     if not s or "total_through_budget" not in s:
         return
-    doc.add_heading("How the expenditure is composed", 2)
+    doc.add_heading("Expenditure Composition", 2)
     cols = ["actual", "be", "re", "be_next"]
     add_image(doc, charts.stacked(_cols(year), {l: [s[k][c] for c in cols] for k, l in keys if k in s},
                                   "Expenditure composition (Rs lakh crore)"))
@@ -140,7 +146,7 @@ def spending_mix(doc, year, detail, gdp=None):
             rows_.append([lab] + [_n(v[c]) for c in cols] + [_g(v["be_next"], v["re"]), share])
             if gdp:
                 rows_.append(["   as % of GDP"] + [f"{v[c] / gdp[c] * 100:.2f}%" if gdp.get(c) and v.get(c) is not None else "" for c in cols] + ["", ""])
-    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}", "Share of BE"], rows_, title="Expenditure by type")
+    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}", "Share of BE"], rows_, title="Expenditure by type", strong=[i for i, r in enumerate(rows_) if not r[0].startswith("   as %")] if gdp else ())
     cap = s.get("total_through_budget_capital")
     if cap:
         note(doc, "Capital part of total expenditure: " + ", ".join(f"{h} {_n(cap[c])}" for h, c in zip(_cols(year), cols)))
@@ -152,7 +158,7 @@ def ministries(doc, year, detail, n=15, gdp=None):
     if not m:
         return
     m = sorted(m, key=lambda x: -x["be_next"])
-    doc.add_heading("Allocations by ministry and department", 2)
+    doc.add_heading("Allocations by Ministry", 2)
     add_image(doc, charts.hbar([(x["name"], x["be_next"]) for x in m], f"Largest allocations, BE-{fy(year)}", n=n))
     gb = (gdp or {}).get("be_next")
     table(doc, ["Ministry / department"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"] + ([f"BE-{fy(year)}, % of GDP"] if gb else []),
@@ -168,8 +174,8 @@ def ministries(doc, year, detail, n=15, gdp=None):
 
 
 def schemes(doc, year, detail, n=12):
-    for key, title, src in (("css", "Largest centrally sponsored schemes", "Statement 4A"),
-                            ("cs_schemes", "Largest central sector schemes", "Statement 4B")):
+    for key, title, src in (("css", "Largest Centrally Sponsored Schemes", "Statement 4A"),
+                            ("cs_schemes", "Largest Central Sector Schemes", "Statement 4B")):
         sc = sorted([x for x in detail.get(key) or [] if x.get("be_next")], key=lambda x: -x["be_next"])
         if not sc:
             continue
@@ -273,7 +279,7 @@ def at_a_glance(doc, year, parsed, detail, extras):
     note(doc, " ".join(notes))
 
 
-def _bullets(doc, title, items, level=2):
+def _bullets(doc, title, items, level=3):
     if not items:
         return
     from .report import add_point
@@ -285,11 +291,11 @@ def _bullets(doc, title, items, level=2):
 def reader_sections(doc, extras, sectors_):
     """Markets-tax, personal tax, cheaper/costlier, sector mentions."""
     if extras:
-        doc.add_heading("Personal taxes, duties and compliance", 1)
+        doc.add_heading("Personal taxes, duties and compliance", 2)
         _bullets(doc, "Personal income tax and compliance", extras.get("personal_tax"))
         doc.add_heading("What gets cheaper and what costs more (customs, excise, GST)", 2)
-        _bullets(doc, "Relief and exemptions", extras.get("cheaper"), 3)
-        _bullets(doc, "Duty or rate increases", extras.get("costlier"), 3)
+        _bullets(doc, "Relief and exemptions", extras.get("cheaper"))
+        _bullets(doc, "Duty or rate increases", extras.get("costlier"))
 
 
 def market_reaction(doc, year, market):

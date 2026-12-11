@@ -9,7 +9,9 @@ from . import analyst as A
 from .datapoints import rich
 
 ORANGE = RGBColor(0xC5, 0x5A, 0x11)
-TITLE = RGBColor(0x1F, 0x4E, 0x79)
+TITLE = RGBColor(0x1F, 0x38, 0x88)
+BLUEC = RGBColor(0x1F, 0x38, 0x88)
+GREYC = RGBColor(0x6B, 0x6B, 0x6B)
 
 
 def fs(year: int) -> str:
@@ -69,13 +71,13 @@ def _shade(cell, hex_):
     tcPr.append(shd)
 
 
-def _borders(table, color="9DC3E6"):
+def _borders(table, color="D9E2F3"):
     tbl = table._tbl
     pr = tbl.tblPr
     b = OxmlElement("w:tblBorders")
     for e in ("top", "left", "bottom", "right", "insideH", "insideV"):
         el = OxmlElement(f"w:{e}")
-        el.set(qn("w:val"), "single"); el.set(qn("w:sz"), "4"); el.set(qn("w:space"), "0"); el.set(qn("w:color"), color)
+        el.set(qn("w:val"), "single" if e == "insideH" else "nil"); el.set(qn("w:sz"), "4"); el.set(qn("w:space"), "0"); el.set(qn("w:color"), color)
         b.append(el)
     pr.append(b)
 
@@ -100,6 +102,8 @@ def _pct(x, d=1):
 def summary_table(doc, year, parsed):
     v = values(parsed)
     y = year
+    from . import design
+    design.caption(doc, "Summary Budget Table (Rs crore)").paragraph_format.page_break_before = True
     heads = [f"Actual-{fs(y-2)}", f"BE-{fs(y-1)}", f"RE-{fs(y-1)}", f"BE-{fs(y)}",
              f"RE-{fs(y-1)} over BE-{fs(y-1)}", f"RE-{fs(y-1)} over Actual-{fs(y-2)}", f"BE-{fs(y)} over RE-{fs(y-1)}"]
     t = doc.add_table(rows=1, cols=8)
@@ -109,30 +113,36 @@ def summary_table(doc, year, parsed):
     for i, h in enumerate(heads, 1):
         _cell(t.rows[0].cells[i], h, bold=True, align="center", size=10)
     for c in t.rows[0].cells:
-        _shade(c, "C9DDF3")
+        _shade(c, "1F3888")
+        for pp in c.paragraphs:
+            for rr in pp.runs:
+                rr.font.color.rgb = RGBColor(255, 255, 255)
     gdp = parsed["items"].get("gdp", {})
     cols4 = ("actual", "be", "re", "be_next")
 
     def gdp_row(d, neg):
         r_ = [((-1 if neg else 1) * d.get(c) / gdp[c] if d.get(c) is not None and gdp.get(c) else None) for c in cols4]
         row = t.add_row().cells
-        _cell(row[0], "as % of GDP", italic=True, color=ORANGE, align="right")
+        _cell(row[0], "as % of GDP", italic=True, color=GREYC, align="left")
         for i, val in enumerate(r_, 1):
-            _cell(row[i], "n/a" if val is None else f"{val * 100:.2f}%", italic=True, color=ORANGE)
+            _cell(row[i], "n/a" if val is None else f"{val * 100:.2f}%", italic=True, color=GREYC)
         for i, (n, dn) in enumerate(((r_[2], r_[1]), (r_[2], r_[0]), (r_[3], r_[2])), 5):
-            _cell(row[i], _pct(_g(n, dn)), italic=True, color=ORANGE)
+            _cell(row[i], _pct(_g(n, dn)), italic=True, color=GREYC)
 
     for label, key, style in ROWS:
         d = v.get(key, {})
         a, be, re_, nx = (d.get(k) for k in cols4)
         row = t.add_row().cells
         key_row, ital = "key" in style, "italic" in style.split("+")[0]
-        col = ORANGE if key_row else None
+        col = BLUEC if key_row else None
         _cell(row[0], label, bold=key_row, italic=ital, color=col, align="left")
         for i, val in enumerate((a, be, re_, nx), 1):
             _cell(row[i], A.inr(val), bold=key_row, italic=ital, color=col)
         for i, (n, dn) in enumerate(((re_, be), (re_, a), (nx, re_)), 5):
             _cell(row[i], _pct(_g(n, dn)), bold=key_row, italic=ital, color=col)
+        if key_row:
+            for c in row:
+                _shade(c, "EDF2FB")
         if "gdp" in style and gdp:
             gdp_row(d, style.endswith("gdp-"))
     cm = OxmlElement("w:tblCellMar")
@@ -150,10 +160,8 @@ def summary_table(doc, year, parsed):
     for r in t.rows:
         for c, w in zip(r.cells, widths):
             c.width = w
-    p = doc.add_paragraph()
-    r = p.add_run("BE: Budget Estimates; RE: Revised Estimates; all figures in Rs crore. Deficits are shown as a negative % of GDP. "
+    design.source(doc, "BE: Budget Estimates; RE: Revised Estimates; all figures in Rs crore. Deficits are shown as a negative % of GDP. "
                   "Row 5 = 4 - 6 - 7; row 12 = revenue deficit - effective revenue deficit; row 14 = 12 + 13.")
-    r.italic, r.font.size = True, Pt(9)
 
 
 def bullets(year, parsed, detail, extras=None, market=None) -> list[list[tuple[str, str]]]:
@@ -168,7 +176,7 @@ def bullets(year, parsed, detail, extras=None, market=None) -> list[list[tuple[s
     if gt.get(year) and gt.get(year - 1) and gt.get(year - 2):
         gc, gp = gt[year] / gt[year - 1] - 1, gt[year - 1] / gt[year - 2] - 1
         out.append([(f"{C} nominal GDP growth assumed at {gc * 100:.2f}%", "key"),
-                    (f" vs {gp * 100:.2f}% in {P} (GDP estimates in the Budget at a Glance).", "")])
+                    (f" vs {gp * 100:.2f}% in {P}.", "")])
     fd = v.get("fiscal_deficit", {})
     # 2 FD prev year RE vs BE
     if fd.get("re") and fd.get("be"):
@@ -187,11 +195,11 @@ def bullets(year, parsed, detail, extras=None, market=None) -> list[list[tuple[s
                (f" or Rs {A.lakh(fd['be_next'])} lakh cr" + (f", vs {prv * 100:.1f}% in RE-{P}." if prv else "."), "")]
         if cur is not None and prv is not None:
             if cur < prv - 0.0005:
-                seg.append((" The deficit path keeps narrowing, which debt markets generally read as supportive.", "take"))
+                seg.append((" Positive for bond yields.", "take"))
             elif cur > prv + 0.0005:
-                seg.append((" The deficit widens, which is a risk for debt markets.", "take"))
+                seg.append((" Negative for bond yields.", "take"))
             else:
-                seg.append((" The deficit is held at the prior-year level, a neutral read for debt markets.", "take"))
+                seg.append((" Neutral for bond yields.", "take"))
         out.append(seg)
     # 4 / 5 borrowing from Receipt Budget Annex 1
     tr = (detail.get("trends") or {}).get("rows") or {}
@@ -202,7 +210,7 @@ def bullets(year, parsed, detail, extras=None, market=None) -> list[list[tuple[s
     if nb and nbp:
         up = nb > nbp
         out.append([(f"Net G-sec (market) borrowing for BE-{C} at Rs {A.inr(nb)} cr, {'up' if up else 'down'} from Rs {A.inr(nbp)} cr in RE-{P}.", ""),
-                    (" Higher net supply can keep term premia elevated." if up else " Lower net supply is supportive for the G-sec market.", "take")])
+                    ])
     gb, gbp = last2("gross_market_borrowings")
     if gb and gbp:
         out.append([(f"Gross market borrowing for BE-{C} at Rs {A.lakh(gb)} lakh cr, {'up' if gb > gbp else 'down'} from Rs {A.lakh(gbp)} lakh cr in RE-{P}.", "")])
@@ -224,17 +232,15 @@ def bullets(year, parsed, detail, extras=None, market=None) -> list[list[tuple[s
         b = tg / gg if gg else None
         seg = [(f"Net tax revenue budgeted to grow {tg * 100:.1f}% in BE-{C} over RE-{P} against nominal GDP growth of {gg * 100:.1f}%" + (f" (buoyancy {b:.2f})." if b else "."), "")]
         if b and b > 1.05:
-            seg.append((" A buoyancy above one leaves limited room for a revenue shortfall.", "take"))
+            seg.append((" The revenue assumption is demanding relative to growth.", "take"))
         elif b and b < 0.95:
-            seg.append((" The revenue assumption looks conservative relative to growth.", "take"))
+            seg.append((" The revenue assumption is conservative relative to growth.", "take"))
         out.append(seg)
     # 9 interest burden
     ip, rr = v.get("interest_payments", {}), v.get("revenue_receipts", {})
     if all(ip.get(k) and rr.get(k) for k in ("be_next", "re")):
         a, b = ip["be_next"] / rr["be_next"], ip["re"] / rr["re"]
         seg = [(f"Interest payments take {a * 100:.1f}% of revenue receipts in BE-{C} (RE {P}: {b * 100:.1f}%).", "")]
-        if a > b + 0.002:
-            seg.append((" A rising interest burden narrows room for other spending.", "take"))
         out.append(seg)
     # 10 disinvestment
     di = v.get("disinvestment", {})
@@ -251,20 +257,14 @@ def bullets(year, parsed, detail, extras=None, market=None) -> list[list[tuple[s
 
 
 def add_page(doc, year, parsed, detail, extras=None, market=None):
-    h = doc.add_paragraph()
-    h.paragraph_format.space_after = Pt(4)
-    r = h.add_run("Highlights")
-    r.font.size, r.font.color.rgb = Pt(20), TITLE
+    doc.add_heading("Highlights", 1)
     for segs in bullets(year, parsed, detail, extras, market):
         p = doc.add_paragraph(style="List Bullet")
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-        p.paragraph_format.space_after = Pt(2)
+        p.paragraph_format.space_after = Pt(3)
         for text, style in segs:
             if style == "take":
-                run = p.add_run(text)
-                run.font.size = Pt(10.5)
-                run.bold = run.italic = True
+                p.add_run(text)
             else:
-                rich(p, text, size=10.5)
+                rich(p, text)
     summary_table(doc, year, parsed)
-    doc.add_page_break()
