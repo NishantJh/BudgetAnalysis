@@ -23,7 +23,7 @@ jobs:
         id: f
         env: {PYTHONPATH: src}
         run: |
-          python -m budget.autofetch ${{ inputs.year }} ${{ (inputs.probe || github.event_name == 'push') && '--probe' || '' }} | tee out.txt
+          python -m budget.autofetch ${{ inputs.year }} ${{ inputs.probe && '--probe' || '' }} | tee out.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: raw-pdfs, path: data/raw, if-no-files-found: ignore}
