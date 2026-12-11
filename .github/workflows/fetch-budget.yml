@@ -24,7 +24,7 @@ jobs:
           python -m budget.autofetch ${{ inputs.year }} ${{ inputs.probe && '--probe' || '' }} | tee out.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: raw-pdfs, path: data/raw, if-no-files-found: ignore}
+        with: {name: raw-pdfs, path: data/raw, if-no-files-found: ignore, retention-days: 1}
       - name: Save parsed data to parsed-data branch
         if: ${{ !inputs.probe }}
         run: |
@@ -38,4 +38,8 @@ jobs:
           cp /tmp/new/${Y}.json /tmp/new/${Y}_detail.json data/parsed/ 2>/dev/null || true
           mkdir -p data/speech; cp /tmp/speech/${Y}.txt data/speech/ 2>/dev/null || true
           git add data/parsed data/speech
-          git diff --cached --quiet || (git commit -m "data: auto-fetched FY${Y} [skip ci]" && git push origin parsed-data)
+          if ! git diff --cached --quiet; then
+            # squash: one orphan commit, so history never grows. PDFs are never committed (data/raw is gitignored).
+            git checkout -q --orphan squashed && git commit -qm "data: parsed JSON + speech text, latest FY${Y} [skip ci]"
+            git push -f origin squashed:parsed-data
+          fi
