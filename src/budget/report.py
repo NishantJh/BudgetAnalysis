@@ -309,6 +309,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             rd.subsidies(doc, year, detail or {})
     design.restyle_tables(doc, skip=keep)
     design.frame_pictures(doc)
+    design.normalize(doc)
     d = doc.add_paragraph()
     d.paragraph_format.space_before = Pt(18)
     r = d.add_run("Disclaimer: This report is based on the Union Budget documents published at indiabudget.gov.in and is for "

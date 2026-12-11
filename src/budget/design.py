@@ -233,3 +233,47 @@ def frame_pictures(doc):
                 el.set(qn("w:space"), "4"); el.set(qn("w:color"), "BDD7EE"); pb.append(el)
             pPr.append(pb)
             p.paragraph_format.space_before, p.paragraph_format.space_after = Pt(6), Pt(10)
+
+
+_ORDER = {
+    "pPr": "pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr suppressLineNumbers pBdr shd tabs "
+           "suppressAutoHyphens kinsoku wordWrap overflowPunct topLinePunct autoSpaceDE autoSpaceDN bidi adjustRightInd "
+           "snapToGrid spacing ind contextualSpacing mirrorIndents suppressOverlap jc textDirection textAlignment "
+           "textboxTightWrap outlineLvl divId cnfStyle rPr sectPr pPrChange".split(),
+    "tcPr": "cnfStyle tcW gridSpan hMerge vMerge tcBorders shd noWrap tcMar textDirection tcFitText vAlign hideMark".split(),
+    "tblPr": "tblStyle tblpPr tblOverlap bidiVisual tblStyleRowBandSize tblStyleColBandSize tblW jc tblCellSpacing tblInd "
+             "tblBorders shd tblLayout tblCellMar tblLook tblCaption tblDescription".split(),
+    "pBdr": "top left bottom right between bar".split(),
+    "tblBorders": "top left start bottom right end insideH insideV".split(),
+    "tcBorders": "top left start bottom right end insideH insideV tl2br tr2bl".split(),
+    "tcMar": "top left start bottom right end".split(),
+    "rPr": "rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint noProof snapToGrid vanish "
+           "webHidden color spacing w kern position sz szCs highlight u effect bdr shd fitText vertAlign rtl cs em lang "
+           "eastAsianLayout specVanish oMath".split(),
+}
+
+
+def normalize(doc):
+    """Word ignores (or repairs) properties that are out of schema order, which dropped the
+    shading and colours. Re-sort every property block and drop duplicate elements."""
+    roots = [doc.element, doc.styles.element]
+    for sec in doc.sections:
+        roots += [sec.header._element, sec.footer._element]
+    for root in roots:
+        for tag, order in _ORDER.items():
+            rank = {n: i for i, n in enumerate(order)}
+            for el in root.iter(qn(f"w:{tag}")):
+                kids = list(el)
+                seen, keep = set(), []
+                for k in reversed(kids):  # last one wins for duplicates
+                    name = k.tag.split("}")[1]
+                    if name in seen and name not in ("rPr", "sectPr"):
+                        continue
+                    seen.add(name)
+                    keep.append(k)
+                keep.reverse()
+                keep.sort(key=lambda k: rank.get(k.tag.split("}")[1], 999))
+                for k in kids:
+                    el.remove(k)
+                for k in keep:
+                    el.append(k)
