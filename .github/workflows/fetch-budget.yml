@@ -5,7 +5,7 @@ on:
     - cron: "30 4 1-28 2 *"
   workflow_dispatch:
     inputs:
-      year: {description: "FY start year (blank = latest budget)", required: false}
+      year: {description: "FY start year, or range like 2014-2025 (blank = latest budget)", required: false}
       probe: {description: "Only test site access", type: boolean, default: false}
 permissions:
   contents: write
@@ -35,8 +35,10 @@ jobs:
           mkdir -p data/parsed
           # only the fetched year's files overwrite (newest budget wins)
           Y=$(python3 -c "import json;print(json.loads(open('out.txt').read().splitlines()[-1])['year'])")
-          cp /tmp/new/${Y}.json /tmp/new/${Y}_detail.json data/parsed/ 2>/dev/null || true
-          mkdir -p data/speech; cp /tmp/speech/${Y}.txt data/speech/ 2>/dev/null || true
+          for y in $(python3 -c "import json;print(*json.loads(open('out.txt').read().splitlines()[-1])['years'])"); do
+            cp /tmp/new/${y}.json /tmp/new/${y}_detail.json data/parsed/ 2>/dev/null || true
+            mkdir -p data/speech; cp /tmp/speech/${y}.txt data/speech/ 2>/dev/null || true
+          done
           git add data/parsed data/speech
           if ! git diff --cached --quiet; then
             # squash: one orphan commit, so history never grows. PDFs are never committed (data/raw is gitignored).

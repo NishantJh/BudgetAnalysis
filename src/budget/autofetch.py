@@ -99,7 +99,7 @@ def run(year: int, probe=False, data: Path | None = None) -> dict:
     raw = data / "raw" / str(year)
     raw.mkdir(parents=True, exist_ok=True)
     got, missed = {}, []
-    for key, url in fetch.urls(year, year, cfg).items():
+    for key, url in fetch.urls(year, budget_year(), cfg).items():
         dest = raw / f"{key}.pdf"
         print(f"{key}: {url}")
         res = get(url)
@@ -113,7 +113,8 @@ def run(year: int, probe=False, data: Path | None = None) -> dict:
     report = {"year": year, "got": got, "missed": missed}
     if probe or "bag" not in got:
         return report
-    parse.parse_year(year, data / "raw", data / "parsed")
+    if year == budget_year() or not (data / "parsed" / f"{year}.json").exists():
+        parse.parse_year(year, data / "raw", data / "parsed")  # older years: keep existing parsed data
     detail.load(year, data)
     if "speech" in got:
         from . import commentary
@@ -125,7 +126,13 @@ def run(year: int, probe=False, data: Path | None = None) -> dict:
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    y = int(args[0]) if args else budget_year()
-    rep = run(y, probe="--probe" in sys.argv)
-    print(json.dumps(rep))
-    sys.exit(0 if "bag" in rep["got"] else 1)
+    ys = []
+    for a in args:  # "2026" or "2014-2025"
+        lo, _, hi = a.partition("-")
+        ys += list(range(int(lo), int(hi or lo) + 1))
+    ys = ys or [budget_year()]
+    reps = [run(y, probe="--probe" in sys.argv) for y in ys]
+    for r in reps:
+        print(json.dumps(r))
+    print(json.dumps({"year": max(ys), "years": ys}))
+    sys.exit(0 if any("bag" in r["got"] for r in reps) else 1)
