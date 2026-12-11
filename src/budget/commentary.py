@@ -2,7 +2,7 @@
 import json
 import re
 
-from . import llm
+from . import agent, llm
 from .metrics import as_prompt_table, fy, ratios
 
 DEFAULT_MODEL = "claude-fable-5-2"
@@ -75,9 +75,32 @@ def check_numbers(sections: dict, prompt: str) -> list[str]:
     return warn
 
 
+TOOL_NOTE = """
+
+You may call tools, sparingly: list_datasets / get_dataset to read other stored parsed budget tables (earlier years, \
+detail, expenditure, bonds) when the data above is not enough; web_search for current facts not in the data. If a \
+dataset is not stored, say briefly that the document was not available. Treat web content as background; \
+name the source in the text (e.g. 'per Reuters'). Numbers from tools are allowed, never invent any."""
+
+
 def generate(year, parsed, api_key, bonds=None, speech=None, market=None,
-             model=DEFAULT_MODEL, client=None, provider=llm.DEFAULT_PROVIDER, base_url="") -> dict:
+             model=DEFAULT_MODEL, client=None, provider=llm.DEFAULT_PROVIDER, base_url="", max_tokens=None,
+             tools=None) -> dict:
+    """tools: agent.Toolbox or None. Falls back to single-shot if tool calling fails."""
     prompt = build_prompt(year, parsed, bonds, speech, market)
-    text = llm.complete(provider, api_key, model, SYSTEM, prompt, client=client, base_url=base_url)
+    warn, text = [], None
+    if tools is not None:
+        try:
+            text = agent.complete(provider, api_key, model, SYSTEM + TOOL_NOTE, prompt, tools, max_tokens, base_url, client)
+        except Exception as e:
+            warn.append(f"Tool use unavailable, wrote without it: {str(e)[:200]}")
+    if text is None:
+        text = llm.complete(provider, api_key, model, SYSTEM, prompt, client=client, base_url=base_url, max_tokens=max_tokens)
     sections = {k: str(v) for k, v in parse_json(text).items() if k in SECTION_KEYS}
-    return {"sections": sections, "warnings": check_numbers(sections, prompt)}
+    src = prompt + "\n".join(tools.seen_text if tools else [])
+    out = {"sections": sections, "warnings": warn + check_numbers(sections, src)}
+    if tools is not None:
+        out["sources"] = tools.sources
+        out["datasets_used"] = sorted(set(tools.used))
+        out["datasets_missing"] = sorted(set(tools.missing))
+    return out

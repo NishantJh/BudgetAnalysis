@@ -2,6 +2,10 @@
 import os
 import sys
 import tempfile
+import threading
+import time
+import uuid
+from datetime import date
 from pathlib import Path
 
 import streamlit as st
@@ -46,12 +50,14 @@ if getattr(st.user, "is_logged_in", False):
     st.sidebar.write(f"{st.user.email} ({ROLE})")
     st.sidebar.button("Sign out", on_click=st.logout)
 st.title("Union Budget Analysis")
-st.caption("Budget year = FY start. 2025 means FY26 (Budget of 1 Feb 2025).")
+st.caption("Pick the Budget by its Feb presentation year, e.g. Budget 2026 = FY27.")
 
 result_box = st.container()  # report result renders at the top, always in view
 with st.form("inputs"):
     st.subheader("Report inputs")
-    year = st.number_input("Budget year", 2015, 2035, 2025, step=1)
+    _have = sorted(int(p.stem) for p in (Path(__file__).parent / "data" / "parsed").glob("[0-9][0-9][0-9][0-9].json"))
+    _years = sorted(set(_have) | set(range(2015, (date.today().year if date.today() >= date(date.today().year, 2, 1) else date.today().year - 1) + 1)), reverse=True)
+    year = st.selectbox("Budget year", _years, index=0, format_func=lambda y: f"Budget {y} (FY{(y + 1) % 100:02d})")
     older = st.multiselect("Older years for trend charts", list(range(year - 1, year - 13, -1)), default=list(range(year - 1, year - 7, -1)))
     st.markdown("**Market levels at the Budget (optional)**")
     c1, c2, c3 = st.columns(3)
@@ -122,6 +128,13 @@ with st.expander("Settings"):
     else:
         model = st.text_input("Model", dm, key=f"model_{provider}_{dm}")
     model = model or dm
+    mt = None
+    if provider == "compat":
+        mt = int(st.number_input("Max tokens (lower if your plan caps it)", 1000, 128000,
+                                 int(_get("OPENAI_COMPAT_MAX_TOKENS") or 16000), step=1000))
+    use_tools = st.checkbox("Let the AI read stored budget data and search the web", value=True, key="ai_tools")
+    tk = st.text_input("Search API key, Tavily (optional; Claude/OpenAI/Gemini search without it)", type="password", key="tavily_key")
+    search_keys = {"tavily": tk or _get("TAVILY_API_KEY"), "brave": _get("BRAVE_API_KEY")}
     if own_key:
         remember = st.checkbox("Remember on this device (stored in this browser only, never on the server)",
                                value=True, key="ai_remember")
@@ -152,6 +165,27 @@ with st.expander("Settings"):
     ann14 = st.file_uploader("Receipt Budget Annexure 14 PDF (optional)", type=["pdf"])
     expp = st.file_uploader("Expenditure Profile PDF (optional)", type=["pdf"])
 
+@st.cache_resource
+def _jobs() -> dict:
+    return {}  # job id -> {"status", "res", "err", "t0"}; lives on the server, survives page/session resets
+
+
+def _start_job(kwargs) -> str:
+    jid = uuid.uuid4().hex[:12]
+    job = {"status": "running", "res": None, "err": None, "t0": time.time()}
+    _jobs()[jid] = job
+
+    def work():
+        try:
+            job["res"] = pipeline.run(**kwargs)
+            job["status"] = "done"
+        except Exception as e:  # shown to the user, never silent
+            job["err"] = f"{type(e).__name__}: {e}"
+            job["status"] = "failed"
+    threading.Thread(target=work, daemon=True).start()
+    return jid
+
+
 if submitted:
     uploads = {}
     if bag:
@@ -161,46 +195,55 @@ if submitted:
     for k, f in (("receipt", rcpt), ("annex14", ann14), ("expenditure_profile", expp)):
         if f:
             uploads[k] = (f.name, f.getvalue())
-    # Park the request in session_state: a widget-triggered rerun (browser-storage component)
-    # can interrupt a long run, and the next run must resume it instead of dropping it.
-    st.session_state["pending"] = dict(year=year, older=older, key=key or None, market=market or None, model=model,
-                                       provider=provider, base_url=base_url, uploads=uploads or None)
-    st.session_state.pop("res", None)
+    jid = _start_job(dict(
+        year=year, compare_years=older, api_key=key or None, market=market or None, model=model, provider=provider,
+        base_url=base_url, max_tokens=mt, use_tools=use_tools, search_keys=search_keys,
+        data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None,
+        store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else "")))
+    st.session_state["job"] = jid
+    st.session_state["job_year"] = year
+    st.session_state["job_nokey"] = not key
+    st.query_params["job"] = jid  # lets a reloaded page find the running/finished report
 
-pend = st.session_state.get("pending")
-if pend:
-    if not pend["key"]:
-        result_box.warning("No API key: report will have tables and charts but no commentary.")
-    with result_box, st.spinner("Fetching, parsing, writing..."):
+
+@st.fragment(run_every=3)
+def _show_job(jid):
+    job = _jobs().get(jid)
+    if job is None:
+        st.warning("That report is no longer on the server (app restarted). Generate it again.")
+        return
+    if job["status"] == "running":
+        st.info(f"Working on the report... {int(time.time() - job['t0'])}s. This page updates by itself; "
+                "you can also reload it.")
+        if st.session_state.get("job_nokey"):
+            st.caption("No API key: the report will have tables and charts but no commentary.")
+        return
+    if job["status"] == "failed":
+        st.error(f"Failed: {job['err']}")
+        return
+    st.rerun()  # done: leave the fragment and draw the buttons in a normal run
+
+
+jid = st.session_state.get("job") or st.query_params.get("job")
+job = _jobs().get(jid) if jid else None
+with result_box:
+    if jid and (job is None or job["status"] != "done"):
+        _show_job(jid)
+    elif job:
+        res = job["res"]
+        ry = st.session_state.get("job_year", year)
+        st.success("Report ready.")
+        st.download_button("Download Word report", res["docx"], f"budget_{ry}.docx",
+                           "application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_docx")
+        st.download_button("Download Excel", res["xlsx"], f"budget_{ry}.xlsx",
+                           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_xlsx")
         try:
-            res = pipeline.run(pend["year"], pend["older"], pend["key"], pend["market"], pend["model"],
-                               provider=pend["provider"], base_url=pend["base_url"],
-                               data=Path(tempfile.gettempdir()) / "budget_data", uploads=pend["uploads"],
-                               store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else ""))
+            dg = res.get("diagnostics", {})
+            j = lambda k: ", ".join(str(x) for x in dg.get(k, [])) or "none"
+            with st.expander("Run notes (not in the report)"):
+                st.write("Items not found in source:", j("missing"))
+                st.write("Numbers to verify in commentary:", j("number_checks"))
+                st.write("Data checks:", j("quality"))
+                st.write("Sections without commentary:", j("sections_without_commentary"))
         except Exception as e:
-            st.session_state.pop("pending", None)
-            result_box.error(f"Failed: {type(e).__name__}: {e}")
-            st.stop()
-    st.session_state["res"] = res
-    st.session_state["res_year"] = pend["year"]
-    st.session_state.pop("pending", None)
-
-res = st.session_state.get("res")
-if res:
-  with result_box:
-    ry = st.session_state.get("res_year", year)
-    st.success("Report ready.")
-    st.download_button("Download Word report", res["docx"], f"budget_{ry}.docx",
-                       "application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_docx")
-    st.download_button("Download Excel", res["xlsx"], f"budget_{ry}.xlsx",
-                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_xlsx")
-    try:
-        dg = res.get("diagnostics", {})
-        j = lambda k: ", ".join(str(x) for x in dg.get(k, [])) or "none"
-        with st.expander("Run notes (not in the report)"):
-            st.write("Items not found in source:", j("missing"))
-            st.write("Numbers to verify in commentary:", j("number_checks"))
-            st.write("Data checks:", j("quality"))
-            st.write("Sections without commentary:", j("sections_without_commentary"))
-    except Exception as e:
-        st.caption(f"Run notes unavailable: {e}")
+            st.caption(f"Run notes unavailable: {e}")
