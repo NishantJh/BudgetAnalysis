@@ -174,12 +174,12 @@ def ministries(doc, year, detail, n=15, gdp=None):
 
 
 def schemes(doc, year, detail, n=12):
-    for key, title, src in (("css", "Largest Centrally Sponsored Schemes", "Statement 4A"),
-                            ("cs_schemes", "Largest Central Sector Schemes", "Statement 4B")):
+    for key, title, src, head in (("css", "Largest centrally sponsored schemes", "Statement 4A", "Largest Centrally Sponsored Schemes"),
+                                  ("cs_schemes", "Largest central sector schemes", "Statement 4B", "Largest Expenditure Segments")):
         sc = sorted([x for x in detail.get(key) or [] if x.get("be_next")], key=lambda x: -x["be_next"])
         if not sc:
             continue
-        doc.add_heading(title, 2)
+        doc.add_heading(head, 2)
         table(doc, ["Scheme"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"],
               [[x["name"][:60]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] for x in sc[:n]], title=title)
         note(doc, f"Source: Expenditure Profile, {src}.")
