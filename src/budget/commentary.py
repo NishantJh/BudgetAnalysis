@@ -2,6 +2,7 @@
 import json
 import re
 
+from . import llm
 from .metrics import as_prompt_table, fy, ratios
 
 DEFAULT_MODEL = "claude-fable-5-2"
@@ -75,13 +76,8 @@ def check_numbers(sections: dict, prompt: str) -> list[str]:
 
 
 def generate(year, parsed, api_key, bonds=None, speech=None, market=None,
-             model=DEFAULT_MODEL, client=None) -> dict:
+             model=DEFAULT_MODEL, client=None, provider=llm.DEFAULT_PROVIDER) -> dict:
     prompt = build_prompt(year, parsed, bonds, speech, market)
-    if client is None:
-        import anthropic
-        client = anthropic.Anthropic(api_key=api_key)
-    msg = client.messages.create(model=model, max_tokens=8000, system=SYSTEM,
-                                 messages=[{"role": "user", "content": prompt}])
-    text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+    text = llm.complete(provider, api_key, model, SYSTEM, prompt, client=client)
     sections = {k: str(v) for k, v in parse_json(text).items() if k in SECTION_KEYS}
     return {"sections": sections, "warnings": check_numbers(sections, prompt)}

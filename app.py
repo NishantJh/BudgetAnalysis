@@ -7,7 +7,7 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
-from budget import commentary, pipeline  # noqa: E402
+from budget import commentary, llm, pipeline  # noqa: E402
 
 st.set_page_config(page_title="Union Budget Analysis", layout="centered")
 st.title("Union Budget Analysis")
@@ -41,12 +41,17 @@ market = {k: v for k, v in {"10Y G-sec yield %": g10, "USD/INR": usd, "Nifty 50"
                             "Expected: Net borrowing Rs lakh cr": enb}.items() if v.strip()}
 
 with st.expander("Settings"):
-    try:
-        key = st.secrets["ANTHROPIC_API_KEY"]
-    except Exception:
-        key = os.environ.get("ANTHROPIC_API_KEY", "")
-    key = key or st.text_input("Anthropic API key", type="password")
-    model = st.text_input("Claude model", commentary.DEFAULT_MODEL)
+    def _get(name):
+        try:
+            return st.secrets[name]
+        except Exception:
+            return os.environ.get(name, "")
+    det, key = llm.detect(_get)
+    names = list(llm.PROVIDERS)
+    provider = st.selectbox("AI provider", names, index=names.index(det),
+                            format_func=lambda p: llm.PROVIDERS[p]["label"])
+    key = _get(llm.PROVIDERS[provider]["env"]) or st.text_input(f"{llm.PROVIDERS[provider]['label']} API key", type="password")
+    model = st.text_input("Model", llm.default_model(provider), key=f"model_{provider}")
     st.caption("If the site cannot be reached, upload the PDFs for the selected year.")
     bag = st.file_uploader("Budget at a Glance PDF", type=["pdf", "xlsx"])
     speech = st.file_uploader("Budget Speech PDF", type=["pdf"])
@@ -61,7 +66,7 @@ if submitted:
         st.warning("No API key: report will have tables and charts but no commentary.")
     with st.spinner("Fetching, parsing, writing..."):
         try:
-            res = pipeline.run(year, older, key or None, market or None, model,
+            res = pipeline.run(year, older, key or None, market or None, model, provider=provider,
                                data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None)
         except Exception as e:
             st.error(f"Failed: {e}")
