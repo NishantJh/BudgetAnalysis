@@ -48,6 +48,7 @@ if getattr(st.user, "is_logged_in", False):
 st.title("Union Budget Analysis")
 st.caption("Budget year = FY start. 2025 means FY26 (Budget of 1 Feb 2025).")
 
+result_box = st.container()  # report result renders at the top, always in view
 with st.form("inputs"):
     st.subheader("Report inputs")
     year = st.number_input("Budget year", 2015, 2035, 2025, step=1)
@@ -169,8 +170,8 @@ if submitted:
 pend = st.session_state.get("pending")
 if pend:
     if not pend["key"]:
-        st.warning("No API key: report will have tables and charts but no commentary.")
-    with st.spinner("Fetching, parsing, writing..."):
+        result_box.warning("No API key: report will have tables and charts but no commentary.")
+    with result_box, st.spinner("Fetching, parsing, writing..."):
         try:
             res = pipeline.run(pend["year"], pend["older"], pend["key"], pend["market"], pend["model"],
                                provider=pend["provider"], base_url=pend["base_url"],
@@ -178,7 +179,7 @@ if pend:
                                store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else ""))
         except Exception as e:
             st.session_state.pop("pending", None)
-            st.error(f"Failed: {type(e).__name__}: {e}")
+            result_box.error(f"Failed: {type(e).__name__}: {e}")
             st.stop()
     st.session_state["res"] = res
     st.session_state["res_year"] = pend["year"]
@@ -186,6 +187,7 @@ if pend:
 
 res = st.session_state.get("res")
 if res:
+  with result_box:
     ry = st.session_state.get("res_year", year)
     st.success("Report ready.")
     st.download_button("Download Word report", res["docx"], f"budget_{ry}.docx",
