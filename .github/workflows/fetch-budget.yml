@@ -28,7 +28,7 @@ jobs:
       - name: Save parsed data to parsed-data branch
         if: ${{ !inputs.probe }}
         run: |
-          mkdir /tmp/new && cp data/parsed/*.json /tmp/new/ 2>/dev/null || true
+          mkdir /tmp/new /tmp/speech && cp data/parsed/*.json /tmp/new/ 2>/dev/null || true; cp data/speech/*.txt /tmp/speech/ 2>/dev/null || true
           git config user.name "budget-bot"; git config user.email "bot@users.noreply.github.com"
           git fetch origin parsed-data || git branch parsed-data origin/main
           git checkout -f parsed-data 2>/dev/null || git checkout -B parsed-data origin/main
@@ -36,5 +36,6 @@ jobs:
           # only the fetched year's files overwrite (newest budget wins)
           Y=$(python3 -c "import json;print(json.loads(open('out.txt').read().splitlines()[-1])['year'])")
           cp /tmp/new/${Y}.json /tmp/new/${Y}_detail.json data/parsed/ 2>/dev/null || true
-          git add data/parsed
+          mkdir -p data/speech; cp /tmp/speech/${Y}.txt data/speech/ 2>/dev/null || true
+          git add data/parsed data/speech
           git diff --cached --quiet || (git commit -m "data: auto-fetched FY${Y} [skip ci]" && git push origin parsed-data)

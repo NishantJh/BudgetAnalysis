@@ -115,6 +115,11 @@ def run(year: int, probe=False, data: Path | None = None) -> dict:
         return report
     parse.parse_year(year, data / "raw", data / "parsed")
     detail.load(year, data)
+    if "speech" in got:
+        from . import commentary
+        sp = data / "speech" / f"{year}.txt"
+        sp.parent.mkdir(parents=True, exist_ok=True)
+        sp.write_text(commentary.speech_text(raw / "speech.pdf"))
     return report
 
 
