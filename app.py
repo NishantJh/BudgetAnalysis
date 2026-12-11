@@ -160,19 +160,29 @@ if submitted:
     for k, f in (("receipt", rcpt), ("annex14", ann14), ("expenditure_profile", expp)):
         if f:
             uploads[k] = (f.name, f.getvalue())
-    if not key:
+    # Park the request in session_state: a widget-triggered rerun (browser-storage component)
+    # can interrupt a long run, and the next run must resume it instead of dropping it.
+    st.session_state["pending"] = dict(year=year, older=older, key=key or None, market=market or None, model=model,
+                                       provider=provider, base_url=base_url, uploads=uploads or None)
+    st.session_state.pop("res", None)
+
+pend = st.session_state.get("pending")
+if pend:
+    if not pend["key"]:
         st.warning("No API key: report will have tables and charts but no commentary.")
     with st.spinner("Fetching, parsing, writing..."):
         try:
-            res = pipeline.run(year, older, key or None, market or None, model, provider=provider, base_url=base_url,
-                               data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None,
+            res = pipeline.run(pend["year"], pend["older"], pend["key"], pend["market"], pend["model"],
+                               provider=pend["provider"], base_url=pend["base_url"],
+                               data=Path(tempfile.gettempdir()) / "budget_data", uploads=pend["uploads"],
                                store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else ""))
         except Exception as e:
-            st.session_state.pop("res", None)
+            st.session_state.pop("pending", None)
             st.error(f"Failed: {type(e).__name__}: {e}")
             st.stop()
     st.session_state["res"] = res
-    st.session_state["res_year"] = year
+    st.session_state["res_year"] = pend["year"]
+    st.session_state.pop("pending", None)
 
 res = st.session_state.get("res")
 if res:
