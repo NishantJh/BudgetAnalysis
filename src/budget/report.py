@@ -8,7 +8,8 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
-from . import charts
+from . import analyst, charts
+from . import highlights_page as hp
 from . import series as S
 from .metrics import SECTIONS, auto_summary, fy, label, rows
 
@@ -128,6 +129,20 @@ def add_history_table(doc, by_year, keys=HIST_KEYS, last=12):
     r.italic = True; r.font.size = Pt(9)
 
 
+ORANGE = RGBColor(0xC5, 0x5A, 0x11)
+
+
+def add_point(doc, text, maxlen=300):
+    """Bullet in analyst style: third person, orange bold lead phrase."""
+    t = analyst.third_person(text, maxlen)
+    lead, rest = analyst.lead_and_rest(t)
+    p = doc.add_paragraph(style="List Bullet")
+    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    r = p.add_run(lead)
+    r.bold, r.font.color.rgb = True, ORANGE
+    p.add_run(rest)
+
+
 def add_highlights(doc, hl, seen=frozenset()):
     if not hl:
         return
@@ -139,10 +154,9 @@ def add_highlights(doc, hl, seen=frozenset()):
             continue
         doc.add_heading(title, 2)
         for it in items:
-            p = doc.add_paragraph(style="List Bullet")
-            r = p.add_run(f"Para {it['para']}: "); r.bold = True; r.font.color.rgb = MID
-            p.add_run(it["text"])
-    doc.add_paragraph("Extracted from the Speech text by keyword rules, not interpreted. Paragraph numbers refer to the Speech.")
+            add_point(doc, it["text"])
+    note_ = doc.add_paragraph().add_run("Selected from the Budget Speech by keyword rules and worded in the third person.")
+    note_.italic, note_.font.size = True, Pt(9)
 
 
 def section_chart(key, parsed, year, by_year):
@@ -173,22 +187,20 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     by_year = by_year or {year: parsed}
     doc = Document()
     for s in doc.sections:
-        s.left_margin = s.right_margin = Inches(1)
+        s.left_margin = s.right_margin = Inches(0.8)
+        s.top_margin = s.bottom_margin = Inches(0.7)
     _font(doc.styles["Normal"], 12)
     for name, size in (("Title", 28), ("Heading 1", 18), ("Heading 2", 14)):
         _font(doc.styles[name], size, True, NAVY)
     _font(doc.styles["List Bullet"], 12)
-    doc.add_paragraph("Union Budget Analysis", style="Title")
-    sub = doc.add_paragraph(); r = sub.add_run(f"{fy(year)} · Market impact report"); r.font.size = Pt(14); r.font.color.rgb = MID
-    doc.add_paragraph("Source: indiabudget.gov.in (Budget at a Glance, Budget Speech). Figures in Rs crore as published.")
+    hp.add_page(doc, year, parsed, detail or {}, extras, market)
     if market:
         doc.add_heading("Market levels (user-entered)", 2)
         t = doc.add_table(rows=0, cols=2); t.style = "Table Grid"
         for k, v in market.items():
             c = t.add_row().cells; c[0].text, c[1].text = str(k), str(v)
     secs = commentary.get("sections", {})
-    rd.at_a_glance(doc, year, parsed, detail or {}, extras)
-    commentary_only = {"income_tax", "schemes", "sector_impact", "market_view", "faq", "what_to_watch"}
+    commentary_only = {"executive_summary", "income_tax", "schemes", "sector_impact", "market_view", "faq", "what_to_watch"}
     skipped = [t for k, t in TITLES if k in commentary_only and not secs.get(k)]
     for key, title in TITLES:
         if key in commentary_only and not secs.get(key):
@@ -204,11 +216,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             add_table(doc, parsed, year, SECTIONS[TABLE_FOR[key]])
         for png in section_chart(key, parsed, year, by_year):
             add_image(doc, png)
-        if key == "executive_summary" and not secs.get(key):
-            add_text(doc, auto_summary(parsed, year))
-            doc.add_paragraph("Key numbers computed from the data. Claude commentary was not generated for this run.").runs[0].italic = True
-        else:
-            add_text(doc, secs.get(key) or "Not available.")
+        add_text(doc, secs.get(key) or "Not available.")
         if key == "market_view":
             rd.market_reaction(doc, year, market)
         if key == "fiscal_math":
