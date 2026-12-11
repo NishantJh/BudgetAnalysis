@@ -51,7 +51,14 @@ with st.expander("Settings"):
     provider = st.selectbox("AI provider", names, index=names.index(det),
                             format_func=lambda p: llm.PROVIDERS[p]["label"])
     key = _get(llm.PROVIDERS[provider]["env"]) or st.text_input(f"{llm.PROVIDERS[provider]['label']} API key", type="password")
-    model = st.text_input("Model", llm.default_model(provider), key=f"model_{provider}")
+    base_url = ""
+    dm = llm.default_model(provider)
+    if provider == "compat":
+        preset = st.selectbox("Preset", ["(custom)"] + list(llm.COMPAT_PRESETS))
+        pu, pm = llm.COMPAT_PRESETS.get(preset, ("", ""))
+        base_url = st.text_input("Base URL", _get("OPENAI_COMPAT_BASE_URL") or pu, key=f"url_{preset}")
+        dm = _get("OPENAI_COMPAT_MODEL") or pm
+    model = st.text_input("Model", dm, key=f"model_{provider}_{dm}")
     st.caption("If the site cannot be reached, upload the PDFs for the selected year.")
     bag = st.file_uploader("Budget at a Glance PDF", type=["pdf", "xlsx"])
     speech = st.file_uploader("Budget Speech PDF", type=["pdf"])
@@ -66,7 +73,7 @@ if submitted:
         st.warning("No API key: report will have tables and charts but no commentary.")
     with st.spinner("Fetching, parsing, writing..."):
         try:
-            res = pipeline.run(year, older, key or None, market or None, model, provider=provider,
+            res = pipeline.run(year, older, key or None, market or None, model, provider=provider, base_url=base_url,
                                data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None)
         except Exception as e:
             st.error(f"Failed: {e}")

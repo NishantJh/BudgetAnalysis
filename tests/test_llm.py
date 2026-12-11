@@ -1,3 +1,4 @@
+import pytest
 from unittest import mock
 
 from budget import llm
@@ -24,3 +25,11 @@ def test_gemini():
     with mock.patch("budget.llm.requests.post", return_value=_resp(j)) as post:
         assert llm.complete("gemini", "k", "gemini-x", "s", "p") == "ab"
         assert "gemini-x:generateContent" in post.call_args[0][0]
+
+
+def test_compat():
+    with mock.patch("budget.llm.requests.post", return_value=_resp({"choices": [{"message": {"content": "ok"}}]})) as post:
+        assert llm.complete("compat", "k", "m", "s", "p", base_url="https://x.ai/v2/") == "ok"
+        assert post.call_args[0][0] == "https://x.ai/v2/chat/completions"
+    with pytest.raises(ValueError):
+        llm.complete("compat", "k", "m", "s", "p")
