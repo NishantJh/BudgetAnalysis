@@ -59,3 +59,14 @@ def test_report_with_detail(tmp_path):
     for h in ("Borrowing programme, 10-year view", "Where the tax rupee comes from", "Allocations by ministry and department",
               "Largest centrally sponsored schemes", "Subsidies", "Special bonds and securities"):
         assert h in heads, h
+
+
+def test_bonds_section_lines():
+    import io
+    from docx import Document
+    from budget import report_detail as RD
+    d = Document()
+    hits = [{"categories": ["sgb"], "line": "2.16 Interest on Sovereign Gold Bond Scheme 2015 1051.55 0 1051.55 1227.79 0 1227.79 1500 0 1500 2345.47 0 2345.47"}]
+    RD.bonds_section(d, {"summary": {"sgb": {"hits": 1, "docs": ["eb_all"]}}, "hits": hits}, 2026)
+    txt = "\n".join(p.text for p in d.paragraphs)
+    assert "Interest on Sovereign Gold Bond Scheme 2015: BE FY2026-27 Rs 2,345 crore" in txt

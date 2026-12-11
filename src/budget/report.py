@@ -188,7 +188,13 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             c = t.add_row().cells; c[0].text, c[1].text = str(k), str(v)
     secs = commentary.get("sections", {})
     rd.at_a_glance(doc, year, parsed, detail or {}, extras)
+    commentary_only = {"income_tax", "schemes", "sector_impact", "market_view", "faq", "what_to_watch"}
+    skipped = [t for k, t in TITLES if k in commentary_only and not secs.get(k)]
     for key, title in TITLES:
+        if key in commentary_only and not secs.get(key):
+            if key == "market_view":
+                rd.market_reaction(doc, year, market)
+            continue
         if key == "fiscal_math":
             seen = {i["para"] for k in ("capital_markets", "personal_tax", "cheaper", "costlier") for i in (extras or {}).get(k, [])}
             add_highlights(doc, highlights, seen)
@@ -202,7 +208,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             add_text(doc, auto_summary(parsed, year))
             doc.add_paragraph("Key numbers computed from the data. Claude commentary was not generated for this run.").runs[0].italic = True
         else:
-            add_text(doc, secs.get(key) or "Commentary not generated for this run (needs an API key).")
+            add_text(doc, secs.get(key) or "Not available.")
         if key == "market_view":
             rd.market_reaction(doc, year, market)
         if key == "fiscal_math":
@@ -219,13 +225,15 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             rd.tax_mix(doc, year, detail or {})
         if key == "borrowing":
             rd.borrowing(doc, year, detail or {})
-            rd.bonds_section(doc, bonds)
+            rd.bonds_section(doc, bonds, year)
         if key == "spending":
             rd.spending_mix(doc, year, detail or {})
             rd.ministries(doc, year, detail or {})
             rd.schemes(doc, year, detail or {})
             rd.subsidies(doc, year, detail or {})
     doc.add_heading("Notes", 1)
+    if skipped:
+        doc.add_paragraph("Sections left out because Claude commentary was not generated (needs an API key): " + "; ".join(skipped) + ".")
     if parsed.get("missing"):
         doc.add_paragraph("Not found in source: " + ", ".join(parsed["missing"]))
     doc.add_paragraph("Commentary is AI-generated from the parsed figures and the Budget Speech; verify before external use.")
