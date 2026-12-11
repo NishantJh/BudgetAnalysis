@@ -10,15 +10,20 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def ensure_year(year: int, current_year: int, data: Path, uploads: dict | None = None) -> dict:
     """Parsed BAG for a year: cached JSON, else upload/fetch then parse."""
-    pj = data / "parsed" / f"{year}.json"
-    if pj.exists():
-        return json.loads(pj.read_text())
+    for base in (data, ROOT / "data"):  # temp cache first, then data bundled in the repo
+        pj = base / "parsed" / f"{year}.json"
+        if pj.exists():
+            return json.loads(pj.read_text())
     raw = data / "raw" / str(year)
     raw.mkdir(parents=True, exist_ok=True)
     for key, (name, blob) in (uploads or {}).items():
         (raw / f"{key}{Path(name).suffix}").write_bytes(blob)
     if not any((raw / f"bag.{e}").exists() for e in ("pdf", "xlsx")):
         fetch.fetch_year(year, current_year, raw_dir=data / "raw", only=["bag", "speech"])
+    if not any((raw / f"bag.{e}").exists() for e in ("pdf", "xlsx")):
+        raise RuntimeError(
+            f"Budget at a Glance for FY{year} could not be downloaded (indiabudget.gov.in may block this server). "
+            f"Upload the Budget at a Glance PDF for {year} in Settings and run again.")
     return json.loads(parse.parse_year(year, data / "raw", data / "parsed").read_text())
 
 
@@ -32,10 +37,17 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
         uploads: dict | None = None, client=None, speech_text: str | None = None,
         provider: str = "anthropic", base_url: str = "") -> dict:
     data = data or ROOT / "data"
-    by_year = {y: ensure_year(y, year, data, uploads if y == year else None) for y in sorted({year, *compare_years})}
+    by_year, skipped = {}, []
+    for y in sorted({year, *compare_years}):
+        try:
+            by_year[y] = ensure_year(y, year, data, uploads if y == year else None)
+        except Exception as e:
+            if y == year:
+                raise  # selected year is required; others are comparison only
+            skipped.append(f"FY{y} comparison skipped: {e}")
     cleaned = {y: quality.clean(p) for y, p in by_year.items()}
     by_year = {y: c for y, (c, _) in cleaned.items()}
-    notes = [n for _, ns in cleaned.values() for n in ns]
+    notes = skipped + [n for _, ns in cleaned.values() for n in ns]
     gt = detail.gdp_table()
     for y, p in by_year.items():
         g = {int(k): v for k, v in p.get("gdp", {}).items()}
@@ -60,7 +72,7 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
         extras["fiscal_pct"] = highlights.debt_gdp(speech)
     sect = sectors.signals(speech) if speech else None
     mrows = markets.scan(speech) if speech else []
-    dets = {y: detail.load(y, data) for y in sorted({year, *compare_years}) if y != year}
+    dets = {y: detail.load(y, data) for y in sorted(by_year) if y != year}
     doc = report.build(year, parsed, com, by_year, market, com["warnings"], hl, det, bd, extras, sect, dets, speech, mrows)
     wb = excel.build_workbook(by_year)
     xb = io.BytesIO(); wb.save(xb)

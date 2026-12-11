@@ -137,3 +137,12 @@ def test_bilingual_wrapped_rows():
     assert out["tax_revenue_net"]["actual"] == 2500039
     assert out["borrowings_other_liabilities"]["be_next"] == 1695768
     assert out["revenue_expenditure"]["be"] == 3944255
+
+
+def test_ensure_year_uses_bundled_and_errors_cleanly(tmp_path, monkeypatch):
+    import pytest
+    from budget import fetch, pipeline
+    monkeypatch.setattr(fetch, "fetch_year", lambda *a, **k: {})  # site blocked
+    assert pipeline.ensure_year(2018, 2025, tmp_path)["items"]  # bundled JSON, no download
+    with pytest.raises(RuntimeError, match="Upload"):
+        pipeline.ensure_year(1990, 2025, tmp_path)
