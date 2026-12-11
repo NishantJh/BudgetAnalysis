@@ -27,6 +27,28 @@ def ensure_year(year: int, current_year: int, data: Path, uploads: dict | None =
     return json.loads(parse.parse_year(year, data / "raw", data / "parsed").read_text())
 
 
+DETAIL_DOCS = ("receipt", "annex14", "expenditure_profile")
+
+
+def ensure_detail_docs(year: int, current_year: int, data: Path, uploads: dict | None = None) -> list[str]:
+    """Save uploaded Receipt Budget / Annex 14 / Expenditure Profile PDFs; try the site for any still missing.
+    Returns notes about documents that are unavailable (the report then skips those sections)."""
+    raw = data / "raw" / str(year)
+    raw.mkdir(parents=True, exist_ok=True)
+    for key, (name, blob) in (uploads or {}).items():
+        if key in DETAIL_DOCS:
+            (raw / f"{key}.pdf").write_bytes(blob)
+    have = detail.load(year, data)
+    need = [k for k, marker in (("receipt", "taxlines"), ("annex14", "redemptions"), ("expenditure_profile", "ministries"))
+            if marker not in have and not (raw / f"{k}.pdf").exists()]
+    if need:
+        try:
+            fetch.fetch_year(year, current_year, raw_dir=data / "raw", only=need)
+        except Exception:
+            pass
+    return [f"{k} PDF not available for FY{year}: related report sections skipped" for k in need if not (raw / f"{k}.pdf").exists()]
+
+
 def speech_path(year: int, data: Path):
     p = data / "raw" / str(year) / "speech.pdf"
     return p if p.exists() else None
@@ -66,6 +88,7 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     if api_key or client:
         com = commentary.generate(year, parsed, api_key, bd, speech, market, model, client, provider, base_url)
     hl = highlights.extract(speech) if speech else None
+    notes += ensure_detail_docs(year, year, data, uploads)
     det = detail.load(year, data)
     extras = highlights.reader_extras(speech) if speech else None
     if extras is not None:

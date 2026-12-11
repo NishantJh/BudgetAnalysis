@@ -3,7 +3,7 @@ subsidies) for a year from raw PDFs, cached as data/parsed/<year>_detail.json.""
 import json
 from pathlib import Path
 
-from . import expprofile, receipts
+from . import expprofile, receipts, receipts_extra
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -13,12 +13,33 @@ def gdp_table() -> dict:
     return {int(k): v for k, v in json.loads(p.read_text())["gdp"].items()} if p.exists() else {}
 
 
+def _add_extras(out: dict, raw: Path) -> bool:
+    """Parse extra Receipt Budget tables and Annex 14 from raw PDFs into out. True if anything was added."""
+    rp, ap = raw / "receipt.pdf", raw / "annex14.pdf"
+    r = rp if rp.exists() and "taxlines" not in out else None
+    a = ap if ap.exists() and "redemptions" not in out else None
+    if not (r or a):
+        return False
+    try:
+        out.update(receipts_extra.extras(r, a))
+    except Exception as e:
+        out.setdefault("errors", []).append(f"extras: {e}")
+    return True
+
+
 def load(year: int, data: Path) -> dict:
+    """Detail tables: cache in data/parsed (temp dir first, then the bundled repo data), then raw PDFs."""
+    raw = data / "raw" / str(year)
     for base in (data, ROOT / "data"):
         cache = base / "parsed" / f"{year}_detail.json"
         if cache.exists():
-            return json.loads(cache.read_text())
-    raw = data / "raw" / str(year)
+            out = json.loads(cache.read_text())
+            if _add_extras(out, raw):  # newer docs on disk fill in missing tables
+                tmp = data / "parsed" / f"{year}_detail.json"
+                tmp.parent.mkdir(parents=True, exist_ok=True)
+                tmp.write_text(json.dumps(out))
+            return out
+    cache = data / "parsed" / f"{year}_detail.json"
     out = {}
     for name, fn in (("receipt.pdf", lambda p: {"trends": receipts.trends(p), "abstract": receipts.abstract(p)}),
                      ("expenditure_profile.pdf", expprofile.statements)):
@@ -28,6 +49,7 @@ def load(year: int, data: Path) -> dict:
                 out.update(fn(p))
             except Exception as e:  # keep going; report missing parts
                 out.setdefault("errors", []).append(f"{name}: {e}")
+    _add_extras(out, raw)
     if out:
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(out))

@@ -326,6 +326,10 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     res = rm.financing(doc, year, parsed, detail, rev, extras, secs, bonds, market)
     label, score = res if res else ("Unscored", 0)
     rm.revenue(doc, year, parsed, detail, rev, secs, by_year)
+    rx.cesses(doc, year, detail)
+    rx.states(doc, year, detail)
+    rx.maturity(doc, year, detail)
+    rx.arrears(doc, year, detail)
     if not rev:
         doc.add_heading("Receipts", 1)
         add_table(doc, parsed, year, SECTIONS["receipts"], title="Receipts at a glance")
@@ -369,6 +373,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     return doc
 
 
+from . import report_extra as rx  # noqa: E402
 from . import report_market as rm  # noqa: E402
 from . import report_detail as rd  # noqa: E402  (late import: report_detail imports helpers above)
 
