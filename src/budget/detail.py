@@ -3,7 +3,7 @@ subsidies) for a year from raw PDFs, cached as data/parsed/<year>_detail.json.""
 import json
 from pathlib import Path
 
-from . import expprofile, receipts, receipts_extra
+from . import expprofile, receipts, receipts_extra, expprofile_extra
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -18,10 +18,15 @@ def _add_extras(out: dict, raw: Path) -> bool:
     rp, ap = raw / "receipt.pdf", raw / "annex14.pdf"
     r = rp if rp.exists() and "taxlines" not in out else None
     a = ap if ap.exists() and "redemptions" not in out else None
-    if not (r or a):
+    ep = raw / "expenditure_profile.pdf"
+    e = ep if ep.exists() and "transfers" not in out else None
+    if not (r or a or e):
         return False
     try:
-        out.update(receipts_extra.extras(r, a))
+        if r or a:
+            out.update(receipts_extra.extras(r, a))
+        if e:
+            out.update(expprofile_extra.extras(e))
     except Exception as e:
         out.setdefault("errors", []).append(f"extras: {e}")
     return True

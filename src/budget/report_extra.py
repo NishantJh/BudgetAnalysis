@@ -163,3 +163,49 @@ def all_sections(doc, year, detail):
     cesses(doc, year, detail)
     states(doc, year, detail)
     arrears(doc, year, detail)
+
+
+def revisions(doc, year, detail):
+    """Major variations between BE-RE and RE-BE (Statements 2A, 2B) and transfers to States (Statement 18)."""
+    v1, v2, tr, ebr = (detail.get(k) for k in ("variation_be_re", "variation_re_be", "transfers", "ebr"))
+    if not (v1 or v2 or tr):
+        return
+    C, P = fy(year), fy(year - 1)
+    doc.add_heading("Expenditure Revisions and Transfers to States", 1)
+    for v, title, a, b in ((v1, "Largest revisions, BE-{P} to RE-{P}", f"BE-{P}", f"RE-{P}"), (v2, "Largest changes, RE-{P} to BE-{C}", f"RE-{P}", f"BE-{C}")):
+        if not v or not v["rows"]:
+            continue
+        rows = sorted(v["rows"], key=lambda r: -abs(r["change"]))
+        rows = [r for r in rows if not r["label"].startswith("Other Expenditure")][:6]
+        t = v["total"] or {}
+        up = [r for r in rows if r["change"] > 0][:3]
+        dn = [r for r in rows if r["change"] < 0][:2]
+        if t:
+            txt = f"Total expenditure moves from {_lc(t['from'])} to {_lc(t['to'])} ({'up' if t['change'] > 0 else 'down'} Rs {abs(t['change']):,.0f} crore). "
+            if up:
+                txt += f"The biggest additions are {join_and(r['label'].lower() if r['label'][:2].islower() else r['label'] for r in up)}."
+            if dn:
+                txt += f" The largest cuts are {join_and(r['label'] for r in dn)}."
+            para(doc, txt)
+        out = [[r["label"], _n(r["from"]), _n(r["to"]), _n(r["change"])] for r in rows]
+        if t:
+            out.append(["Total expenditure", _n(t["from"]), _n(t["to"]), _n(t["change"])])
+        tbl(doc, ["Rs crore", a, b, "Change"], out, widths=[240, 80, 80, 80], bold_rows=(len(out) - 1,) if t else (), title=title.format(P=P, C=C),
+            src="Source: Union Budget documents; Expenditure Profile, Statements 2A and 2B.")
+    if tr and tr.get("total"):
+        T_ = tr["total"]
+        headline(doc, f"Transfers to States and UTs other than tax devolution are budgeted at {_lc(T_['be_next'])} in {C}, {_g(T_['be_next'], T_['re']).replace('+', 'up ').replace('-', 'down ')} on RE-{P}")
+        lines = [("Important items (disaster funds, externally aided, capital loans)", "important"), ("Finance Commission grants", "finance_commission"),
+                 ("Centrally sponsored schemes (revenue)", "css"), ("Other transfers to States", "other_states"), ("Delhi, Puducherry and Jammu & Kashmir", "uts"),
+                 ("Special assistance loans for capital investment", "special_assistance_loan")]
+        out = [[lab, _n(tr[k]["actual"]), _n(tr[k]["re"]), _n(tr[k]["be_next"]), _g(tr[k]["be_next"], tr[k]["re"])] for lab, k in lines if k in tr]
+        out.append(["Total", _n(T_["actual"]), _n(T_["re"]), _n(T_["be_next"]), _g(T_["be_next"], T_["re"])])
+        sa = tr.get("special_assistance_loan")
+        if sa and sa["re"]:
+            para(doc, f"Special capital-investment loans to States rise to {_lc(sa['be_next'])} from {_lc(sa['re'])}, which supports State capex but adds to the Centre's lending and to States' debt.")
+        tbl(doc, ["Rs crore", f"Actual-{fy(year - 2)}", f"RE-{P}", f"BE-{C}", f"Growth, BE-{C} over RE-{P}"], out, widths=[210, 62, 62, 62, 90], bold_rows=(len(out) - 1,),
+            title="Transfers to States and UTs, excluding tax devolution", src="Source: Union Budget documents; Expenditure Profile, Statement 18. Lines overlap with the groups above them.")
+    if ebr and ebr.get("outstanding"):
+        o = ebr["outstanding"]
+        para(doc, f"Extra-budgetary resources through government fully serviced bonds stand at {_lc(o['re'])} at the end of RE-{P}; repayments of {_cr(ebr.get('repayments_be_next', 0))} begin in {C}, "
+                  f"taking the outstanding to {_lc(o['be_next'])}. These count as Central Government debt under the FRBM Act.")

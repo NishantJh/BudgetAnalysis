@@ -352,6 +352,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     rd.ministries(doc, year, detail, gdp=gdp)
     rd.schemes(doc, year, detail)
     rd.subsidies(doc, year, detail)
+    rx.revisions(doc, year, detail)
     # 4. other announcements and taxes
     seen = {i["para"] for k in ("capital_markets", "personal_tax", "cheaper", "costlier") for i in (extras or {}).get(k, [])}
     seen |= {r["para"] for r in (market_rows or []) if r.get("para")}

@@ -37,3 +37,16 @@ def test_annex14():
     assert round(sum(x["amount"] for x in r["rows"]), 2) == 552990.21
     assert sum(1 for x in r["rows"] if x["special"]) == 1
     assert R.schedule_by_month(r["rows"])[0][0] == "Apr 2026"
+
+
+def test_expprofile_extras():
+    from budget import expprofile_extra as X
+    v = X.parse_variations(L("ep_stmt2a_2026.txt"))
+    assert v["total"]["change"] == -100503 and len(v["rows"]) == 13
+    assert any(r["label"] == "Grants to Oil Marketing Companies" for r in v["rows"])
+    v2 = X.parse_variations(L("ep_stmt2b_2026.txt"))
+    assert v2["total"]["change"] == 382473 and v2["rows"][0]["change"] == 131344
+    t = X.parse_transfers(L("ep_stmt18_2026.txt"))
+    assert t["total"]["be_next"] == 1094513.94 and t["css"]["be_next"] == 520333.39
+    e = X.parse_ebr((FX / "ep_stmt27_2026.txt").read_text())
+    assert e["outstanding"]["be_next"] == 130878.6 and e["repayments_be_next"] == 6990
