@@ -6,6 +6,7 @@ from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
 
 from . import analyst as A
+from .datapoints import rich
 
 ORANGE = RGBColor(0xC5, 0x5A, 0x11)
 TITLE = RGBColor(0x1F, 0x4E, 0x79)
@@ -259,11 +260,11 @@ def add_page(doc, year, parsed, detail, extras=None, market=None):
         p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
         p.paragraph_format.space_after = Pt(2)
         for text, style in segs:
-            run = p.add_run(text)
-            run.font.size = Pt(10.5)
-            if style == "key":
-                run.bold, run.font.color.rgb = True, ORANGE
-            elif style == "take":
+            if style == "take":
+                run = p.add_run(text)
+                run.font.size = Pt(10.5)
                 run.bold = run.italic = True
+            else:
+                rich(p, text, size=10.5)
     summary_table(doc, year, parsed)
     doc.add_page_break()

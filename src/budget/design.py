@@ -135,8 +135,9 @@ def cover(doc, year, parsed):
     _para_h(doc, "Budget at a glance")
     kpi_strip(doc, _tile_vals(parsed))
     _para_h(doc, "Inside this report")
-    for line in ("Highlights and summary table", "What changes for investors and taxpayers", "Fiscal math and long-run trends",
-                 "Borrowing and bond market", "Receipts and tax mix", "Spending, ministries, schemes and subsidies"):
+    for line in ("Highlights and summary table", "Fiscal math and deficit quality", "Financing pattern, market borrowing and the bond market",
+                 "Bank treasuries and operations", "Revenue breakup and realism of assumptions", "Financial-market announcements and sector impact",
+                 "Spending, ministries, schemes and subsidies", "Other announcements and tax changes"):
         p = doc.add_paragraph()
         p.paragraph_format.space_after = Pt(2); p.paragraph_format.left_indent = Inches(0.1)
         r = p.add_run("■  "); r.font.size, r.font.color.rgb = Pt(8), RGBColor(0xC5, 0x5A, 0x11)

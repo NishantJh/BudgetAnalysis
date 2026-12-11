@@ -1,0 +1,59 @@
+"""Financial-market announcements from the Speech: theme, direction, who gains / who is hurt (rule-based)."""
+import json
+import re
+from pathlib import Path
+
+from . import analyst
+from .datapoints import DATA
+from .highlights import split_paras
+
+CFG = Path(__file__).resolve().parents[2] / "configs" / "market_themes.json"
+ACTION = re.compile(r"\b(propos\w*|plan\w*|announc\w*|will|shall|seek\w*|introduc\w*|rais\w*|reduc\w*|exempt\w*|increas\w*|extend\w*|allow\w*|rationali[sz]\w*|levy|impose\w*|set up|establish\w*)\b", re.I)
+TIGHT = re.compile(r"\b(increas\w*|rais\w*|hike\w*|impos\w*|levy|levies|withdraw\w*|higher|tighten\w*|curb\w*|restrict\w*)\b", re.I)
+EASE = re.compile(r"\b(reduc\w*|exempt\w*|lower\w*|cut|cuts|abolish\w*|waive\w*|relief|rationali[sz]\w*|remov\w*|nil|incentiv\w*|support\w*|promot\w*|deepen\w*|encourag\w*|allow\w*|facilitat\w*|extend\w*|liberali[sz]\w*)\b", re.I)
+
+
+def _kw(k):
+    pat = r"\b" + re.escape(k.strip())
+    return re.compile(pat, 0 if k.isupper() and len(k) <= 5 else re.I)
+
+
+def direction(text: str, fixed=None) -> str:
+    if fixed:
+        return fixed
+    t, e = TIGHT.search(text), EASE.search(text)
+    if t and (not e or t.start() < e.start()):
+        return "negative"
+    if e:
+        return "positive"
+    return "watch"
+
+
+def scan(text: str, cfg_path=None, per_theme=2, max_rows=14) -> list[dict]:
+    themes = json.loads((cfg_path or CFG).read_text())["themes"]
+    paras = [(n, p) for n, p in split_paras(text) if len(p) > 60 and ACTION.search(p)]
+    best = {}
+    for n, p in paras:  # assign each paragraph to its best-matching theme
+        scored = [(sum(1 for rx in [_kw(k) for k in t["kw"]] if rx.search(p)), i) for i, t in enumerate(themes)]
+        k, i = max(scored)
+        if k:
+            best.setdefault(i, []).append((k + len(DATA.findall(p)) * 0.5, n, p))
+    out = []
+    for i, items in best.items():
+        t = themes[i]
+        for _, n, p in sorted(items, key=lambda x: -x[0])[:per_theme]:
+            d = direction(p, t.get("fixed"))
+            out.append({"theme": t["theme"], "segment": t["segment"], "text": analyst.third_person(p, 240), "signal": d.capitalize(),
+                        "core": t["core"], "opp": t.get("opp", []), "note": t["note"], "score": len(DATA.findall(p))})
+    out.sort(key=lambda r: -r["score"])
+    return out[:max_rows]
+
+
+def names_for(row) -> tuple[str, str]:
+    """(likely to benefit, likely to be hurt) as comma strings."""
+    core, opp = ", ".join(row["core"][:5]), ", ".join(row["opp"][:4])
+    if row["signal"] == "Positive":
+        return core, opp or "None obvious"
+    if row["signal"] == "Negative":
+        return opp or "None obvious", core
+    return "Depends on final rules", core

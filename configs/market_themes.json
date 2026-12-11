@@ -1,0 +1,271 @@
+{
+ "_note": "core = names exposed to the theme (benefit when the Budget eases, hurt when it tightens); opp = names that move the other way.",
+ "themes": [
+  {
+   "theme": "Equity derivatives and STT",
+   "segment": "Equity",
+   "kw": [
+    "STT",
+    "securities transaction tax",
+    "futures",
+    "options premium",
+    "F&O",
+    "derivative"
+   ],
+   "core": [
+    "BSE",
+    "Jio Financial Services",
+    "HDFC Asset Management"
+   ],
+   "opp": [],
+   "note": "Higher STT raises trading costs and hits derivative volumes, exchange and broker revenue."
+  },
+  {
+   "theme": "Buyback and dividend taxation",
+   "segment": "Equity",
+   "kw": [
+    "buyback",
+    "buy-back",
+    "dividend"
+   ],
+   "core": [
+    "Tata Consultancy Services",
+    "Infosys",
+    "Wipro",
+    "HCL Technologies"
+   ],
+   "opp": [],
+   "note": "Cash-rich IT and PSU names use buybacks and dividends to return capital."
+  },
+  {
+   "theme": "Capital gains and investor taxation",
+   "segment": "Equity",
+   "kw": [
+    "capital gains",
+    "LTCG",
+    "STCG",
+    "indexation",
+    "holding period"
+   ],
+   "core": [
+    "HDFC Asset Management",
+    "Nippon Life India AM",
+    "BSE",
+    "Jio Financial Services"
+   ],
+   "opp": [],
+   "note": "Capital-gains changes move post-tax returns and flows into equity funds."
+  },
+  {
+   "theme": "Foreign portfolio and direct investment",
+   "segment": "Equity and debt flows",
+   "kw": [
+    "FPI",
+    "foreign portfolio",
+    "FDI",
+    "foreign investment",
+    "non-resident",
+    "NRI",
+    "portfolio investor"
+   ],
+   "core": [
+    "HDFC Bank",
+    "ICICI Bank",
+    "Reliance Industries",
+    "Bharti Airtel"
+   ],
+   "opp": [],
+   "note": "FPI-heavy large caps feel flow changes first."
+  },
+  {
+   "theme": "Insurance and pension",
+   "segment": "Insurance",
+   "kw": [
+    "insurance",
+    "pension",
+    "annuity",
+    "NPS"
+   ],
+   "core": [
+    "Life Insurance Corp of India",
+    "HDFC Life Insurance",
+    "SBI Life Insurance",
+    "ICICI Prudential Life",
+    "Max Financial Services"
+   ],
+   "opp": [],
+   "note": "Policy changes alter product tax treatment and foreign capital access."
+  },
+  {
+   "theme": "Corporate and municipal bond market",
+   "segment": "Debt",
+   "kw": [
+    "corporate bond",
+    "municipal bond",
+    "bond market",
+    "credit enhancement",
+    "credit guarantee",
+    "bond index",
+    "securitisation",
+    "debt market",
+    "infrastructure bond"
+   ],
+   "core": [
+    "Power Finance Corp",
+    "REC",
+    "Indian Railway Finance Corp",
+    "Bajaj Finance",
+    "Shriram Finance"
+   ],
+   "opp": [],
+   "note": "Deeper bond markets lower funding costs for high-rated issuers."
+  },
+  {
+   "theme": "Government securities and borrowing",
+   "segment": "Debt",
+   "kw": [
+    "G-sec",
+    "government securit",
+    "market borrowing",
+    "dated securit",
+    "T-bill",
+    "treasury bill",
+    "sovereign bond",
+    "gilt"
+   ],
+   "core": [
+    "State Bank of India",
+    "Bank of Baroda",
+    "Punjab National Bank",
+    "Canara Bank",
+    "Life Insurance Corp of India"
+   ],
+   "opp": [],
+   "note": "Large G-sec holders carry treasury gains or losses with every yield move."
+  },
+  {
+   "theme": "Banking, NBFC and credit",
+   "segment": "Banking",
+   "kw": [
+    "bank",
+    "NBFC",
+    "credit",
+    "loan",
+    "recapitalisation",
+    "IBC",
+    "SARFAESI",
+    "deposit",
+    "microfinance",
+    "lending"
+   ],
+   "core": [
+    "State Bank of India",
+    "HDFC Bank",
+    "ICICI Bank",
+    "Bajaj Finance",
+    "Punjab National Bank",
+    "Canara Bank"
+   ],
+   "opp": [],
+   "note": "Credit-supportive steps lift loan demand; tighter norms raise provisioning."
+  },
+  {
+   "theme": "Remittance, TCS and TDS",
+   "segment": "Household flows",
+   "kw": [
+    "Liberalised Remittance",
+    "LRS",
+    "TCS rate",
+    "tax collected at source",
+    "overseas tour",
+    "TDS"
+   ],
+   "core": [
+    "InterGlobe Aviation",
+    "Indian Hotels"
+   ],
+   "opp": [],
+   "note": "Lower TCS eases outbound travel and education spends."
+  },
+  {
+   "theme": "REITs, InvITs and real assets",
+   "segment": "Real assets",
+   "kw": [
+    "REIT",
+    "InvIT",
+    "real estate investment",
+    "infrastructure investment trust",
+    "asset monetisation"
+   ],
+   "core": [
+    "DLF",
+    "Macrotech Developers",
+    "Power Grid Corp",
+    "Phoenix Mills"
+   ],
+   "opp": [],
+   "note": "Trust-structure changes affect yield and sponsor monetisation."
+  },
+  {
+   "theme": "IFSC, GIFT City and startups",
+   "segment": "New-age markets",
+   "kw": [
+    "IFSC",
+    "GIFT City",
+    "startup",
+    "venture",
+    "angel",
+    "alternative investment",
+    "AIF",
+    "fintech"
+   ],
+   "core": [
+    "BSE",
+    "Info Edge (India)",
+    "Eternal",
+    "PB Fintech"
+   ],
+   "opp": [],
+   "note": "Tax holidays and AIF rules shape offshore flows and venture funding."
+  },
+  {
+   "theme": "Disinvestment and PSU stake sales",
+   "segment": "Equity supply",
+   "kw": [
+    "disinvestment",
+    "strategic sale",
+    "offer for sale",
+    "OFS",
+    "stake sale"
+   ],
+   "core": [
+    "Coal India",
+    "ONGC",
+    "Bank of India",
+    "Indian Bank"
+   ],
+   "opp": [],
+   "fixed": "negative",
+   "note": "Larger sell-down targets add equity supply in PSU names."
+  },
+  {
+   "theme": "Gold, silver and jewellery duties",
+   "segment": "Commodities",
+   "kw": [
+    "gold",
+    "silver",
+    "platinum",
+    "jewellery",
+    "bullion",
+    "sovereign gold"
+   ],
+   "core": [
+    "Titan Company",
+    "Kalyan Jewellers",
+    "Muthoot Finance"
+   ],
+   "opp": [],
+   "note": "Duty moves change smuggling, demand and gold-loan collateral value."
+  }
+ ]
+}

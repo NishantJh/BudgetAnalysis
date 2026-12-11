@@ -23,4 +23,4 @@ def test_extras():
 
 def test_sectors():
     s = sectors.signals(SP)
-    assert any(x["sector"].startswith("Energy") for x in s)
+    assert any(x["sector"].startswith(("Power", "Renewables")) for x in s)

@@ -1,0 +1,79 @@
+{
+ "durations": [
+  1.5,
+  2.5,
+  3.5
+ ],
+ "shocks_bps": [
+  10,
+  25,
+  50
+ ],
+ "bank_share_of_gsec_pct": [
+  30,
+  40
+ ],
+ "_note": "Illustrative assumptions for the sensitivity table. Not Budget data. Edit to suit.",
+ "groups": [
+  {
+   "group": "Large public sector banks",
+   "names": [
+    "State Bank of India",
+    "Bank of Baroda",
+    "Punjab National Bank",
+    "Canara Bank",
+    "Union Bank of India",
+    "Indian Bank"
+   ],
+   "treasury": "Largest G-sec books relative to assets, so treasury gains or losses swing profit most.",
+   "ops": "Most exposed to credit pick-up from capex and MSME schemes, and to recapitalisation and PSU divestment decisions."
+  },
+  {
+   "group": "Large private banks",
+   "names": [
+    "HDFC Bank",
+    "ICICI Bank",
+    "Axis Bank",
+    "Kotak Mahindra Bank",
+    "IndusInd Bank"
+   ],
+   "treasury": "Mostly SLR-driven books; treasury is a smaller swing factor than loan growth.",
+   "ops": "Retail, SME and corporate loan demand and deposit mobilisation matter more than the bond market."
+  },
+  {
+   "group": "Small finance and mid-sized banks",
+   "names": [
+    "AU Small Finance Bank",
+    "IDFC First Bank",
+    "Federal Bank",
+    "Bandhan Bank"
+   ],
+   "treasury": "Smaller books, but a fast-growing deposit base raises the SLR bond bill.",
+   "ops": "Most sensitive to microfinance, MSME guarantee and deposit-competition changes."
+  },
+  {
+   "group": "NBFCs and housing finance",
+   "names": [
+    "Bajaj Finance",
+    "Shriram Finance",
+    "Cholamandalam Investment",
+    "Muthoot Finance",
+    "Power Finance Corp",
+    "REC"
+   ],
+   "treasury": "Wholesale funding cost tracks G-sec yields, so lower yields help margins.",
+   "ops": "Depend on bank-credit lines, bond-market depth and credit-guarantee schemes."
+  },
+  {
+   "group": "Insurers and LIC",
+   "names": [
+    "Life Insurance Corp of India",
+    "HDFC Life Insurance",
+    "SBI Life Insurance",
+    "ICICI Prudential Life"
+   ],
+   "treasury": "Long-duration G-sec buyers. Higher long yields hurt marks but lift reinvestment returns.",
+   "ops": "Product-tax and FDI changes matter more than the borrowing programme."
+  }
+ ]
+}

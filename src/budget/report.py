@@ -9,6 +9,7 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
 
 from . import analyst, charts, design
+from .datapoints import rich
 from . import highlights_page as hp
 from . import series as S
 from .metrics import SECTIONS, auto_summary, fy, label, rows
@@ -139,14 +140,11 @@ ORANGE = RGBColor(0xC5, 0x5A, 0x11)
 
 
 def add_point(doc, text, maxlen=300):
-    """Bullet in analyst style: third person, orange bold lead phrase."""
+    """Bullet in analyst style: third person; amounts, rates and dates in bold orange."""
     t = analyst.third_person(text, maxlen)
-    lead, rest = analyst.lead_and_rest(t)
     p = doc.add_paragraph(style="List Bullet")
     p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    r = p.add_run(lead)
-    r.bold, r.font.color.rgb = True, ORANGE
-    p.add_run(rest)
+    rich(p, t)
 
 
 def add_highlights(doc, hl, seen=frozenset()):
@@ -243,8 +241,13 @@ def GDP_RATIOS(by_year):
 def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None,
           market: dict | None = None, warnings: list | None = None, highlights: dict | None = None,
           detail: dict | None = None, bonds: dict | None = None, extras: dict | None = None,
-          sectors_: list | None = None) -> Document:
+          sectors_: list | None = None, details: dict | None = None, speech: str | None = None,
+          market_rows: list | None = None) -> Document:
+    from . import analysis as AN
     by_year = by_year or {year: parsed}
+    detail = detail or {}
+    details = dict(details or {})
+    details.setdefault(year, detail)
     doc = Document()
     for s in doc.sections:
         s.left_margin = s.right_margin = Inches(0.8)
@@ -257,7 +260,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     design.style_headings(doc)
     _header_footer(doc, year)
     design.cover(doc, year, parsed)
-    hp.add_page(doc, year, parsed, detail or {}, extras, market)
+    hp.add_page(doc, year, parsed, detail, extras, market)
     keep = list(doc.tables)
     if market:
         doc.add_heading("Market levels at the time of the Budget", 2)
@@ -265,59 +268,61 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
         for k, v in market.items():
             c = t.add_row().cells; c[0].text, c[1].text = str(k), str(v)
     secs = commentary.get("sections", {})
-    commentary_only = {"executive_summary", "income_tax", "schemes", "sector_impact", "market_view", "faq", "what_to_watch"}
-    skipped = [t for k, t in TITLES if k in commentary_only and not secs.get(k)]
+    if secs.get("executive_summary"):
+        doc.add_heading("Executive summary", 1)
+        add_text(doc, secs["executive_summary"])
+    # 1. fiscal math, then financing and bond market, banks, revenue
+    rm.fiscal(doc, year, parsed, by_year, detail, secs, extras)
+    rev = AN.revenue(year, detail, details)
+    res = rm.financing(doc, year, parsed, detail, rev, extras, secs, bonds)
+    label, score = res if res else ("Neutral", 0)
+    rm.banks(doc, year, parsed, detail, label, score, rm.bank_paragraphs(speech))
+    rm.revenue(doc, year, parsed, detail, rev, secs)
+    if not rev:
+        doc.add_heading("Receipts", 1)
+        add_table(doc, parsed, year, SECTIONS["receipts"])
+        add_image(doc, charts.mix_bar(parsed, year, ["tax_revenue_net", "non_tax_revenue", "capital_receipts", "disinvestment"], "Receipts mix"))
+    add_image(doc, charts.long_series(by_year, ["tax_revenue_net", "non_tax_revenue", "revenue_receipts", "total_receipts"], "Receipts over time"))
+    # 2. markets and sectors
+    rm.announcements(doc, year, market_rows or [], label, score)
+    if market:
+        rd.market_reaction(doc, year, market)
+    rm.sector_table(doc, sectors_)
+    # 3. spending
+    doc.add_heading("Spending", 1)
+    design.section_kpis(doc, parsed, *KPIS["spending"])
+    add_table(doc, parsed, year, SECTIONS["spending"])
+    add_image(doc, charts.compare_bars(parsed, year, ["revenue_expenditure", "capital_expenditure", "interest_payments"], "Spending"))
+    if secs.get("spending"):
+        add_text(doc, secs["spending"])
+    add_image(doc, charts.long_series(by_year, ["revenue_expenditure", "capital_expenditure", "interest_payments", "total_expenditure"],
+                                      "Spending over time", RATIOS[:2]))
+    add_history_table(doc, by_year)
+    rd.spending_mix(doc, year, detail)
+    rd.ministries(doc, year, detail)
+    rd.schemes(doc, year, detail)
+    rd.subsidies(doc, year, detail)
+    # 4. other announcements and taxes
+    seen = {i["para"] for k in ("capital_markets", "personal_tax", "cheaper", "costlier") for i in (extras or {}).get(k, [])}
+    add_highlights(doc, highlights, seen)
+    rd.reader_sections(doc, extras, None)
     for key, title in TITLES:
-        if key in commentary_only and not secs.get(key):
-            if key == "market_view":
-                rd.market_reaction(doc, year, market)
-            continue
-        if key == "fiscal_math":
-            seen = {i["para"] for k in ("capital_markets", "personal_tax", "cheaper", "costlier") for i in (extras or {}).get(k, [])}
-            add_highlights(doc, highlights, seen)
-            rd.reader_sections(doc, extras, sectors_)
-        doc.add_heading(title, 1)
-        if key in KPIS:
-            design.section_kpis(doc, parsed, *KPIS[key])
-        if key in TABLE_FOR:
-            add_table(doc, parsed, year, SECTIONS[TABLE_FOR[key]])
-        for png in section_chart(key, parsed, year, by_year):
-            add_image(doc, png)
-        if secs.get(key):
+        if key in ("income_tax", "schemes", "market_view", "faq", "what_to_watch") and secs.get(key):
+            doc.add_heading(title, 1)
             add_text(doc, secs[key])
-        if key == "market_view":
-            rd.market_reaction(doc, year, market)
-        if key == "fiscal_math":
-            add_image(doc, charts.long_series(by_year, HIST_KEYS[:4], "Deficits over time", GDP_RATIOS(by_year)))
-        if key == "receipts":
-            add_image(doc, charts.long_series(by_year, ["tax_revenue_net", "non_tax_revenue", "revenue_receipts", "total_receipts"], "Receipts over time"))
-        if key == "spending":
-            add_image(doc, charts.long_series(by_year, ["revenue_expenditure", "capital_expenditure", "interest_payments", "total_expenditure"],
-                                              "Spending over time", RATIOS[:2]))
-            add_image(doc, charts.long_series(by_year, [], "Fiscal metrics as % of GDP", GDP_PAIRS if GDP_RATIOS(by_year) else []))
-            add_history_table(doc, by_year)
-        if key == "receipts":
-            add_image(doc, charts.long_series(by_year, [], "Structure ratios", RATIOS[2:]))
-            rd.tax_mix(doc, year, detail or {})
-        if key == "borrowing":
-            rd.borrowing(doc, year, detail or {})
-            rd.bonds_section(doc, bonds, year)
-        if key == "spending":
-            rd.spending_mix(doc, year, detail or {})
-            rd.ministries(doc, year, detail or {})
-            rd.schemes(doc, year, detail or {})
-            rd.subsidies(doc, year, detail or {})
     design.restyle_tables(doc, skip=keep)
     design.frame_pictures(doc)
     design.normalize(doc)
     d = doc.add_paragraph()
     d.paragraph_format.space_before = Pt(18)
     r = d.add_run("Disclaimer: This report is based on the Union Budget documents published at indiabudget.gov.in and is for "
-                  "information only. It is not investment advice. Figures are in Rs crore unless stated.")
+                  "information only. It is not investment advice. Figures are in Rs crore unless stated. Company names are indicative "
+                  "Nifty 200 examples drawn from rule-based sector mapping, not recommendations.")
     r.italic, r.font.size = True, Pt(9)
     return doc
 
 
+from . import report_market as rm  # noqa: E402
 from . import report_detail as rd  # noqa: E402  (late import: report_detail imports helpers above)
 
 
