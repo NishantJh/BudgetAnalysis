@@ -11,7 +11,7 @@ SPEECH_CAP = 150_000
 
 SYSTEM = """You are a senior India macro and markets strategist writing a Union Budget report for \
 clients and top management. Be precise, plain and concise. Use ONLY numbers given in the data or \
-speech text; never invent figures. If data is missing, say so briefly. Rs crore unless stated. \
+speech text; never invent figures. If data is missing, say so briefly. Rs crore unless stated. Label financial years in short form (FY26, FY27), never FY2025-26. Write like a human analyst, varied sentences. \
 Return one JSON object only, no markdown fences."""
 
 SPEC = {

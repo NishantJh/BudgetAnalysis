@@ -11,7 +11,7 @@ SUBS = [
     (r"\bI (?:also )?propose to\b", "The Budget proposes to"),
     (r"\bI am\b", "The Government is"),
     (r"\bI have\b", "The Government has"),
-    (r"\bmy (?:proposals?|commitment)\b", "the proposals"),
+    (r"\b[Mm]y (?:proposals?|commitment)\b", "The proposals"),
     (r"\b(?:[Oo]ur|[Tt]his) Government\b", "The Government"),
     (r"\bour (?:country|nation)\b", "the country"),
     (r"\bwe (?:have|will|shall)\b", "the Government will"),
@@ -39,8 +39,45 @@ def third_person(text: str, maxlen: int = 300) -> str:
     if len(t) > maxlen:
         cut = t[:maxlen]
         last = max(cut.rfind(". "), cut.rfind("; "))
-        t = cut[: last + 1] if last > maxlen * 0.5 else cut.rsplit(" ", 1)[0] + "..."
+        t = cut[: last + 1] if last > maxlen * 0.5 else cut.rsplit(" ", 1)[0]
+    t = _tidy(t)
+    t = _FYLONG.sub(lambda m: f"FY{m.group(2)}", t)
     return t[:1].upper() + t[1:]
+
+
+_FYLONG = re.compile(r"\b(?:FY\s?)?(20\d\d)\s?[-\u2013]\s?(\d{2})\b")
+_VARIANTS = ["The Budget proposes to", "It is proposed to", "The Government plans to", "The Budget seeks to"]
+_FIRST = re.compile(r"\b(I|my|me)\b|Jai |move to\b")
+_TAIL = [
+    re.compile(r"\s+(?:Budget|Revised) Estimates? \d{4}-\d{2,4}$", re.I),
+    re.compile(r"\s+\d{1,3}(?:\s+[A-Z][a-z]+)?\.?$"),
+    re.compile(r"\s+[a-z]\.$"),
+    re.compile(r"\s+(?:and|or|the|of|to|a|in|for|with|that|which|as)\.?$"),
+]
+
+
+def _tidy(t: str) -> str:
+    """Make a clipped speech extract read like a finished sentence."""
+    t = t.replace("...", "").replace("\u2026", "").strip()
+    sents = re.split(r"(?<=[.;!?])\s+", t)
+    kept = [x for x in sents if not _FIRST.search(x)] or sents
+    t = " ".join(kept)
+    for _ in range(3):
+        for rx in _TAIL:
+            t = rx.sub("", t).strip()
+    t = re.sub(r"\s+[a-z]\.\s+(?=[A-Za-z])", " ", t)
+    # vary the stock opener so bullets do not all read alike
+    n = [0]
+
+    def vary(m):
+        n[0] += 1
+        return _VARIANTS[(len(t) + n[0]) % len(_VARIANTS)]
+    if t.startswith("The Budget proposes to"):
+        t = vary(re.match(r"The Budget proposes to", t)) + t[len("The Budget proposes to"):]
+    t = t.rstrip(" ,;:")
+    if t and t[-1] not in ".!?":
+        t += "."
+    return t
 
 
 def lead_and_rest(text: str, max_lead: int = 75) -> tuple[str, str]:

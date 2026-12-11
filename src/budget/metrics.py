@@ -59,7 +59,7 @@ def trend(parsed_by_year: dict, key: str, col: str = "be_next") -> dict:
 
 
 def fy(year: int) -> str:
-    return f"FY{year}-{str(year + 1)[2:]}"
+    return f"FY{(year + 1) % 100:02d}"
 
 
 def as_prompt_table(parsed: dict, year: int) -> str:

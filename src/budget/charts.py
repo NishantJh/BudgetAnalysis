@@ -14,7 +14,12 @@ from matplotlib import font_manager as _fm
 logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 _have = {f.name for f in _fm.fontManager.ttflist}
 plt.rcParams.update({"font.family": [f for f in ("Calibri", "Carlito", "DejaVu Sans") if f in _have] or ["sans-serif"], "font.size": 11,
-                     "axes.spines.top": False, "axes.spines.right": False})
+                     "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.spines.left": False, "axes.spines.bottom": True, "axes.edgecolor": "#9DC3E6",
+                     "axes.grid": True, "axes.grid.axis": "y", "grid.color": "#E3ECF7", "grid.linewidth": 0.8,
+                     "axes.axisbelow": True, "axes.titleweight": "bold", "axes.titlecolor": NAVY,
+                     "axes.titlelocation": "left", "axes.titlesize": 12, "xtick.color": "#404040", "ytick.color": "#404040",
+                     "ytick.major.size": 0, "legend.frameon": False})
 
 
 def _png(fig) -> bytes:
