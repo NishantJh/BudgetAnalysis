@@ -2,6 +2,7 @@
 import os
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 import streamlit as st
@@ -46,11 +47,13 @@ if getattr(st.user, "is_logged_in", False):
     st.sidebar.write(f"{st.user.email} ({ROLE})")
     st.sidebar.button("Sign out", on_click=st.logout)
 st.title("Union Budget Analysis")
-st.caption("Budget year = FY start. 2025 means FY26 (Budget of 1 Feb 2025).")
+st.caption("Pick the Budget by its Feb presentation year, e.g. Budget 2026 = FY27.")
 
 with st.form("inputs"):
     st.subheader("Report inputs")
-    year = st.number_input("Budget year", 2015, 2035, 2025, step=1)
+    _have = sorted(int(p.stem) for p in (Path(__file__).parent / "data" / "parsed").glob("[0-9][0-9][0-9][0-9].json"))
+    _years = sorted(set(_have) | set(range(2015, date.today().year + 1)), reverse=True)
+    year = st.selectbox("Budget year", _years, index=0, format_func=lambda y: f"Budget {y} (FY{(y + 1) % 100:02d})")
     older = st.multiselect("Older years for trend charts", list(range(year - 1, year - 13, -1)), default=list(range(year - 1, year - 7, -1)))
     st.markdown("**Market levels at the Budget (optional)**")
     c1, c2, c3 = st.columns(3)
