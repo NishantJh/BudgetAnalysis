@@ -2,6 +2,7 @@
 transfers to states, debt maturity (Annex 14), unrealised taxes, arrears and tax expenditure."""
 from . import charts, receipts_extra as RX
 from .metrics import fy
+from . import norm as NC
 from .report_market import _img, bullet, headline, join_and, note, para, tbl
 
 
@@ -43,6 +44,9 @@ def cesses(doc, year, detail):
     if comp and comp[0]["re"] and not comp[0]["be_next"]:
         msg = f"GST compensation cess drops out of the {C} estimates; other cesses and surcharges total {_lc(tot_be)}"
     headline(doc, msg)
+    g4 = NC.gdp_cols(year)
+    if g4:
+        para(doc, f"As a share of GDP, cesses and surcharges are {tot_be / g4[3] * 100:.2f}% in {C} against {tot_re / g4[2] * 100:.2f}% in RE-{P}.")
     if gross and len(gross) >= 2 and gross[-1]:
         para(doc, f"Surcharges and cesses make up {tot_be / gross[-1] * 100:.1f}% of budgeted gross tax revenue in {C} ({tot_re / gross[-2] * 100:.1f}% in RE-{P}). "
                   "These collections sit outside the divisible pool for States, so a higher share raises the Centre's net tax revenue relative to gross tax revenue.")
@@ -80,6 +84,9 @@ def states(doc, year, detail):
     head = f"States are set to receive {_lc(tot['gross'])} of net tax proceeds in {C}"
     if tre:
         head += f", {_g(tot['gross'], tre['gross']).lstrip('+')} above the RE-{P} devolution"
+    g4 = NC.gdp_cols(year)
+    if tre and g4:
+        head += f" ({tot['gross'] / g4[3] * 100:.2f}% of GDP against {tre['gross'] / g4[2] * 100:.2f}% in RE-{P})"
     headline(doc, head)
     if sh and gt:
         para(doc, f"States' share works out to {sh[-1] / gt[-1] * 100:.1f}% of gross tax revenue in BE-{C} against {sh[-2] / gt[-2] * 100:.1f}% in RE-{P}. "
@@ -194,12 +201,15 @@ def revisions(doc, year, detail):
             src="Source: Union Budget documents; Expenditure Profile, Statements 2A and 2B.")
     if tr and tr.get("total"):
         T_ = tr["total"]
-        headline(doc, f"Transfers to States and UTs other than tax devolution are budgeted at {_lc(T_['be_next'])} in {C}, {_g(T_['be_next'], T_['re']).replace('+', 'up ').replace('-', 'down ')} on RE-{P}")
+        headline(doc, f"Transfers to States and UTs other than tax devolution are budgeted at {_lc(T_['be_next'])} in {C}, {_g(T_['be_next'], T_['re']).replace('+', 'up ').replace('-', 'down ')} on RE-{P}" + (f" ({T_['be_next'] / g4[3] * 100:.2f}% of GDP against {T_['re'] / g4[2] * 100:.2f}%)" if (g4 := NC.gdp_cols(year)) else ""))
         lines = [("Important items (disaster funds, externally aided, capital loans)", "important"), ("Finance Commission grants", "finance_commission"),
                  ("Centrally sponsored schemes (revenue)", "css"), ("Other transfers to States", "other_states"), ("Delhi, Puducherry and Jammu & Kashmir", "uts"),
                  ("Special assistance loans for capital investment", "special_assistance_loan")]
         out = [[lab, _n(tr[k]["actual"]), _n(tr[k]["re"]), _n(tr[k]["be_next"]), _g(tr[k]["be_next"], tr[k]["re"])] for lab, k in lines if k in tr]
         out.append(["Total", _n(T_["actual"]), _n(T_["re"]), _n(T_["be_next"]), _g(T_["be_next"], T_["re"])])
+        if g4:
+            out.append(["   as % of GDP", f"{T_['actual'] / g4[0] * 100:.2f}%" if g4[0] else "", f"{T_['re'] / g4[2] * 100:.2f}%", f"{T_['be_next'] / g4[3] * 100:.2f}%",
+                        f"{(T_['be_next'] / g4[3] - T_['re'] / g4[2]) * 100:+.2f} pp"])
         sa = tr.get("special_assistance_loan")
         if sa and sa["re"]:
             para(doc, f"Special capital-investment loans to States rise to {_lc(sa['be_next'])} from {_lc(sa['re'])}, which supports State capex but adds to the Centre's lending and to States' debt.")

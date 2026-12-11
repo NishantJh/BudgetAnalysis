@@ -1,4 +1,4 @@
-"""Build the Word report: Calibri 12, blue theme."""
+"""Build the Word report: Arial, blue theme."""
 import io
 import re
 
@@ -13,6 +13,7 @@ from . import analyst, charts, design
 from .datapoints import rich
 from . import highlights_page as hp
 from . import series as S
+from . import norm as NC
 from .metrics import SECTIONS, auto_summary, fy, label, rows
 
 NAVY, MID = RGBColor(0x1F, 0x38, 0x88), RGBColor(0x24, 0x57, 0xC5)
@@ -33,7 +34,7 @@ KPIS = {
 TABLE_FOR = {"fiscal_math": "fiscal", "borrowing": "borrowing", "receipts": "receipts", "spending": "spending"}
 
 
-def _font(style, size, bold=False, color=None, name="Georgia"):
+def _font(style, size, bold=False, color=None, name="Arial"):
     style.font.name = name
     style.element.rPr.rFonts.set(qn("w:eastAsia"), name)
     style.element.rPr.rFonts.set(qn("w:cs"), name)
@@ -86,7 +87,7 @@ def add_table(doc, parsed, year, keys, gdp_rows=False, title=None):
         r = c.paragraphs[0].add_run(h); r.bold = True; r.font.size = Pt(10); r.font.color.rgb = RGBColor(255, 255, 255)
         c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
         _shade(c, "1F3888")
-    g = parsed["items"].get("gdp", {}) if gdp_rows else {}
+    g = parsed["items"].get("gdp", {})  # always show % of GDP: year-to-year comparison is normalised
     for n, r_ in enumerate(rs):
         cells = t.add_row().cells
         vals = [r_["label"], _num(r_["actual"]), _num(r_["prev_be"]), _num(r_["prev_re"]),
@@ -103,12 +104,17 @@ def add_table(doc, parsed, year, keys, gdp_rows=False, title=None):
             gc = t.add_row().cells
             raw = parsed["items"][r_["key"]]
             gv = ["as % of GDP"] + [("" if raw.get(c) is None or not g.get(c) else f"{raw[c] / g[c] * 100:.2f}%") for c in ("actual", "be", "re", "be_next")] + ["", ""]
+            cur_ = (raw["be_next"] / g["be_next"] * 100) if raw.get("be_next") and g.get("be_next") else None
+            prv_ = (raw["re"] / g["re"] * 100) if raw.get("re") and g.get("re") else None
+            pb_ = (raw["be"] / g["be"] * 100) if raw.get("be") and g.get("be") else None
+            gv[5] = "" if cur_ is None or pb_ is None else f"{cur_ - pb_:+.2f} pp"
+            gv[6] = "" if cur_ is None or prv_ is None else f"{cur_ - prv_:+.2f} pp"
             for i, v in enumerate(gv):
                 gc[i].text = ""
                 run = gc[i].paragraphs[0].add_run(v); run.font.size = Pt(10); run.italic = True; run.font.color.rgb = RGBColor(0x6B, 0x6B, 0x6B)
                 gc[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _fixed(t, [120, 56, 56, 56, 56, 80, 80])
-    design.source(doc, "Source: Union Budget, Budget at a Glance. Actual column is for reference." + (" Shares of GDP use the nominal GDP in the Budget." if g else ""))
+    design.source(doc, "Source: Union Budget, Budget at a Glance. Actual column is for reference." + (" Italic rows give each item as % of nominal GDP, with the change in percentage points (pp) in the last two columns; Rs crore growth columns are for reference." if g else ""))
 
 
 def add_text(doc, text):
@@ -159,7 +165,9 @@ def add_history_table(doc, by_year, keys=HIST_KEYS, last=8, title=None):
     kind = {y: next((v[1] for s_ in ser.values() for yy, v in s_.items() if yy == y), "A") for y in yrs}
     t = doc.add_table(rows=1, cols=len(yrs) + 1)
     t.style = "Table Grid"
-    for i, h in enumerate(["Rs lakh crore"] + [fy(y) + ("" if kind[y] == "A" else " " + kind[y]) for y in yrs]):
+    gy = NC.gdp_years(yrs)
+    gmap = dict(zip(yrs, gy)) if gy else {}
+    for i, h in enumerate(["% of GDP" if gy else "Rs lakh crore"] + [fy(y) + ("" if kind[y] == "A" else " " + kind[y]) for y in yrs]):
         c = t.rows[0].cells[i]; c.text = ""
         r = c.paragraphs[0].add_run(h); r.bold = True; r.font.size = Pt(10); r.font.color.rgb = RGBColor(255, 255, 255)
         c.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -171,10 +179,11 @@ def add_history_table(doc, by_year, keys=HIST_KEYS, last=8, title=None):
         for i, y in enumerate(yrs, 1):
             v = ser[k].get(y)
             cells[i].text = ""
-            run = cells[i].paragraphs[0].add_run("" if v is None else f"{v[0]/1e5:,.2f}"); run.font.size = Pt(10)
+            txt = "" if v is None else (f"{v[0] / gmap[y] * 100:.2f}" if gy and gmap.get(y) else "" if gy else f"{v[0]/1e5:,.2f}")
+            run = cells[i].paragraphs[0].add_run(txt); run.font.size = Pt(10)
             cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _fixed(t, [118] + [48.25] * len(yrs))
-    design.source(doc, "Source: Union Budget documents. No suffix = actual; RE = revised estimate; BE = budget estimate; blank = year not available.")
+    design.source(doc, "Source: Union Budget documents. All items are % of nominal GDP, so years are comparable. No suffix = actual; RE = revised estimate; BE = budget estimate; blank = year not available.")
 
 
 ORANGE = RGBColor(0xC5, 0x5A, 0x11)
@@ -403,5 +412,42 @@ from . import report_market as rm  # noqa: E402
 from . import report_detail as rd  # noqa: E402  (late import: report_detail imports helpers above)
 
 
+def all_arial(doc, name="Arial"):
+    """Force Arial everywhere (styles, doc defaults, theme fallbacks, runs in body, tables, headers, footers). Sizes untouched."""
+    def fix(rpr_parent):
+        rpr = rpr_parent.get_or_add_rPr() if hasattr(rpr_parent, "get_or_add_rPr") else None
+        if rpr is None:
+            return
+        rf = rpr.find(qn("w:rFonts"))
+        if rf is None:
+            rf = OxmlElement("w:rFonts"); rpr.insert(0, rf)
+        for a in list(rf.attrib):
+            if "Theme" in a:
+                del rf.attrib[a]
+        for a in ("ascii", "hAnsi", "eastAsia", "cs"):
+            rf.set(qn(f"w:{a}"), name)
+    for st in doc.styles.element.iter(qn("w:rPr")):
+        rf = st.find(qn("w:rFonts"))
+        if rf is None:
+            rf = OxmlElement("w:rFonts"); st.insert(0, rf)
+        for a in list(rf.attrib):
+            if "Theme" in a:
+                del rf.attrib[a]
+        for a in ("ascii", "hAnsi", "eastAsia", "cs"):
+            rf.set(qn(f"w:{a}"), name)
+    parts = [doc.element.body] + [x for s in doc.sections for hf in (s.header, s.footer, s.first_page_header, s.first_page_footer) for x in [hf._element]]
+    for root in parts:
+        for r in root.iter(qn("w:r")):
+            fix(type("R", (), {"get_or_add_rPr": lambda self, r=r: _rpr(r)})())
+
+
+def _rpr(r):
+    rpr = r.find(qn("w:rPr"))
+    if rpr is None:
+        rpr = OxmlElement("w:rPr"); r.insert(0, rpr)
+    return rpr
+
+
 def to_bytes(doc) -> bytes:
+    all_arial(doc)
     b = io.BytesIO(); doc.save(b); return b.getvalue()

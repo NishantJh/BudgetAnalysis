@@ -43,7 +43,7 @@ def test_report_docx():
     com = {"sections": {"executive_summary": "- one\n- two", "market_view": "View"}, "warnings": []}
     doc = report.build(2025, PARSED, com, {2024: PARSED, 2025: PARSED}, {"Nifty": 25000})
     d = Document(io.BytesIO(report.to_bytes(doc)))
-    assert d.styles["Normal"].font.name == "Georgia" and d.styles["Normal"].font.size.pt == 10
+    assert d.styles["Normal"].font.name == "Arial" and d.styles["Normal"].font.size.pt == 10
     heads = [p.text for p in d.paragraphs if p.style.name == "Heading 1"]
     assert "Executive summary" in heads and "Market view" in heads
     assert len(d.tables) >= 5 and len(d.inline_shapes) >= 3

@@ -62,8 +62,47 @@ def fy(year: int) -> str:
     return f"FY{(year + 1) % 100:02d}"
 
 
+GDP_COLS = ("actual", "be", "re", "be_next")
+
+
+def gdp_share(parsed: dict, key: str, col: str):
+    """Item as % of nominal GDP for one column; None when item or GDP missing."""
+    g = parsed["items"].get("gdp", {}).get(col)
+    v = parsed["items"].get(key, {}).get(col)
+    return None if v is None or not g else v / g * 100
+
+
+def pp_changes(parsed: dict, key: str) -> dict:
+    """Change in % of GDP, percentage points: current BE vs prev BE and vs prev RE."""
+    cur = gdp_share(parsed, key, "be_next")
+    out = {}
+    for tag, col in (("vs_be", "be"), ("vs_re", "re")):
+        b = gdp_share(parsed, key, col)
+        out[tag] = None if cur is None or b is None else cur - b
+    return out
+
+
+def gdp_prompt_table(parsed: dict, year: int) -> str:
+    """Normalised comparison table for the commentary prompt: % of GDP and pp changes."""
+    g = parsed["items"].get("gdp", {})
+    if not g.get("be_next"):
+        return "GDP not available: compare years using growth rates and shares of totals only, not rupee levels."
+    lines = [f"Nominal GDP, Rs crore: {fy(year-2)} {g.get('actual', 0):,.0f} | {fy(year-1)} {g.get('re', 0):,.0f} | {fy(year)} {g['be_next']:,.0f}",
+             f"% of GDP. Columns: Actual {fy(year-2)} | BE {fy(year-1)} | RE {fy(year-1)} | BE {fy(year)} (current) | change vs prev BE (pp) | change vs prev RE (pp)"]
+    f = lambda x: "n/a" if x is None else f"{x:.2f}%"
+    d = lambda x: "n/a" if x is None else f"{x:+.2f} pp"
+    for k in parsed["items"]:
+        if k == "gdp":
+            continue
+        s = [gdp_share(parsed, k, c) for c in GDP_COLS]
+        if any(x is not None for x in s):
+            pc = pp_changes(parsed, k)
+            lines.append(f"{label(k)}: " + " | ".join(f(x) for x in s) + f" | {d(pc['vs_be'])} | {d(pc['vs_re'])}")
+    return "\n".join(lines)
+
+
 def as_prompt_table(parsed: dict, year: int) -> str:
-    lines = [f"Rs crore. Columns: Actual {fy(year-2)} | BE {fy(year-1)} | RE {fy(year-1)} | BE {fy(year)} (current) | growth vs prev BE | vs prev RE"]
+    lines = [f"Rs crore, reference levels only; compare years with the % of GDP table. Columns: Actual {fy(year-2)} | BE {fy(year-1)} | RE {fy(year-1)} | BE {fy(year)} (current) | growth vs prev BE | vs prev RE"]
     f = lambda x: "n/a" if x is None else f"{x:,.0f}"
     p = lambda x: "n/a" if x is None else f"{x*100:.1f}%"
     for r in rows(parsed):
@@ -87,7 +126,12 @@ def auto_summary(parsed: dict, year: int) -> str:
         x = r(key)
         if x and x["cur_be"] is not None:
             g = lambda v: "n/a" if v is None else f"{'up' if v >= 0 else 'down'} {abs(v)*100:.1f}%"
-            out.append(f"- {name}, {fy(year)} BE: {money(x['cur_be'])}. Vs {fy(year-1)} RE ({money(x['prev_re'])}): {g(x['vs_re'])}. Vs previous BE: {g(x['vs_be'])}.")
+            sh, pc = gdp_share(parsed, key, "be_next"), pp_changes(parsed, key)
+            if sh is not None and pc["vs_re"] is not None:
+                pb = f" and {abs(pc['vs_be']):.2f} pp {'above' if pc['vs_be'] >= 0 else 'below'} the previous BE" if pc["vs_be"] is not None else ""
+                out.append(f"- {name}, {fy(year)} BE: {sh:.2f}% of GDP ({money(x['cur_be'])}), {abs(pc['vs_re']):.2f} pp {'above' if pc['vs_re'] >= 0 else 'below'} {fy(year-1)} RE{pb}.")
+            else:
+                out.append(f"- {name}, {fy(year)} BE: {money(x['cur_be'])}. Vs {fy(year-1)} RE ({money(x['prev_re'])}): {g(x['vs_re'])}. Vs previous BE: {g(x['vs_be'])}.")
     rt = ratios(parsed)
     c, p = rt.get("capex_share_of_expenditure_cur_be"), rt.get("capex_share_of_expenditure_prev_re")
     if c is not None and p is not None:

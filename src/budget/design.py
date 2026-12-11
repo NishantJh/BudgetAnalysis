@@ -57,7 +57,7 @@ def _fixed(table, widths):
             c.width = Inches(w)
 
 
-SERIF, SANS = "Georgia", "Arial"
+SERIF, SANS = "Arial", "Arial"
 GREYTXT = RGBColor(0x59, 0x59, 0x59)
 RNAVY, RBLUE, RORANGE = RGBColor(0x1F, 0x38, 0x88), RGBColor(0x24, 0x57, 0xC5), RGBColor(0xC5, 0x5A, 0x11)
 
@@ -217,7 +217,7 @@ def _stylefont(style, name, size, bold, color, italic=False):
 
 
 def style_headings(doc):
-    """H1 = Georgia navy with a thin orange rule. H2 = Arial bold blue. H3 = Arial bold orange."""
+    """H1 = Arial navy with a thin orange rule. H2 = Arial bold blue. H3 = Arial bold orange."""
     st = doc.styles
     h1 = st["Heading 1"]
     _stylefont(h1, SERIF, 14, True, RNAVY)

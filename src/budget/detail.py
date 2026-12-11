@@ -8,9 +8,19 @@ from . import expprofile, receipts, receipts_extra, expprofile_extra
 ROOT = Path(__file__).resolve().parents[2]
 
 
+_GDP_OVERRIDE: dict = {}
+
+
+def set_gdp(table: dict) -> None:
+    """Newest-budget GDP figures (FY start year -> Rs crore) that override the bundled config."""
+    _GDP_OVERRIDE.clear()
+    _GDP_OVERRIDE.update({int(k): v for k, v in (table or {}).items()})
+
+
 def gdp_table() -> dict:
     p = ROOT / "configs" / "gdp.json"
-    return {int(k): v for k, v in json.loads(p.read_text())["gdp"].items()} if p.exists() else {}
+    base = {int(k): v for k, v in json.loads(p.read_text())["gdp"].items()} if p.exists() else {}
+    return {**base, **_GDP_OVERRIDE}
 
 
 def _add_extras(out: dict, raw: Path) -> bool:

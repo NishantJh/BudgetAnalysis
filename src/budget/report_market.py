@@ -15,6 +15,7 @@ from . import series as S
 from .datapoints import ORANGE, rich, signal_color
 from .markets import names_for
 from .metrics import fy
+from . import norm as NC
 
 CFG = Path(__file__).resolve().parents[2] / "configs"
 
@@ -78,7 +79,7 @@ def headline(doc, text):
     p.paragraph_format.keep_with_next = True
     r = p.add_run(text)
     r.bold, r.font.size, r.font.color.rgb = True, Pt(10.5), RGBColor(0xC5, 0x5A, 0x11)
-    design.setfont(r, "Georgia")
+    design.setfont(r, "Arial")
 
 
 def lcf(s):
@@ -337,7 +338,6 @@ def financing(doc, year, parsed, detail, rev, extras, secs, bonds=None, market=N
 
 
 def treasury(doc, year, parsed, detail, label):
-    cfg = json.loads((CFG / "banks.json").read_text())
     C, P = fy(year), fy(year - 1)
     yrs, kinds, r = AN.trend_rows(detail)
     gt = gdp_table()
@@ -349,10 +349,6 @@ def treasury(doc, year, parsed, detail, label):
         para(doc, f"Rs {rp / 1e5:.2f} lakh cr of redemptions returns to holders during {C}, so a good part of gross supply is reinvestment rather than fresh demand. "
                   f"Portfolios have to absorb the net Rs {nt / 1e5:.2f} lakh cr" + (f" ({nt / gdp * 100:.1f}% of GDP)." if gdp else ".") +
              ((f" T-bills add Rs {tb:,.0f} crore at the front end after Rs {tbp:,.0f} crore in {P}" + (", which tightens short-term liquidity at the margin." if tb > tbp + 20000 else ", so money-market supply stays light.")) if tb is not None and tbp is not None else ""))
-    rows_ = [[f"{d:g} years"] + [f"{d * s / 100:.2f}%" for s in cfg["shocks_bps"]] for d in cfg["durations"]]
-    tbl(doc, ["Portfolio duration"] + [f"+{s} bps" for s in cfg["shocks_bps"]], rows_, widths=[130, 90, 90, 90], left_cols=(0,),
-        title="Mark-to-market loss from a rise in yields, % of book",
-        src="Source: staff calculations. Loss = modified duration x yield rise on the AFS and trading book; held-to-maturity holdings are not marked. Illustrative, not Budget data.")
 
 
 from .detail import gdp_table  # noqa: E402
@@ -387,7 +383,7 @@ def revenue(doc, year, parsed, detail, rev, secs, by_year=None):
     ab = detail.get("abstract") or {}
     if tax:
         cols = [f"Actual-{fy(year-2)}", f"BE-{P}", f"RE-{P}", f"BE-{C}"]
-        _img(doc, charts.stacked(cols, {x["label"]: x["vals"] for x in tax}, "Gross tax revenue by source (Rs lakh crore)"))
+        _img(doc, charts.stacked(cols, {x["label"]: x["vals"] for x in tax}, "Gross tax revenue by source", gdp=NC.gdp_cols(year)))
         gtot = gross["vals"][3] if gross else None
         out = []
         for x in tax + [y for y in rows if y["key"] in ("gross_tax_revenue", "net_tax_revenue")]:

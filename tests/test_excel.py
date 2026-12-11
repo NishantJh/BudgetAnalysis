@@ -13,7 +13,7 @@ def test_workbook(tmp_path):
     assert wb.sheetnames == ["Cover", "Comparison", "BE vs Prev BE-RE", "FY26", "FY25"]
     ws = wb["Comparison"]
     assert ws["B5"].value == 110.0 and ws["D5"].value.startswith("=IF(")
-    assert ws["A5"].font.name == "Calibri"
+    assert ws["A5"].font.name == "Arial"
     assert ws["A4"].fill.fgColor.rgb.endswith("1F3864")
     assert ws.freeze_panes == "B5"
 

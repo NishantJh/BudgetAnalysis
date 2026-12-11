@@ -92,10 +92,14 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
     cleaned = {y: quality.clean(p) for y, p in by_year.items()}
     by_year = {y: c for y, (c, _) in cleaned.items()}
     notes = skipped + [n for _, ns in cleaned.values() for n in ns]
+    # Latest-data rule: for each FY the newest budget's GDP footnote wins; bundled config fills gaps.
+    newest = {}
+    for y in sorted(by_year):
+        newest.update({int(k): v for k, v in by_year[y].get("gdp", {}).items()})
+    detail.set_gdp(newest)
     gt = detail.gdp_table()
     for y, p in by_year.items():
-        g = {int(k): v for k, v in p.get("gdp", {}).items()}
-        g = {**g, **gt}  # config (latest vintage) wins
+        g = gt
         cols = {"actual": y - 2, "be": y - 1, "re": y - 1, "be_next": y}
         d = {c: g[f] for c, f in cols.items() if f in g}
         if d:

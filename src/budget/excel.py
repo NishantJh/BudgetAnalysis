@@ -1,4 +1,4 @@
-"""Export parsed Budget data to a formatted .xlsx (blue theme, Calibri)."""
+"""Export parsed Budget data to a formatted .xlsx (blue theme, Arial)."""
 import json
 import sys
 from pathlib import Path
@@ -10,8 +10,8 @@ from openpyxl.utils import get_column_letter
 ROOT = Path(__file__).resolve().parents[2]
 COLS = [("actual", "Actual"), ("be", "BE"), ("re", "RE"), ("be_next", "BE (next)")]
 NAVY, MID, LIGHT = "1F3864", "2E75B6", "DDEBF7"
-HDR = Font(name="Calibri", size=12, bold=True, color="FFFFFF")
-BODY = Font(name="Calibri", size=12)
+HDR = Font(name="Arial", size=12, bold=True, color="FFFFFF")
+BODY = Font(name="Arial", size=12)
 THIN = Side(style="thin", color="9DC3E6")
 BOX = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 NUMFMT = '#,##0;(#,##0);"-"'
@@ -36,15 +36,15 @@ def _header(ws, row, titles, fill=NAVY):
 
 def _title(ws, text, sub):
     ws["A1"] = text
-    ws["A1"].font = Font(name="Calibri", size=16, bold=True, color=NAVY)
+    ws["A1"].font = Font(name="Arial", size=16, bold=True, color=NAVY)
     ws["A2"] = sub
-    ws["A2"].font = Font(name="Calibri", size=12, italic=True, color=MID)
+    ws["A2"].font = Font(name="Arial", size=12, italic=True, color=MID)
     ws.sheet_view.showGridLines = False
 
 
 def _body(ws, r, c, v, fmt=None, bold=False, band=False):
     cell = ws.cell(row=r, column=c, value=v)
-    cell.font = Font(name="Calibri", size=12, bold=bold)
+    cell.font = Font(name="Arial", size=12, bold=bold)
     cell.border = BOX
     if fmt:
         cell.number_format = fmt
@@ -71,7 +71,7 @@ def add_year_sheet(wb, year: int, data: dict, unit: str):
             _body(ws, r, c, vals.get(k), NUMFMT, band=band)
     if data.get("missing"):
         ws.cell(row=6 + len(data["items"]), column=1,
-                value="Not found in source: " + ", ".join(label(m) for m in data["missing"])).font = Font(name="Calibri", size=11, italic=True)
+                value="Not found in source: " + ", ".join(label(m) for m in data["missing"])).font = Font(name="Arial", size=11, italic=True)
     ws.freeze_panes = "B5"
     _widths(ws, n=5)
 
@@ -130,6 +130,41 @@ def add_vs_prev(wb, parsed: dict, unit: str):
     _widths(ws, n=1 + 6 * len(years))
 
 
+def add_gdp_share(wb, parsed: dict):
+    """Each year's BAG items as % of nominal GDP (live formulas) with pp change vs prev RE and prev BE."""
+    years = [y for y in sorted(parsed) if parsed[y]["items"].get("gdp", {}).get("be_next")]
+    if not years:
+        return
+    ws = wb.create_sheet("% of GDP", 3)
+    _title(ws, "Budget items as % of nominal GDP", "Percent of GDP; pp = percentage points. Year-to-year comparisons use this sheet.")
+    keys = [k for k in dict.fromkeys(k for y in years for k in parsed[y]["items"]) if k != "gdp"]
+    for i, y in enumerate(years):
+        c0 = 2 + i * 6
+        ws.merge_cells(start_row=4, start_column=c0, end_row=4, end_column=c0 + 5)
+        t = ws.cell(row=4, column=c0, value=f"{_fy(y)} vs {_fy(y - 1)}")
+        t.font, t.fill = HDR, PatternFill("solid", fgColor=MID)
+        t.alignment = Alignment(horizontal="center")
+        for j, h in enumerate([f"Actual {_fy(y - 2)}", "Prev BE", "Prev RE", "Current BE", "vs Prev BE (pp)", "vs Prev RE (pp)"]):
+            c = ws.cell(row=5, column=c0 + j, value=h)
+            c.font, c.border = HDR, BOX
+            c.fill = PatternFill("solid", fgColor=NAVY)
+            c.alignment = Alignment(horizontal="center", wrap_text=True)
+        g = parsed[y]["items"]["gdp"]
+        for r, key in enumerate(keys, 6):
+            band = r % 2 == 0
+            v = parsed[y]["items"].get(key, {})
+            _body(ws, r, 1, label(key), band=band)
+            for j, k in enumerate(("actual", "be", "re", "be_next")):
+                x = None if v.get(k) is None or not g.get(k) else v[k] / g[k] * 100
+                _body(ws, r, c0 + j, x, "0.00", band=band)
+            cur = f"{get_column_letter(c0 + 3)}{r}"
+            for j, base in ((4, c0 + 1), (5, c0 + 2)):
+                b = f"{get_column_letter(base)}{r}"
+                _body(ws, r, c0 + j, f'=IF(OR({b}="",{cur}=""),"",{cur}-{b})', "+0.00;-0.00;0.00", band=band)
+    ws.freeze_panes = "B6"
+    _widths(ws, n=1 + 6 * len(years))
+
+
 def build_workbook(parsed: dict, col: str = "be_next", unit: str = "Rs crore (as published)") -> Workbook:
     """parsed: {year: {"items": {...}, "missing": [...]}}"""
     wb = Workbook()
@@ -141,13 +176,14 @@ def build_workbook(parsed: dict, col: str = "be_next", unit: str = "Rs crore (as
     ws["A5"] = "Figures"
     ws["B5"] = unit
     for a in ("A4", "A5"):
-        ws[a].font = Font(name="Calibri", size=12, bold=True, color=NAVY)
+        ws[a].font = Font(name="Arial", size=12, bold=True, color=NAVY)
     for b in ("B4", "B5"):
         ws[b].font = BODY
     ws.column_dimensions["A"].width = 24
     ws.column_dimensions["B"].width = 60
     add_comparison(wb, parsed, col, unit)
     add_vs_prev(wb, parsed, unit)
+    add_gdp_share(wb, parsed)
     for y in sorted(parsed, reverse=True):
         add_year_sheet(wb, y, parsed[y], unit)
     return wb

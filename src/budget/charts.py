@@ -9,6 +9,11 @@ SHADES = [NAVY, MID, LIGHT, ORANGE, PEACH, "7F9FBF", "5B9BD5"]
 CMP = ["BDD7EE", LIGHT, MID, ORANGE]
 
 
+def _norm(series: dict, gdp):
+    """Divide each series (Rs crore) by GDP per column; returns % of GDP, None where GDP missing."""
+    return {k: [None if x is None or not g else x / g * 100 for x, g in zip(v, gdp)] for k, v in series.items()}
+
+
 def _clean(series: dict):
     return {k: v for k, v in series.items() if v and any(x for x in v)}
 
@@ -18,6 +23,10 @@ def compare_bars(parsed: dict, year: int, keys: list, title: str) -> Chart | Non
     if not keys:
         return None
     cols = [("actual", f"Actual-{fy(year-2)}"), ("be", f"BE-{fy(year-1)}"), ("re", f"RE-{fy(year-1)}"), ("be_next", f"BE-{fy(year)}")]
+    g = parsed["items"].get("gdp") or {}
+    if g.get("be_next"):
+        ser = [(n, [((parsed["items"][k].get(c) or 0) / g[c] * 100) if g.get(c) else None for k in keys], CMP[i]) for i, (c, n) in enumerate(cols)]
+        return Chart("bar", [label(k) for k in keys], ser, f"{title} (% of GDP)", "0.0")
     ser = [(n, [(parsed["items"][k].get(c) or 0) / 1e5 for k in keys], CMP[i]) for i, (c, n) in enumerate(cols)]
     return Chart("bar", [label(k) for k in keys], ser, f"{title} (Rs lakh crore)", "0.0")
 
@@ -59,10 +68,14 @@ def long_series(by_year: dict, keys: list, title: str, ratio_pairs=None) -> Char
     return Chart("line", [fy(y) for y in ys], out, title, "0.0", axis_title="% of GDP" if has_gdp else "Rs lakh crore")
 
 
-def stacked(cols: list, series: dict, title: str, ylabel="Rs lakh crore") -> Chart | None:
+def stacked(cols: list, series: dict, title: str, ylabel="Rs lakh crore", gdp: list | None = None) -> Chart | None:
+    """gdp: nominal GDP per column; when given the chart shows % of GDP (year-to-year comparisons are normalised)."""
     series = _clean(series)
     if not series:
         return None
+    if gdp:
+        series, ylabel, fmt = _norm(series, gdp), "% of GDP", "0.0"
+        return Chart("stack", cols, [(k, v, SHADES[i % len(SHADES)]) for i, (k, v) in enumerate(series.items())], title, fmt, labels=False, axis_title=ylabel)
     return Chart("stack", cols, [(k, [x / 1e5 for x in v], SHADES[i % len(SHADES)]) for i, (k, v) in enumerate(series.items())], title, "0.0", labels=False, axis_title=ylabel)
 
 
@@ -74,11 +87,13 @@ def hbar(items: list, title: str, xlabel="Rs lakh crore", n=12) -> Chart | None:
                  pcolors=[ORANGE if i == 0 else MID for i in range(len(items))])
 
 
-def lines(years: list, series: dict, title: str, kinds: list | None = None, ylabel="Rs lakh crore") -> Chart | None:
+def lines(years: list, series: dict, title: str, kinds: list | None = None, ylabel="Rs lakh crore", gdp: list | None = None) -> Chart | None:
     series = _clean(series)
     if not series:
         return None
     cats = [fy(y) + (f" {k}" if k in ("RE", "BE") else "") for y, k in zip(years, kinds or [""] * len(years))]
+    if gdp:
+        return Chart("line", cats, [(k, v, SHADES[i % len(SHADES)]) for i, (k, v) in enumerate(_norm(series, gdp).items())], title, "0.0", axis_title="% of GDP")
     return Chart("line", cats, [(k, [x / 1e5 for x in v], SHADES[i % len(SHADES)]) for i, (k, v) in enumerate(series.items())], title, "0.0", axis_title=ylabel)
 
 
@@ -96,10 +111,12 @@ def pct_lines(cols: list, series: dict, title: str, last_be=True, ylabel="% of G
     return Chart("line", cols, [(k, v, SHADES[i % len(SHADES)]) for i, (k, v) in enumerate(series.items())], title, "0.0", axis_title=ylabel)
 
 
-def grouped(cols: list, series: dict, title: str, ylabel="Rs lakh crore", line: dict | None = None, scale=1e5, fmt="0.0") -> Chart | None:
+def grouped(cols: list, series: dict, title: str, ylabel="Rs lakh crore", line: dict | None = None, scale=1e5, fmt="0.0", gdp: list | None = None) -> Chart | None:
     series = _clean(series)
     if not series:
         return None
+    if gdp:
+        return Chart("bar", cols, [(k, v, SHADES[i % len(SHADES)]) for i, (k, v) in enumerate(_norm(series, gdp).items())], title, "0.00", axis_title="% of GDP", labels=len(cols) * len(series) <= 24)
     return Chart("bar", cols, [(k, [x / scale for x in v], SHADES[i % len(SHADES)]) for i, (k, v) in enumerate(series.items())], title, fmt, axis_title=ylabel, labels=len(cols) * len(series) <= 24)
 
 

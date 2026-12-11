@@ -9,6 +9,8 @@ from docx.shared import Pt, RGBColor
 
 _LEAD = re.compile(r"^[\d.]+\s*")
 from . import analyst, charts, design
+from . import norm as NC
+from .norm import gdp_cols, gdp_years
 from .metrics import fy
 from .report import _shade, add_image
 from .report_market import bullet as _bullet
@@ -73,6 +75,10 @@ def _cols(year):
     return [f"Actual-{fy(year-2)}", f"BE-{fy(year-1)}", f"RE-{fy(year-1)}", f"BE-{fy(year)}"]
 
 
+def _gh(year, g4):
+    return [f"BE-{fy(year)}, % of GDP", "Change vs RE, pp"] if g4 else []
+
+
 def note(doc, text):
     design.source(doc, text)
 
@@ -87,19 +93,26 @@ def borrowing(doc, year, detail):
     add_image(doc, charts.lines(yrs, {"Gross market borrowings": rows_.get("gross_market_borrowings", []),
                                       "Net market borrowings": rows_.get("net_market_borrowings", []),
                                       "Fiscal deficit": rows_.get("fiscal_deficit", [])},
-                                "Market borrowing vs fiscal deficit", kinds))
+                                "Market borrowing vs fiscal deficit", kinds, gdp=gdp_years(yrs)))
     add_image(doc, charts.stacked([fy(y) for y in yrs],
                                   {"Net market borrowings": rows_.get("net_market_borrowings", []),
                                    "Small savings (net)": rows_.get("small_savings_net", []),
                                    "Short-term (T-bills)": [max(x, 0) for x in rows_.get("short_term_borrowings", [])]},
-                                  "Financing mix (positive items)"))
+                                  "Financing mix (positive items)", gdp=gdp_years(yrs)))
     keys = [("gross_market_borrowings", "Gross market borrowings"), ("fresh_borrowings", "  of which fresh"),
             ("switching", "  of which switching"), ("repayments", "Less repayments"),
             ("net_market_borrowings", "Net market borrowings"), ("short_term_borrowings", "Short-term borrowings (T-bills)"),
             ("small_savings_net", "Small savings (net)"), ("fiscal_deficit", "Fiscal deficit")]
     heads = ["Rs crore"] + [fy(y) + (" " + k if k and k != "Actual" else "") for y, k in zip(yrs, kinds or [""] * len(yrs))]
-    table(doc, heads, [[lab] + [_n(v) for v in rows_[k]] for k, lab in keys if k in rows_], title="Financing of the fiscal deficit")
-    note(doc, "Source: Receipt Budget, Annex 1. RE = revised estimate, BE = budget estimate.")
+    gy = gdp_years(yrs)
+    body = []
+    for k, lab in keys:
+        if k in rows_:
+            body.append([lab] + [_n(v) for v in rows_[k]])
+            if gy and k in ("gross_market_borrowings", "net_market_borrowings", "fiscal_deficit"):
+                body.append(["   as % of GDP"] + [("" if v is None or not g else f"{v / g * 100:.2f}%") for v, g in zip(rows_[k], gy)])
+    table(doc, heads, body, title="Financing of the fiscal deficit", strong=[i for i, r in enumerate(body) if not r[0].startswith("   as %")] if gy else ())
+    note(doc, "Source: Receipt Budget, Annex 1. RE = revised estimate, BE = budget estimate." + (" Year-to-year comparison is in % of nominal GDP; Rs crore levels are for reference." if gy else ""))
 
 
 def tax_mix(doc, year, detail):
@@ -109,20 +122,21 @@ def tax_mix(doc, year, detail):
     if not all(k in ab for k, _ in keys[:3]):
         return
     doc.add_heading("Where the tax rupee comes from", 2)
-    add_image(doc, charts.stacked(_cols(year), {l: ab[k] for k, l in keys if k in ab}, "Gross tax revenue by source"))
+    add_image(doc, charts.stacked(_cols(year), {l: ab[k] for k, l in keys if k in ab}, "Gross tax revenue by source", gdp=gdp_cols(year)))
     rows_ = []
+    g4 = NC.gdp_cols(year)
     for k, lab in keys + [("gross_tax_revenue", "Gross tax revenue"), ("states_share", "Less: states' share"),
                           ("net_tax_revenue", "Centre's net tax revenue")]:
         if k in ab:
             v = ab[k]
-            rows_.append([lab] + [_n(x) for x in v] + [_g(v[3], v[2])])
-    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"], rows_, title="Gross tax revenue by source")
+            rows_.append([lab] + [_n(x) for x in v] + [_g(v[3], v[2])] + NC.cells(v, g4))
+    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"] + _gh(year, g4), [r[:6 if not g4 else 8] for r in rows_], title="Gross tax revenue by source")
     nt = [(k, lab) for k, lab in (("dividends_profits", "Dividends and profits"), ("interest_receipts", "Interest receipts"),
                                   ("disinvestment_misc_capital", "Disinvestment / misc. capital receipts")) if k in ab]
     if nt:
         doc.add_paragraph()
-        table(doc, ["Non-tax and capital items"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"],
-              [[lab] + [_n(x) for x in ab[k]] + [_g(ab[k][3], ab[k][2])] for k, lab in nt], title="Non-tax and capital receipts")
+        table(doc, ["Non-tax and capital items"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"] + _gh(year, g4),
+              [[lab] + [_n(x) for x in ab[k]] + [_g(ab[k][3], ab[k][2])] + (NC.cells(ab[k], g4) if g4 else []) for k, lab in nt], title="Non-tax and capital receipts")
     note(doc, "Source: Receipt Budget, Abstract of Receipts.")
 
 
@@ -137,7 +151,7 @@ def spending_mix(doc, year, detail, gdp=None):
     doc.add_heading("Expenditure Composition", 2)
     cols = ["actual", "be", "re", "be_next"]
     add_image(doc, charts.stacked(_cols(year), {l: [s[k][c] for c in cols] for k, l in keys if k in s},
-                                  "Expenditure composition (Rs lakh crore)"))
+                                  "Expenditure composition", gdp=NC.gdp_cols(year)))
     tot = s["total_through_budget"]
     rows_ = []
     for k, lab in keys + [("total_through_budget", "Total expenditure through budget")]:
@@ -161,9 +175,9 @@ def ministries(doc, year, detail, n=15, gdp=None):
     m = sorted(m, key=lambda x: -x["be_next"])
     doc.add_heading("Allocations by Ministry", 2)
     add_image(doc, charts.hbar([(x["name"], x["be_next"]) for x in m], f"Largest allocations, BE-{fy(year)}", n=n))
-    gb = (gdp or {}).get("be_next")
-    table(doc, ["Ministry / department"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"] + ([f"BE-{fy(year)}, % of GDP"] if gb else []),
-          [[x["name"][:50]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] + ([f"{x['be_next'] / gb * 100:.2f}%"] if gb else [])
+    g4 = NC.gdp_cols(year)
+    table(doc, ["Ministry / department"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"] + _gh(year, g4),
+          [[x["name"][:50]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] + (NC.cells([x[c] for c in ("actual", "be", "re", "be_next")], g4) if g4 else [])
            for x in m[:n]], title="Ministry allocations, Rs crore")
     movers = sorted([x for x in m if x["re"] and x["re"] > 2000], key=lambda x: x["be_next"] / x["re"])
     if movers:
@@ -180,8 +194,9 @@ def schemes(doc, year, detail, n=12):
         if not sc:
             continue
         doc.add_heading(head, 2)
-        table(doc, ["Scheme"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"],
-              [[x["name"][:60]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] for x in sc[:n]], title=title)
+        g4 = NC.gdp_cols(year)
+        table(doc, ["Scheme"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"] + _gh(year, g4),
+              [[x["name"][:60]] + [_n(x[c]) for c in ("actual", "be", "re", "be_next")] + [_g(x["be_next"], x["re"])] + (NC.cells([x[c] for c in ("actual", "be", "re", "be_next")], g4) if g4 else []) for x in sc[:n]], title=title)
         note(doc, f"Source: Expenditure Profile, {src}.")
 
 
@@ -192,12 +207,14 @@ def subsidies(doc, year, detail):
         return
     doc.add_heading("Subsidies", 2)
     cols = ["actual", "be", "re", "be_next"]
-    add_image(doc, charts.stacked(_cols(year), {k: [v[c] for c in cols] for k, v in maj.items()}, "Subsidy bill by head"))
-    rows_ = [[k] + [_n(v[c]) for c in cols] + [_g(v["be_next"], v["re"])] for k, v in maj.items()]
+    add_image(doc, charts.stacked(_cols(year), {k: [v[c] for c in cols] for k, v in maj.items()}, "Subsidy bill by head", gdp=NC.gdp_cols(year)))
+    g4 = NC.gdp_cols(year)
+    ex = lambda v: NC.cells([v[c] for c in cols], g4) if g4 else []
+    rows_ = [[k] + [_n(v[c]) for c in cols] + [_g(v["be_next"], v["re"])] + ex(v) for k, v in maj.items()]
     t = s.get("total")
     if t:
-        rows_.append(["Grand total"] + [_n(t[c]) for c in cols] + [_g(t["be_next"], t["re"])])
-    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"], rows_, title="Subsidy bill, Rs crore")
+        rows_.append(["Grand total"] + [_n(t[c]) for c in cols] + [_g(t["be_next"], t["re"])] + ex(t))
+    table(doc, ["Rs crore"] + _cols(year) + [f"BE-{fy(year)} over RE-{fy(year-1)}"] + _gh(year, g4), rows_, title="Subsidy bill, Rs crore")
     note(doc, "Source: Expenditure Profile, Statement 7.")
 
 
