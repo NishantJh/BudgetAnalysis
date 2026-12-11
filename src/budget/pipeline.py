@@ -3,7 +3,7 @@ import io
 import json
 from pathlib import Path
 
-from . import bonds, commentary, detail, excel, fetch, highlights, markets, parse, quality, report, sectors
+from . import bonds, commentary, llm, detail, excel, fetch, highlights, markets, parse, quality, report, sectors
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -29,7 +29,8 @@ def speech_path(year: int, data: Path):
 
 def run(year: int, compare_years: list[int], api_key: str | None, market: dict | None = None,
         model: str = commentary.DEFAULT_MODEL, data: Path | None = None,
-        uploads: dict | None = None, client=None, speech_text: str | None = None) -> dict:
+        uploads: dict | None = None, client=None, speech_text: str | None = None,
+        provider: str = "anthropic") -> dict:
     data = data or ROOT / "data"
     by_year = {y: ensure_year(y, year, data, uploads if y == year else None) for y in sorted({year, *compare_years})}
     cleaned = {y: quality.clean(p) for y, p in by_year.items()}
@@ -51,7 +52,7 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
         bd = bonds.scan_year(data / "raw" / str(year))
     com = {"sections": {}, "warnings": []}
     if api_key or client:
-        com = commentary.generate(year, parsed, api_key, bd, speech, market, model, client)
+        com = commentary.generate(year, parsed, api_key, bd, speech, market, model, client, provider)
     hl = highlights.extract(speech) if speech else None
     det = detail.load(year, data)
     extras = highlights.reader_extras(speech) if speech else None
@@ -73,7 +74,8 @@ if __name__ == "__main__":
     import sys
     yr = int(sys.argv[1])
     older = [int(a) for a in sys.argv[2:]] or list(range(yr - 12, yr))
-    res = run(yr, older, os.environ.get("ANTHROPIC_API_KEY"))
+    prov, key = llm.detect(llm.env_get)
+    res = run(yr, older, key or None, model=llm.default_model(prov), provider=prov)
     out = ROOT / "data" / "out"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"budget_{yr}.docx").write_bytes(res["docx"])

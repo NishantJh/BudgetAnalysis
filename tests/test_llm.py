@@ -1,0 +1,26 @@
+from unittest import mock
+
+from budget import llm
+
+
+def test_detect_order():
+    assert llm.detect(lambda n: {"OPENAI_API_KEY": "o", "GEMINI_API_KEY": "g"}.get(n, "")) == ("openai", "o")
+    assert llm.detect(lambda n: "") == ("anthropic", "")
+    assert llm.detect(lambda n: {"ANTHROPIC_API_KEY": "a", "OPENAI_API_KEY": "o"}.get(n, ""))[0] == "anthropic"
+
+
+def _resp(j):
+    r = mock.Mock(); r.json.return_value = j; r.raise_for_status.return_value = None
+    return r
+
+
+def test_openai():
+    with mock.patch("budget.llm.requests.post", return_value=_resp({"choices": [{"message": {"content": "hi"}}]})):
+        assert llm.complete("openai", "k", "m", "s", "p") == "hi"
+
+
+def test_gemini():
+    j = {"candidates": [{"content": {"parts": [{"text": "a"}, {"text": "b"}]}}]}
+    with mock.patch("budget.llm.requests.post", return_value=_resp(j)) as post:
+        assert llm.complete("gemini", "k", "gemini-x", "s", "p") == "ab"
+        assert "gemini-x:generateContent" in post.call_args[0][0]
