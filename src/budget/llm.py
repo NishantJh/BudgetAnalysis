@@ -40,6 +40,36 @@ def _check(r) -> None:
         raise RuntimeError(f"{r.status_code} from {r.url.split('?')[0]}: {(r.text or '')[:500]}")
 
 
+def list_models(provider: str, api_key: str, base_url: str = "") -> list[str]:
+    """Model ids the key can use. [] on any failure (caller falls back to free text)."""
+    try:
+        if provider == "anthropic":
+            r = requests.get("https://api.anthropic.com/v1/models?limit=100", timeout=20,
+                             headers={"x-api-key": api_key, "anthropic-version": "2023-06-01"})
+        elif provider == "openai":
+            r = requests.get("https://api.openai.com/v1/models", timeout=20,
+                             headers={"Authorization": f"Bearer {api_key}"})
+        elif provider == "compat":
+            if not base_url:
+                return []
+            r = requests.get(base_url.rstrip("/") + "/models", timeout=20,
+                             headers={"Authorization": f"Bearer {api_key}", "api-subscription-key": api_key})
+        elif provider == "gemini":
+            r = requests.get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", timeout=20,
+                             headers={"x-goog-api-key": api_key})
+        else:
+            return []
+        if r.status_code >= 400:
+            return []
+        j = r.json()
+        if provider == "gemini":
+            return sorted(m["name"].removeprefix("models/") for m in j.get("models", [])
+                          if "generateContent" in m.get("supportedGenerationMethods", []))
+        return sorted(m["id"] for m in j.get("data", []) if m.get("id"))
+    except Exception:
+        return []
+
+
 def complete(provider: str, api_key: str, model: str, system: str, prompt: str,
              max_tokens: int = 8000, client=None, base_url: str = "") -> str:
     if provider == "anthropic":
@@ -51,6 +81,8 @@ def complete(provider: str, api_key: str, model: str, system: str, prompt: str,
         return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
     if provider in ("openai", "compat"):
         if provider == "compat":
+            if not model:
+                raise ValueError("No model set. Set OPENAI_COMPAT_MODEL in Secrets (e.g. sarvam-105b) or pick one in Settings.")
             if not base_url:
                 raise ValueError("OpenAI-compatible provider needs a base URL (OPENAI_COMPAT_BASE_URL)")
             url = base_url.rstrip("/") + "/chat/completions"

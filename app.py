@@ -91,7 +91,17 @@ with st.expander("Settings"):
         pu, pm = llm.COMPAT_PRESETS.get(preset, ("", ""))
         base_url = st.text_input("Base URL", _get("OPENAI_COMPAT_BASE_URL") or pu, key=f"url_{preset}")
         dm = _get("OPENAI_COMPAT_MODEL") or pm
-    model = st.text_input("Model", dm, key=f"model_{provider}_{dm}")
+    mk = f"models_{provider}_{base_url}"
+    if key and st.button("Fetch available models"):
+        st.session_state[mk] = llm.list_models(provider, key, base_url)
+        if not st.session_state[mk]:
+            st.warning("Could not fetch models; type the name instead.")
+    found = st.session_state.get(mk) or []
+    if found:
+        model = st.selectbox("Model", found, index=found.index(dm) if dm in found else 0, key=f"sel_{mk}")
+    else:
+        model = st.text_input("Model", dm, key=f"model_{provider}_{dm}")
+    model = model or dm
     st.caption("If the site cannot be reached, upload the PDFs for the selected year.")
     bag = st.file_uploader("Budget at a Glance PDF", type=["pdf", "xlsx"])
     speech = st.file_uploader("Budget Speech PDF", type=["pdf"])
