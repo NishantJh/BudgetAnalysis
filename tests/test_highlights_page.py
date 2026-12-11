@@ -25,7 +25,7 @@ def test_page_first_and_no_para_refs():
     doc = report.build(2025, PARSED, {"sections": {}}, {2025: PARSED}, None, None, hl)
     d = Document(io.BytesIO(report.to_bytes(doc)))
     paras = [p.text for p in d.paragraphs if p.text.strip()]
-    assert paras[1] == "Highlights"
+    assert paras[0] == "Highlights"
     body = "\n".join(paras)
     assert "Para 7" not in body and "The Budget proposes to launch a mission" in body
     assert len(d.tables) >= 1 and d.tables[0].rows[0].cells[1].text.startswith("FY24 Actuals")
