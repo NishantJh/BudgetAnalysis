@@ -365,6 +365,11 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     design.restyle_tables(doc, skip=keep)
     design.polish(doc, skip=keep)
     design.normalize(doc)
+    srcs = (commentary or {}).get("sources") or []
+    if srcs:
+        doc.add_heading("Web sources", 1)
+        for x in srcs[:12]:
+            add_point(doc, f"{x['title']} ({x['url']})", 400)
     d = doc.add_paragraph()
     d.paragraph_format.space_before = Pt(18)
     r = d.add_run("Disclaimer: This report is based on the Union Budget documents published at indiabudget.gov.in and is for "

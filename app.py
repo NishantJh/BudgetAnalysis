@@ -125,6 +125,9 @@ with st.expander("Settings"):
     if provider == "compat":
         mt = int(st.number_input("Max tokens (lower if your plan caps it)", 1000, 128000,
                                  int(_get("OPENAI_COMPAT_MAX_TOKENS") or 16000), step=1000))
+    use_tools = st.checkbox("Let the AI read stored budget data and search the web", value=True, key="ai_tools")
+    tk = st.text_input("Search API key, Tavily (optional; Claude/OpenAI/Gemini search without it)", type="password", key="tavily_key")
+    search_keys = {"tavily": tk or _get("TAVILY_API_KEY"), "brave": _get("BRAVE_API_KEY")}
     if own_key:
         remember = st.checkbox("Remember on this device (stored in this browser only, never on the server)",
                                value=True, key="ai_remember")
@@ -168,7 +171,7 @@ if submitted:
         st.warning("No API key: report will have tables and charts but no commentary.")
     with st.spinner("Fetching, parsing, writing..."):
         try:
-            res = pipeline.run(year, older, key or None, market or None, model, provider=provider, base_url=base_url, max_tokens=mt,
+            res = pipeline.run(year, older, key or None, market or None, model, provider=provider, base_url=base_url, max_tokens=mt, use_tools=use_tools, search_keys=search_keys,
                                data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None,
                                store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else ""))
         except Exception as e:
