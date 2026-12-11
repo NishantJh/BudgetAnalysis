@@ -190,7 +190,7 @@ def revenue(year, detail, details):
             cur = details[y]["abstract"][k]
             if nxt and cur[1] and nxt[0]:
                 hits.append(nxt[0] / cur[1])
-            if cur[0] and details[y]["abstract"][k][0] and y - 1 in details and details[y - 1]["abstract"].get(k) and details[y - 1]["abstract"][k][0]:
+            if cur[0] and details[y]["abstract"][k][0] and details.get(y - 1, {}).get("abstract", {}).get(k) and details[y - 1]["abstract"][k][0]:
                 grow.append(cur[0] / details[y - 1]["abstract"][k][0] - 1)
         hit = median(hits[-5:]) if hits else None
         hit_n = len(hits[-5:])
