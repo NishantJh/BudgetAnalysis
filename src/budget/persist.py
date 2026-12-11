@@ -38,16 +38,16 @@ class Store:
             return []
         return [f["name"] for f in r.json() if f["name"].startswith(prefix) and f["name"].endswith(".json")]
 
-    def get(self, name):
-        r = self.s.get(self._url(f"contents/{DIR}/{name}"), params={"ref": self.branch}, timeout=20)
+    def get(self, name, dir=DIR):
+        r = self.s.get(self._url(f"contents/{dir}/{name}"), params={"ref": self.branch}, timeout=20)
         if r.status_code != 200:
             return None
         return base64.b64decode(r.json()["content"])
 
-    def put(self, name, data: bytes):
+    def put(self, name, data: bytes, dir=DIR):
         """Create/update file. Skips if unchanged."""
         self._ensure_branch()
-        path = self._url(f"contents/{DIR}/{name}")
+        path = self._url(f"contents/{dir}/{name}")
         cur = self.s.get(path, params={"ref": self.branch}, timeout=20)
         body = {"message": f"data: parsed {name} [skip ci]", "branch": self.branch,
                 "content": base64.b64encode(data).decode()}
@@ -90,3 +90,19 @@ def push(store, year, src: Path):
     except Exception:
         pass
     return done
+
+
+def pull_speech(store, year, data: Path) -> bool:
+    """Fetch speech text saved by the auto-fetch job (data/speech/<year>.txt on the data branch)."""
+    dest = data / "speech" / f"{year}.txt"
+    if dest.exists():
+        return True
+    try:
+        b = store.get(f"{year}.txt", dir="data/speech")
+        if b:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(b)
+            return True
+    except Exception:
+        pass
+    return False

@@ -78,6 +78,10 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
         use_tools: bool = True, search_keys: dict | None = None) -> dict:
     data = data or ROOT / "data"
     by_year, skipped = {}, []
+    if store:  # data saved by the yearly auto-fetch job (parsed JSON incl. detail, speech text)
+        for y in {year, *compare_years}:
+            persist.pull(store, y, data / "parsed")
+        persist.pull_speech(store, year, data)
     for y in sorted({year, *compare_years}):
         try:
             by_year[y] = ensure_year(y, year, data, uploads if y == year else None, store)
