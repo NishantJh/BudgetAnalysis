@@ -1,7 +1,18 @@
 # BudgetAnalysis
-Union Budget -> Word report + Excel. See [PLAN.md](PLAN.md), [docs/design.md](docs/design.md).
+Analyses the Indian Union Budget and produces a Word report (tables, charts, commentary) plus an Excel workbook.
 
-Run locally: `pip install -r requirements.txt && streamlit run app.py`
-Commentary needs one key: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or any OpenAI-compatible provider via `OPENAI_COMPAT_API_KEY` + `OPENAI_COMPAT_BASE_URL` + `OPENAI_COMPAT_MODEL` (e.g. Sarvam: `https://api.sarvam.ai/v2`, `sarvam-105b`) (env/secrets or typed in Settings; provider auto-detected, pick in Settings).
+**App: https://budgetanalysis.streamlit.app**
 
-Deploy (Streamlit Community Cloud): share.streamlit.io > New app > repo NishantJh/BudgetAnalysis, branch main, file `app.py`. Advanced > Secrets: one of the keys above.
+## Use the app
+1. **Get access.** The app is private. Ask the owner to add your Google email to the allowlist.
+2. **Sign in** with that Google account.
+3. **Settings → add your own AI key.** Pick a provider (Anthropic, OpenAI, Gemini, or any OpenAI-compatible one such as Sarvam: base URL `https://api.sarvam.ai/v2`, model `sarvam-105b`) and paste your key. It is used for your session only, never saved or logged. No key = report without commentary.
+4. **Pick the Budget year** (2025 = FY26, Budget of 1 Feb 2025) and older years for trends. Optionally enter market levels and Budget-day reactions.
+5. **If the Budget site cannot be reached**, upload the Budget at a Glance and Speech PDFs for that year (Settings).
+6. Click **Generate report**, then download the **Word** and **Excel** files.
+
+## Run locally
+`pip install -r requirements.txt && BUDGET_LOCAL=1 streamlit run app.py` (`BUDGET_LOCAL=1` skips login; keys from env or typed in Settings: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_COMPAT_API_KEY` + `_BASE_URL` + `_MODEL`).
+
+## Owner / deploy
+See [DEPLOY.md](DEPLOY.md) (Streamlit Cloud, Secrets, Google login, allowlist). Design: [PLAN.md](PLAN.md), [docs/design.md](docs/design.md).
