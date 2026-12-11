@@ -1,8 +1,6 @@
 name: fetch-budget
 # Daily 1-28 Feb (budget day 1 Feb; docs trickle out). Manual run: Actions > fetch-budget > Run workflow.
 on:
-  push:
-    branches: [feature/auto-fetch-budget]  # TEMP probe, remove before merge
   schedule:
     - cron: "30 4 1-28 2 *"
   workflow_dispatch:
@@ -28,7 +26,7 @@ jobs:
         if: always()
         with: {name: raw-pdfs, path: data/raw, if-no-files-found: ignore}
       - name: Save parsed data to parsed-data branch
-        if: ${{ !inputs.probe && github.event_name != 'push' }}
+        if: ${{ !inputs.probe }}
         run: |
           mkdir /tmp/new && cp data/parsed/*.json /tmp/new/ 2>/dev/null || true
           git config user.name "budget-bot"; git config user.email "bot@users.noreply.github.com"
