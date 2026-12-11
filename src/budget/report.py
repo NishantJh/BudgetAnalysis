@@ -112,14 +112,24 @@ def add_table(doc, parsed, year, keys, gdp_rows=False, title=None):
 
 
 def add_text(doc, text):
+    """Commentary as bullets: '- ' lines stay as written, prose splits into one bullet per sentence;
+    'Q:' / 'A:' pairs become a bold question bullet with its answer beneath."""
+    from .report_market import bullet, sentences
     for line in str(text).splitlines():
         line = line.strip()
         if not line:
             continue
         if line.startswith(("- ", "* ", "• ")):
-            doc.add_paragraph(line[2:].strip(), style="List Bullet")
+            bullet(doc, line[2:].strip())
+        elif re.match(r"^Q\s*[:.]", line):
+            bullet(doc, re.sub(r"^Q\s*[:.]\s*", "", line)).runs[0].bold = True
+        elif re.match(r"^A\s*[:.]", line):
+            for s in sentences(re.sub(r"^A\s*[:.]\s*", "", line)):
+                p = bullet(doc, s)
+                p.paragraph_format.left_indent = Pt(36)
         else:
-            doc.add_paragraph(line)
+            for s in sentences(line):
+                bullet(doc, s)
 
 
 def add_image(doc, png):
@@ -164,7 +174,7 @@ def add_history_table(doc, by_year, keys=HIST_KEYS, last=8, title=None):
             run = cells[i].paragraphs[0].add_run("" if v is None else f"{v[0]/1e5:,.2f}"); run.font.size = Pt(10)
             cells[i].paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.RIGHT
     _fixed(t, [118] + [48.25] * len(yrs))
-    design.source(doc, "Source: Union Budget documents. No suffix = actual; RE = revised estimate; BE = budget estimate; blank = year not loaded.")
+    design.source(doc, "Source: Union Budget documents. No suffix = actual; RE = revised estimate; BE = budget estimate; blank = year not available.")
 
 
 ORANGE = RGBColor(0xC5, 0x5A, 0x11)
@@ -335,7 +345,7 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
         add_table(doc, parsed, year, SECTIONS["receipts"], title="Receipts at a glance")
         add_image(doc, charts.long_series(by_year, ["tax_revenue_net", "non_tax_revenue", "revenue_receipts"], "Receipts as % of GDP"))
     # 2. markets and sectors
-    rm.announcements(doc, year, market_rows or [], label, score)
+    rm.announcements(doc, year, market_rows or [], label, score, speech=bool(speech))
     if market:
         rd.market_reaction(doc, year, market)
     rm.sector_table(doc, sectors_)
@@ -370,6 +380,15 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
         doc.add_heading("Web sources", 1)
         for x in srcs[:12]:
             add_point(doc, f"{x['title']} ({x['url']})", 400)
+    gaps = []
+    if not speech:
+        gaps.append("the Budget Speech (personal income tax, duty changes, market proposals and sector read-through)")
+    for k, nm in (("taxlines", "Receipt Budget"), ("redemptions", "Annexure 14"), ("ministries", "Expenditure Profile")):
+        if k not in detail:
+            gaps.append(nm)
+    if gaps:
+        doc.add_heading("Coverage", 1)
+        rm.bullet(doc, "This edition does not use: " + "; ".join(gaps) + ". Related sections are omitted or limited.")
     d = doc.add_paragraph()
     d.paragraph_format.space_before = Pt(18)
     r = d.add_run("Disclaimer: This report is based on the Union Budget documents published at indiabudget.gov.in and is for "

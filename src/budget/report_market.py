@@ -1,4 +1,5 @@
 """Report sections: fiscal math, financing and bond market, banks, revenue realism, market announcements, sectors."""
+import re
 import json
 from pathlib import Path
 
@@ -28,11 +29,29 @@ def _shade(cell, hex_):
     sh(cell, hex_)
 
 
+_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z])")
+_ABBR = re.compile(r"(?:\bvs|\be\.g|\bi\.e|\bNo|\bRs|\bFY\d*|\bapprox|\betc)\.$")
+
+
+def sentences(text):
+    """Split prose into sentences, keeping abbreviations such as 'vs.' and 'e.g.' intact."""
+    out = []
+    for s in _SPLIT.split(re.sub(r"\s+", " ", str(text)).strip()):
+        if out and _ABBR.search(out[-1]):
+            out[-1] += " " + s
+        elif s:
+            out.append(s)
+    return out
+
+
 def para(doc, text, size=None, italic=False, after=6):
-    p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
-    p.paragraph_format.space_after = Pt(after)
-    rich(p, text, size=size, italic=italic)
+    """Commentary as concise bullets, one per sentence."""
+    p = None
+    for s in sentences(text):
+        p = bullet(doc, s, size=size)
+        if italic:
+            for r in p.runs:
+                r.italic = True
     return p
 
 
@@ -386,7 +405,7 @@ def revenue(doc, year, parsed, detail, rev, secs, by_year=None):
         hits = [x for x in pts if x["hit"]]
         if hits:
             _img(doc, charts.hit_bars([x["label"] for x in hits], [x["hit"] for x in hits], "Actual collections as % of Budget Estimate (median)",
-                                      f"Source: Union Budget documents. Median over {min(x['hit_n'] for x in hits)}-{max(x['hit_n'] for x in hits)} years, depending on the head."))
+                                      f"Source: Union Budget documents. Median over {min(x['hit_n'] for x in hits)}{'' if min(x['hit_n'] for x in hits) == max(x['hit_n'] for x in hits) else '-' + str(max(x['hit_n'] for x in hits))} years, depending on the head."))
         for x in pts:
             p = doc.add_paragraph(style="List Bullet")
             p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
@@ -439,10 +458,11 @@ def spending_intro(doc, year, parsed):
 
 
 # ------------------------------------------------------------------ market announcements and sectors
-def announcements(doc, year, rows, label=None, score=0):
+def announcements(doc, year, rows, label=None, score=0, speech=True):
     doc.add_heading("Financial Markets: Announcements and Likely Impact", 1)
     if not rows:
-        para(doc, "The Speech text had no proposals that touch capital markets or financial intermediaries directly.")
+        para(doc, "The Budget Speech was not loaded for this edition, so capital-market proposals are not covered here." if not speech
+             else "The Speech has no proposals that touch capital markets or financial intermediaries directly.")
         return
     uniq = lambda xs: list(dict.fromkeys(xs))
     easing = uniq(r["theme"] for r in rows if r["signal"] == "Positive")
@@ -462,7 +482,7 @@ def announcements(doc, year, rows, label=None, score=0):
 def sector_table(doc, sect):
     doc.add_heading("Sector impact", 2)
     if not sect:
-        para(doc, "Sector signals need the Budget Speech text.")
+        para(doc, "Sector read-through is not covered in this edition because the Budget Speech was not loaded.")
         return
     ordered = sorted(sect, key=lambda s: (-abs(s["net"]), -s["mentions"]))
     ups = [s["sector"] for s in ordered if s["signal"] == "Positive"][:3]

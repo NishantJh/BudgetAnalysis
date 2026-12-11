@@ -62,6 +62,15 @@ def speech_path(year: int, data: Path):
     return p if p.exists() else None
 
 
+def bundled_speech(year: int, data: Path) -> str | None:
+    """Speech text saved in the repo (data/speech/<year>.txt), so the hosted app needs no download."""
+    for base in (data, ROOT / "data"):
+        p = base / "speech" / f"{year}.txt"
+        if p.exists() and p.stat().st_size > 0:
+            return p.read_text(errors="ignore")[:commentary.SPEECH_CAP]
+    return None
+
+
 def run(year: int, compare_years: list[int], api_key: str | None, market: dict | None = None,
         model: str = commentary.DEFAULT_MODEL, data: Path | None = None,
         uploads: dict | None = None, client=None, speech_text: str | None = None,
@@ -89,7 +98,9 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
             p["items"]["gdp"] = d
     parsed = by_year[year]
     sp = speech_path(year, data)
-    speech = speech_text or (commentary.speech_text(sp) if sp else None)
+    speech = speech_text or (commentary.speech_text(sp) if sp else None) or bundled_speech(year, data)
+    if not speech:
+        notes.append(f"Budget Speech for FY{year} not loaded: personal tax, cheaper/costlier, market proposals and sector read-through are left out. Upload it in Settings.")
     bd = None
     if (data / "raw" / str(year)).exists():
         bd = bonds.scan_year(data / "raw" / str(year))

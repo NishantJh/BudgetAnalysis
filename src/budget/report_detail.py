@@ -11,6 +11,7 @@ _LEAD = re.compile(r"^[\d.]+\s*")
 from . import analyst, charts, design
 from .metrics import fy
 from .report import _shade, add_image
+from .report_market import bullet as _bullet
 
 
 def _hdr(t, heads, size=10):
@@ -167,9 +168,8 @@ def ministries(doc, year, detail, n=15, gdp=None):
     movers = sorted([x for x in m if x["re"] and x["re"] > 2000], key=lambda x: x["be_next"] / x["re"])
     if movers:
         up, down = movers[-3:][::-1], movers[:3]
-        doc.add_paragraph("Biggest rises vs RE (allocation above Rs 2,000 crore): " +
-                          "; ".join(f"{x['name']} ({_g(x['be_next'], x['re'])})" for x in up) + ". Biggest cuts: " +
-                          "; ".join(f"{x['name']} ({_g(x['be_next'], x['re'])})" for x in down) + ".")
+        _bullet(doc, "; ".join(f"{x['name']} ({_g(x['be_next'], x['re'])})" for x in up), lead="Biggest rises vs RE (allocation above Rs 2,000 crore):")
+        _bullet(doc, "; ".join(f"{x['name']} ({_g(x['be_next'], x['re'])})" for x in down), lead="Biggest cuts:")
     note(doc, "Source: Expenditure Profile, Statement 3. Revenue plus capital.")
 
 
