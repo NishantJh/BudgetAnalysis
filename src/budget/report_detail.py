@@ -1,8 +1,11 @@
 """Detail sections for the Word report, built from receipts / expenditure profile tables."""
+import re
+
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt, RGBColor
 
+_LEAD = re.compile(r"^[\d.]+\s*")
 from . import charts
 from .metrics import fy
 from .report import _shade, add_image
@@ -174,7 +177,8 @@ def subsidies(doc, year, detail):
     note(doc, "Source: Expenditure Profile, Statement 7.")
 
 
-def bonds_section(doc, bonds):
+def bonds_section(doc, bonds, year=None):
+    year_s = fy(year) if year else "latest"
     if not bonds or not bonds.get("hits"):
         return
     summ = {c: v for c, v in bonds["summary"].items() if v["hits"]}
@@ -187,13 +191,28 @@ def bonds_section(doc, bonds):
     table(doc, ["Category", "Mentions", "Documents"],
           [[names.get(c, c), v["hits"], ", ".join(v["docs"])] for c, v in summ.items()])
     doc.add_paragraph()
+    from . import tabular as T
     for c in summ:
-        ex = [h for h in bonds["hits"] if c in h["categories"] and any(ch.isdigit() for ch in h["line"])][:2]
-        for h in ex:
+        shown = 0
+        for h in bonds["hits"]:
+            if c not in h["categories"] or shown >= 2:
+                continue
+            line = T.clean(h["line"])
+            r12 = T.split_row(line, 12)
+            r4 = None if r12 else T.split_row(line, 4)
+            if r12 and r12[0]:
+                text = f"{_LEAD.sub('', r12[0])}: BE {year_s} Rs {r12[1][-1]:,.0f} crore (total)"
+            elif r4 and r4[0]:
+                text = f"{_LEAD.sub('', r4[0])}: Rs {r4[1][-1]:,.0f} crore"
+            elif not any(ch.isdigit() for ch in line[-12:]) and len(line) > 60:
+                text = line[:300]
+            else:
+                continue
             p = doc.add_paragraph(style="List Bullet")
             r = p.add_run(names.get(c, c) + ": ")
             r.bold = True
-            p.add_run(h["line"][:300])
+            p.add_run(text)
+            shown += 1
     note(doc, "Keyword scan of the Budget documents; lines shown as published.")
 
 
