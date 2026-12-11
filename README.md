@@ -16,3 +16,6 @@ Analyses the Indian Union Budget and produces a Word report (tables, charts, com
 
 ## Owner / deploy
 See [DEPLOY.md](DEPLOY.md) (Streamlit Cloud, Secrets, Google login, allowlist). Design: [PLAN.md](PLAN.md), [docs/design.md](docs/design.md).
+
+## Extra documents
+Receipt Budget (`allrec.pdf`), its Annexure 14 (`annex14.pdf`) and the Expenditure Profile can be fetched or uploaded in Settings. They add cess/surcharge, GST compensation cess, State-wise devolution, debt maturity, arrears and tax-expenditure sections. Parsers: `receipts_extra.py`; report: `report_extra.py`. Each budget revises the prior two years, so newer documents override stored figures.

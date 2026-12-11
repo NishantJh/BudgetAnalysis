@@ -105,6 +105,9 @@ with st.expander("Settings"):
     st.caption("If the site cannot be reached, upload the PDFs for the selected year.")
     bag = st.file_uploader("Budget at a Glance PDF", type=["pdf", "xlsx"])
     speech = st.file_uploader("Budget Speech PDF", type=["pdf"])
+    rcpt = st.file_uploader("Receipt Budget PDF (allrec.pdf, optional)", type=["pdf"])
+    ann14 = st.file_uploader("Receipt Budget Annexure 14 PDF (optional)", type=["pdf"])
+    expp = st.file_uploader("Expenditure Profile PDF (optional)", type=["pdf"])
 
 if submitted:
     uploads = {}
@@ -112,6 +115,9 @@ if submitted:
         uploads["bag"] = (bag.name, bag.getvalue())
     if speech:
         uploads["speech"] = (speech.name, speech.getvalue())
+    for k, f in (("receipt", rcpt), ("annex14", ann14), ("expenditure_profile", expp)):
+        if f:
+            uploads[k] = (f.name, f.getvalue())
     if not key:
         st.warning("No API key: report will have tables and charts but no commentary.")
     with st.spinner("Fetching, parsing, writing..."):

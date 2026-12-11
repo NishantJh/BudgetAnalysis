@@ -12,6 +12,7 @@ TREND_KEYS = [
     ("gross_market_borrowings", r"Gross Market Borrowings"),
     ("fresh_borrowings", r"\(a\) Normal/Fresh"),
     ("switching", r"^\(b\) Switching"),
+    ("gst_comp_borrowing", r"Compensation cess shortfall"),
     ("repayments", r"1\.02\.\s*Less"),
     ("short_term_borrowings", r"^3\. Short Term Borrowings"),
     ("small_savings_net", r"^5\. Small Savings"),
@@ -43,7 +44,7 @@ def _match(rows_, keys):
 
 
 def parse_trends(lines) -> dict:
-    lines = list(lines)
+    lines = [l.replace("\u2026", "...") for l in lines]
     years = kinds = None
     for i, raw in enumerate(lines):
         t = T.clean(raw).split()
