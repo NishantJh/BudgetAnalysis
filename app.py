@@ -2,6 +2,9 @@
 import os
 import sys
 import tempfile
+import threading
+import time
+import uuid
 from datetime import date
 from pathlib import Path
 
@@ -49,6 +52,7 @@ if getattr(st.user, "is_logged_in", False):
 st.title("Union Budget Analysis")
 st.caption("Pick the Budget by its Feb presentation year, e.g. Budget 2026 = FY27.")
 
+result_box = st.container()  # report result renders at the top, always in view
 with st.form("inputs"):
     st.subheader("Report inputs")
     _have = sorted(int(p.stem) for p in (Path(__file__).parent / "data" / "parsed").glob("[0-9][0-9][0-9][0-9].json"))
@@ -161,6 +165,27 @@ with st.expander("Settings"):
     ann14 = st.file_uploader("Receipt Budget Annexure 14 PDF (optional)", type=["pdf"])
     expp = st.file_uploader("Expenditure Profile PDF (optional)", type=["pdf"])
 
+@st.cache_resource
+def _jobs() -> dict:
+    return {}  # job id -> {"status", "res", "err", "t0"}; lives on the server, survives page/session resets
+
+
+def _start_job(kwargs) -> str:
+    jid = uuid.uuid4().hex[:12]
+    job = {"status": "running", "res": None, "err": None, "t0": time.time()}
+    _jobs()[jid] = job
+
+    def work():
+        try:
+            job["res"] = pipeline.run(**kwargs)
+            job["status"] = "done"
+        except Exception as e:  # shown to the user, never silent
+            job["err"] = f"{type(e).__name__}: {e}"
+            job["status"] = "failed"
+    threading.Thread(target=work, daemon=True).start()
+    return jid
+
+
 if submitted:
     uploads = {}
     if bag:
@@ -170,35 +195,55 @@ if submitted:
     for k, f in (("receipt", rcpt), ("annex14", ann14), ("expenditure_profile", expp)):
         if f:
             uploads[k] = (f.name, f.getvalue())
-    if not key:
-        st.warning("No API key: report will have tables and charts but no commentary.")
-    with st.spinner("Fetching, parsing, writing..."):
-        try:
-            res = pipeline.run(year, older, key or None, market or None, model, provider=provider, base_url=base_url, max_tokens=mt, use_tools=use_tools, search_keys=search_keys,
-                               data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None,
-                               store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else ""))
-        except Exception as e:
-            st.session_state.pop("res", None)
-            st.error(f"Failed: {type(e).__name__}: {e}")
-            st.stop()
-    st.session_state["res"] = res
-    st.session_state["res_year"] = year
+    jid = _start_job(dict(
+        year=year, compare_years=older, api_key=key or None, market=market or None, model=model, provider=provider,
+        base_url=base_url, max_tokens=mt, use_tools=use_tools, search_keys=search_keys,
+        data=Path(tempfile.gettempdir()) / "budget_data", uploads=uploads or None,
+        store=persist.make(_secret("GITHUB_TOKEN") if ROLE == "owner" else "")))
+    st.session_state["job"] = jid
+    st.session_state["job_year"] = year
+    st.session_state["job_nokey"] = not key
+    st.query_params["job"] = jid  # lets a reloaded page find the running/finished report
 
-res = st.session_state.get("res")
-if res:
-    ry = st.session_state.get("res_year", year)
-    st.success("Report ready.")
-    st.download_button("Download Word report", res["docx"], f"budget_{ry}.docx",
-                       "application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_docx")
-    st.download_button("Download Excel", res["xlsx"], f"budget_{ry}.xlsx",
-                       "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_xlsx")
-    try:
-        dg = res.get("diagnostics", {})
-        j = lambda k: ", ".join(str(x) for x in dg.get(k, [])) or "none"
-        with st.expander("Run notes (not in the report)"):
-            st.write("Items not found in source:", j("missing"))
-            st.write("Numbers to verify in commentary:", j("number_checks"))
-            st.write("Data checks:", j("quality"))
-            st.write("Sections without commentary:", j("sections_without_commentary"))
-    except Exception as e:
-        st.caption(f"Run notes unavailable: {e}")
+
+@st.fragment(run_every=3)
+def _show_job(jid):
+    job = _jobs().get(jid)
+    if job is None:
+        st.warning("That report is no longer on the server (app restarted). Generate it again.")
+        return
+    if job["status"] == "running":
+        st.info(f"Working on the report... {int(time.time() - job['t0'])}s. This page updates by itself; "
+                "you can also reload it.")
+        if st.session_state.get("job_nokey"):
+            st.caption("No API key: the report will have tables and charts but no commentary.")
+        return
+    if job["status"] == "failed":
+        st.error(f"Failed: {job['err']}")
+        return
+    st.rerun()  # done: leave the fragment and draw the buttons in a normal run
+
+
+jid = st.session_state.get("job") or st.query_params.get("job")
+job = _jobs().get(jid) if jid else None
+with result_box:
+    if jid and (job is None or job["status"] != "done"):
+        _show_job(jid)
+    elif job:
+        res = job["res"]
+        ry = st.session_state.get("job_year", year)
+        st.success("Report ready.")
+        st.download_button("Download Word report", res["docx"], f"budget_{ry}.docx",
+                           "application/vnd.openxmlformats-officedocument.wordprocessingml.document", key="dl_docx")
+        st.download_button("Download Excel", res["xlsx"], f"budget_{ry}.xlsx",
+                           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="dl_xlsx")
+        try:
+            dg = res.get("diagnostics", {})
+            j = lambda k: ", ".join(str(x) for x in dg.get(k, [])) or "none"
+            with st.expander("Run notes (not in the report)"):
+                st.write("Items not found in source:", j("missing"))
+                st.write("Numbers to verify in commentary:", j("number_checks"))
+                st.write("Data checks:", j("quality"))
+                st.write("Sections without commentary:", j("sections_without_commentary"))
+        except Exception as e:
+            st.caption(f"Run notes unavailable: {e}")
