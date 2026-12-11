@@ -7,7 +7,8 @@ from pathlib import Path
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
-from budget import auth, commentary, llm, persist, pipeline  # noqa: E402
+from budget import auth, browser_store, commentary, llm, persist, pipeline  # noqa: E402
+from streamlit_js_eval import streamlit_js_eval  # noqa: E402
 
 st.set_page_config(page_title="Union Budget Analysis", layout="centered")
 
@@ -75,22 +76,40 @@ market = {k: v for k, v in {"10Y G-sec yield %": g10, "USD/INR": usd, "Nifty 50"
                             "Expected: Net borrowing Rs lakh cr": enb}.items() if v.strip()}
 
 with st.expander("Settings"):
-    # Only the owner may use keys stored in Secrets/env. Others enter their own (session only, never saved).
+    # Only the owner may use keys stored in Secrets/env. Others enter their own.
+    # Their settings can be remembered in their own browser (localStorage), never on the server.
     def _get(name):
         return _secret(name) if ROLE == "owner" else ""
     det, key = llm.detect(_get)
     names = list(llm.PROVIDERS)
-    provider = st.selectbox("AI provider", names, index=names.index(det),
+    skey = browser_store.storage_key(getattr(st.user, "email", "") if getattr(st.user, "is_logged_in", False) else "local")
+    raw = streamlit_js_eval(js_expressions=browser_store.js_get(skey), key="ls_load")
+    if raw is not None and not st.session_state.get("ls_applied"):
+        saved = browser_store.loads(raw)
+        st.session_state["ls_applied"] = True
+        st.session_state["ls_saved"] = saved
+        if saved.get("provider") in names:
+            st.session_state["ai_provider"] = saved["provider"]
+        for k, w in (("key", "ai_key"), ("base_url", "ai_url"), ("model", "ai_model")):
+            if saved.get(k):
+                st.session_state[w] = saved[k]
+        st.rerun()
+    st.session_state.setdefault("ai_provider", det)
+    provider = st.selectbox("AI provider", names, key="ai_provider",
                             format_func=lambda p: llm.PROVIDERS[p]["label"])
+    own_key = not _get(llm.PROVIDERS[provider]["env"])
     key = _get(llm.PROVIDERS[provider]["env"]) or st.text_input(
-        f"{llm.PROVIDERS[provider]['label']} API key (your own; kept for this session only)", type="password")
+        f"{llm.PROVIDERS[provider]['label']} API key (your own)", type="password", key="ai_key")
     base_url = ""
     dm = llm.default_model(provider)
     if provider == "compat":
         preset = st.selectbox("Preset", ["(custom)"] + list(llm.COMPAT_PRESETS))
         pu, pm = llm.COMPAT_PRESETS.get(preset, ("", ""))
-        base_url = st.text_input("Base URL", _get("OPENAI_COMPAT_BASE_URL") or pu, key=f"url_{preset}")
+        st.session_state.setdefault("ai_url", _get("OPENAI_COMPAT_BASE_URL") or pu)
+        base_url = st.text_input("Base URL", key="ai_url")
         dm = _get("OPENAI_COMPAT_MODEL") or pm
+    if st.session_state.get("ai_model") and st.session_state.get("ls_saved", {}).get("provider") == provider:
+        dm = st.session_state["ai_model"]
     mk = f"models_{provider}_{base_url}"
     if key and st.button("Fetch available models"):
         st.session_state[mk] = llm.list_models(provider, key, base_url)
@@ -102,6 +121,29 @@ with st.expander("Settings"):
     else:
         model = st.text_input("Model", dm, key=f"model_{provider}_{dm}")
     model = model or dm
+    if own_key:
+        remember = st.checkbox("Remember on this device (stored in this browser only, never on the server)",
+                               value=True, key="ai_remember")
+        cur = {"provider": provider, "key": key, "base_url": base_url, "model": model}
+        n = st.session_state.get("ls_n", 0)
+        known = st.session_state.get("ls_saved", {})
+        def _forget():
+            st.session_state.update(ai_key="", ls_n=n + 1, ls_saved={},
+                                    ls_js=(browser_store.js_remove(skey), f"ls_op_{n}"))
+            st.session_state.pop("ai_model", None)
+        if st.button("Forget saved settings", on_click=_forget):
+            pass
+        elif remember and key:
+            if browser_store.loads(browser_store.dumps(cur)) != known:
+                st.session_state["ls_n"] = n + 1
+                st.session_state["ls_saved"] = browser_store.loads(browser_store.dumps(cur))
+                st.session_state["ls_js"] = (browser_store.js_set(skey, cur), f"ls_op_{n}")
+        elif not remember and known:
+            st.session_state["ls_n"] = n + 1
+            st.session_state["ls_saved"] = {}
+            st.session_state["ls_js"] = (browser_store.js_remove(skey), f"ls_op_{n}")
+    if st.session_state.get("ls_js"):  # keep the pending browser write mounted until it has run
+        streamlit_js_eval(js_expressions=st.session_state["ls_js"][0], key=st.session_state["ls_js"][1])
     st.caption("If the site cannot be reached, upload the PDFs for the selected year.")
     bag = st.file_uploader("Budget at a Glance PDF", type=["pdf", "xlsx"])
     speech = st.file_uploader("Budget Speech PDF", type=["pdf"])
