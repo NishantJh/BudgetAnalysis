@@ -71,8 +71,9 @@ def list_models(provider: str, api_key: str, base_url: str = "") -> list[str]:
 
 
 def complete(provider: str, api_key: str, model: str, system: str, prompt: str,
-             max_tokens: int = 8000, client=None, base_url: str = "") -> str:
+             max_tokens: int | None = None, client=None, base_url: str = "") -> str:
     if provider == "anthropic":
+        max_tokens = max_tokens or 8000
         if client is None:
             import anthropic
             client = anthropic.Anthropic(api_key=api_key)
@@ -95,20 +96,25 @@ def complete(provider: str, api_key: str, model: str, system: str, prompt: str,
                                              {"role": "user", "content": prompt}]}
         if provider == "compat":
             # Some hosts (Sarvam) reject or mis-size an unset/too-large limit; plan caps start at 4096.
-            body["max_tokens"] = int(os.environ.get("OPENAI_COMPAT_MAX_TOKENS") or 4096)
+            # Reasoning models burn tokens thinking, so start high; plan caps (e.g. 4096) get a retry below.
+            body["max_tokens"] = max_tokens or int(os.environ.get("OPENAI_COMPAT_MAX_TOKENS") or 16000)
         r = requests.post(url, headers=headers, timeout=300, json=body)
+        if (provider == "compat" and r.status_code == 400 and "max_tokens" in (r.text or "")
+                and body["max_tokens"] > 4096):
+            body["max_tokens"] = 4096
+            r = requests.post(url, headers=headers, timeout=300, json=body)
         _check(r)
         ch = r.json()["choices"][0]
         if not (ch["message"].get("content") or "") and ch.get("finish_reason") == "length":
             raise RuntimeError("Model hit the token limit before writing any text (reasoning models spend tokens "
-                               "thinking). Raise OPENAI_COMPAT_MAX_TOKENS or pick a non-reasoning model.")
+                               "thinking). Raise Max tokens (Settings / OPENAI_COMPAT_MAX_TOKENS; your plan may cap it) or pick a non-reasoning model.")
         return ch["message"].get("content") or ""
     if provider == "gemini":
         r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                           headers={"x-goog-api-key": api_key}, timeout=300,
                           json={"systemInstruction": {"parts": [{"text": system}]},
                                 "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-                                "generationConfig": {"maxOutputTokens": max_tokens}})
+                                "generationConfig": {"maxOutputTokens": max_tokens or 8000}})
         _check(r)
         parts = r.json()["candidates"][0]["content"]["parts"]
         return "".join(p.get("text", "") for p in parts)

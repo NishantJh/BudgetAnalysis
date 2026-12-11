@@ -65,7 +65,7 @@ def speech_path(year: int, data: Path):
 def run(year: int, compare_years: list[int], api_key: str | None, market: dict | None = None,
         model: str = commentary.DEFAULT_MODEL, data: Path | None = None,
         uploads: dict | None = None, client=None, speech_text: str | None = None,
-        provider: str = "anthropic", base_url: str = "", store=None) -> dict:
+        provider: str = "anthropic", base_url: str = "", store=None, max_tokens: int | None = None) -> dict:
     data = data or ROOT / "data"
     by_year, skipped = {}, []
     for y in sorted({year, *compare_years}):
@@ -94,7 +94,13 @@ def run(year: int, compare_years: list[int], api_key: str | None, market: dict |
         bd = bonds.scan_year(data / "raw" / str(year))
     com = {"sections": {}, "warnings": []}
     if api_key or client:
-        com = commentary.generate(year, parsed, api_key, bd, speech, market, model, client, provider, base_url)
+        try:
+            com = commentary.generate(year, parsed, api_key, bd, speech, market, model, client, provider, base_url,
+                                      max_tokens)
+        except Exception as e:  # report still builds without commentary
+            msg = f"Commentary skipped: {e}"
+            com["warnings"].append(msg)
+            notes.append(msg)
     hl = highlights.extract(speech) if speech else None
     notes += ensure_detail_docs(year, year, data, uploads)
     det = detail.load(year, data)
