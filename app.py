@@ -13,19 +13,22 @@ st.set_page_config(page_title="Union Budget Analysis", layout="centered")
 st.title("Union Budget Analysis")
 st.caption("Budget year = FY start. 2025 means FY2025-26 (Budget of 1 Feb 2025).")
 
-year = st.number_input("Budget year", 2015, 2035, 2025, step=1)
-older = st.multiselect("Older years for comparison/trend", list(range(year - 1, year - 7, -1)), default=[year - 1, year - 2])
-st.subheader("Market levels (optional)")
-c1, c2, c3 = st.columns(3)
-g10 = c1.text_input("10Y G-sec yield %")
-usd = c2.text_input("USD/INR")
-nifty = c3.text_input("Nifty 50")
-st.caption("Budget-day reaction (optional)")
-d1, d2, d3, d4 = st.columns(4)
-sx = d1.text_input("Sensex change %")
-nf = d2.text_input("Nifty change %")
-yb = d3.text_input("10Y yield change bps")
-fx = d4.text_input("USD/INR change %")
+with st.form("inputs"):
+    st.subheader("Report inputs")
+    year = st.number_input("Budget year", 2015, 2035, 2025, step=1)
+    older = st.multiselect("Older years for trend charts", list(range(year - 1, year - 13, -1)), default=list(range(year - 1, year - 7, -1)))
+    st.markdown("**Market levels at the Budget (optional)**")
+    c1, c2, c3 = st.columns(3)
+    g10 = c1.text_input("10Y G-sec yield %")
+    usd = c2.text_input("USD/INR")
+    nifty = c3.text_input("Nifty 50")
+    st.markdown("**Budget-day reaction (optional)**")
+    d1, d2, d3, d4 = st.columns(4)
+    sx = d1.text_input("Sensex change %")
+    nf = d2.text_input("Nifty change %")
+    yb = d3.text_input("10Y yield change bps")
+    fx = d4.text_input("USD/INR change %")
+    submitted = st.form_submit_button("Generate report", type="primary")
 market = {k: v for k, v in {"10Y G-sec yield %": g10, "USD/INR": usd, "Nifty 50": nifty,
                             "Budget-day change: Sensex %": sx, "Budget-day change: Nifty %": nf,
                             "Budget-day change: 10Y yield bps": yb, "Budget-day change: USD/INR %": fx}.items() if v.strip()}
@@ -41,7 +44,7 @@ with st.expander("Settings"):
     bag = st.file_uploader("Budget at a Glance PDF", type=["pdf", "xlsx"])
     speech = st.file_uploader("Budget Speech PDF", type=["pdf"])
 
-if st.button("Generate report", type="primary"):
+if submitted:
     uploads = {}
     if bag:
         uploads["bag"] = (bag.name, bag.getvalue())
@@ -60,10 +63,12 @@ if st.button("Generate report", type="primary"):
 
 res = st.session_state.get("res")
 if res:
-    if res["parsed"].get("missing"):
-        st.warning("Not found in source: " + ", ".join(res["parsed"]["missing"]))
-    for w in res["commentary"]["warnings"]:
-        st.info(f"Check number in commentary: {w}")
+    dg = res.get("diagnostics", {})
+    with st.expander("Run notes (not in the report)"):
+        st.write("Items not found in source:", ", ".join(dg.get("missing", [])) or "none")
+        st.write("Numbers to verify in commentary:", ", ".join(dg.get("number_checks", [])) or "none")
+        st.write("Data checks:", "; ".join(dg.get("quality", [])) or "none")
+        st.write("Sections without commentary:", ", ".join(dg.get("sections_without_commentary", [])) or "none")
     st.download_button("Download Word report", res["docx"], f"budget_{year}.docx",
                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
     st.download_button("Download Excel", res["xlsx"], f"budget_{year}.xlsx",

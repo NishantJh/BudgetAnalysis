@@ -155,8 +155,6 @@ def add_highlights(doc, hl, seen=frozenset()):
         doc.add_heading(title, 2)
         for it in items:
             add_point(doc, it["text"])
-    note_ = doc.add_paragraph().add_run("Selected from the Budget Speech by keyword rules and worded in the third person.")
-    note_.italic, note_.font.size = True, Pt(9)
 
 
 def section_chart(key, parsed, year, by_year):
@@ -176,6 +174,61 @@ GDP_PAIRS = [("Fiscal deficit (% of GDP)", "fiscal_deficit", "gdp"), ("Revenue d
              ("Capital expenditure (% of GDP)", "capital_expenditure", "gdp"), ("Interest payments (% of GDP)", "interest_payments", "gdp")]
 
 
+def _border_bottom(paragraph, color="2E75B6", sz="8"):
+    pPr = paragraph._p.get_or_add_pPr()
+    pb = OxmlElement("w:pBdr")
+    b = OxmlElement("w:bottom")
+    b.set(qn("w:val"), "single"); b.set(qn("w:sz"), sz); b.set(qn("w:space"), "1"); b.set(qn("w:color"), color)
+    pb.append(b)
+    pPr.append(pb)
+
+
+def _style_headings(doc):
+    st = doc.styles
+    h1, h2, h3 = st["Heading 1"], st["Heading 2"], st["Heading 3"]
+    _font(h1, 18, True, NAVY)
+    _font(h2, 14, True, MID)
+    _font(h3, 12, True, ORANGE)
+    h1.paragraph_format.space_before, h1.paragraph_format.space_after = Pt(18), Pt(8)
+    h2.paragraph_format.space_before, h2.paragraph_format.space_after = Pt(12), Pt(4)
+    pPr = h1.element.get_or_add_pPr()
+    pb = OxmlElement("w:pBdr")
+    b = OxmlElement("w:bottom")
+    b.set(qn("w:val"), "single"); b.set(qn("w:sz"), "10"); b.set(qn("w:space"), "2"); b.set(qn("w:color"), "F4B183")
+    pb.append(b)
+    pPr.append(pb)
+
+
+def _field(run, instr):
+    for t, txt in (("begin", None), (None, instr), ("end", None)):
+        if t:
+            el = OxmlElement("w:fldChar")
+            el.set(qn("w:fldCharType"), t)
+        else:
+            el = OxmlElement("w:instrText")
+            el.set(qn("xml:space"), "preserve")
+            el.text = txt
+        run._r.append(el)
+
+
+def _header_footer(doc, year):
+    grey = RGBColor(0x7F, 0x7F, 0x7F)
+    for sec in doc.sections:
+        hp_ = sec.header.paragraphs[0]
+        hp_.text = ""
+        r = hp_.add_run(f"Union Budget Analysis   |   Budget {year}-{(year + 1) % 100:02d}")
+        r.font.size, r.font.color.rgb = Pt(9), grey
+        _border_bottom(hp_)
+        fp = sec.footer.paragraphs[0]
+        fp.text = ""
+        fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        r1 = fp.add_run("Source: Union Budget documents, indiabudget.gov.in   |   Page ")
+        r1.font.size, r1.font.color.rgb = Pt(8), grey
+        r2 = fp.add_run()
+        r2.font.size, r2.font.color.rgb = Pt(8), grey
+        _field(r2, "PAGE")
+
+
 def GDP_RATIOS(by_year):
     return GDP_PAIRS if any("gdp" in p["items"] for p in by_year.values()) else []
 
@@ -193,9 +246,11 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
     for name, size in (("Title", 28), ("Heading 1", 18), ("Heading 2", 14)):
         _font(doc.styles[name], size, True, NAVY)
     _font(doc.styles["List Bullet"], 12)
+    _style_headings(doc)
+    _header_footer(doc, year)
     hp.add_page(doc, year, parsed, detail or {}, extras, market)
     if market:
-        doc.add_heading("Market levels (user-entered)", 2)
+        doc.add_heading("Market levels at the time of the Budget", 2)
         t = doc.add_table(rows=0, cols=2); t.style = "Table Grid"
         for k, v in market.items():
             c = t.add_row().cells; c[0].text, c[1].text = str(k), str(v)
@@ -216,7 +271,8 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             add_table(doc, parsed, year, SECTIONS[TABLE_FOR[key]])
         for png in section_chart(key, parsed, year, by_year):
             add_image(doc, png)
-        add_text(doc, secs.get(key) or "Not available.")
+        if secs.get(key):
+            add_text(doc, secs[key])
         if key == "market_view":
             rd.market_reaction(doc, year, market)
         if key == "fiscal_math":
@@ -239,14 +295,11 @@ def build(year: int, parsed: dict, commentary: dict, by_year: dict | None = None
             rd.ministries(doc, year, detail or {})
             rd.schemes(doc, year, detail or {})
             rd.subsidies(doc, year, detail or {})
-    doc.add_heading("Notes", 1)
-    if skipped:
-        doc.add_paragraph("Sections left out because Claude commentary was not generated (needs an API key): " + "; ".join(skipped) + ".")
-    if parsed.get("missing"):
-        doc.add_paragraph("Not found in source: " + ", ".join(parsed["missing"]))
-    doc.add_paragraph("Commentary is AI-generated from the parsed figures and the Budget Speech; verify before external use.")
-    for w in warnings or []:
-        doc.add_paragraph(f"Check number: {w}", style="List Bullet")
+    d = doc.add_paragraph()
+    d.paragraph_format.space_before = Pt(18)
+    r = d.add_run("Disclaimer: This report is based on the Union Budget documents published at indiabudget.gov.in and is for "
+                  "information only. It is not investment advice. Figures are in Rs crore unless stated.")
+    r.italic, r.font.size = True, Pt(9)
     return doc
 
 

@@ -34,6 +34,7 @@ def third_person(text: str, maxlen: int = 300) -> str:
     t = re.sub(r"\bThe Budget proposes\s+that\b", "The Budget proposes that", t)
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"\s+([.,;])", r"\1", t)
+    t = re.sub(r"\b(\w{3,}) s\b", r"\1's", t)
     t = re.sub(r"^(?:\d+\s*)+(?=[A-Za-z])", "", t)
     if len(t) > maxlen:
         cut = t[:maxlen]
